@@ -90,7 +90,21 @@ function readBearer(request) {
 const isMain = process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href;
 if (isMain) {
   const app = await buildServer({ logger: { level: 'info' } });
-  await app.listen({ port: config.port, host: config.host });
+  try {
+    await app.listen({ port: config.port, host: config.host });
+  } catch (error) {
+    // A busy port is the common case when a dev server or tunnel is still running
+    // from an earlier session. Node's raw message does not say what to do about it.
+    if (error.code === 'EADDRINUSE') {
+      console.error(`\nПорт ${config.port} уже занят другим процессом.\n`);
+      console.error('Скорее всего запущен ещё один экземпляр сервера. Освободите порт:\n');
+      console.error(`  lsof -nP -iTCP:${config.port} -sTCP:LISTEN     # кто держит порт`);
+      console.error('  pkill -f "app/server.js"                      # остановить его\n');
+      console.error(`Либо запустите на другом порту:  PORT=4174 npm start\n`);
+      process.exit(1);
+    }
+    throw error;
+  }
 
   // Report readiness from the same objects the routes use. Do not call app.inject()
   // here: Fastify's light-my-request dependency fails to load under ESM on Node 22.
