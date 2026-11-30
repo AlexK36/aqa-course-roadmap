@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>17. Selenium WebDriver: локаторы и ожидания</title>
+<style>
+:root{--bg:#0f1115;--panel:#161a22;--panel2:#1c212b;--border:#262c38;--text:#e6e9ef;--muted:#8b93a3;--accent:#4f8cff;--ok:#35c07a;--mono:ui-monospace,Menlo,monospace}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.7 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+.wrap{max-width:900px;margin:0 auto;padding:48px 24px 96px}
+a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}
+h1{font-size:34px;line-height:1.25;margin:0 0 10px}
+h2{font-size:23px;margin:40px 0 12px;padding-bottom:8px;border-bottom:1px solid var(--border)}
+h3{font-size:18px;margin:26px 0 8px}
+.lead{color:var(--muted);font-size:17px;margin:0 0 28px}
+.chip{display:inline-block;font-size:12px;padding:3px 10px;border-radius:99px;background:var(--panel2);border:1px solid var(--border);color:var(--muted);margin:0 6px 6px 0}
+.card{background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:22px;margin:16px 0}
+.card h3{margin-top:0}
+.tasks{font-size:14px;color:var(--muted);margin:10px 0 0}
+.tasks li{margin:3px 0}
+code{font-family:var(--mono);font-size:.9em;background:var(--panel2);padding:1px 5px;border-radius:4px;border:1px solid var(--border)}
+pre{background:#0b0e13;border:1px solid var(--border);border-radius:10px;padding:16px;overflow-x:auto}
+pre code{background:none;border:none;padding:0;font-size:13px;line-height:1.6}
+table{border-collapse:collapse;width:100%;margin:16px 0;font-size:14.5px}
+th,td{border:1px solid var(--border);padding:8px 12px;text-align:left;vertical-align:top}
+th{background:var(--panel2)}
+blockquote{margin:16px 0;padding:12px 18px;border-left:3px solid var(--accent);background:#1e2b45;border-radius:0 8px 8px 0}
+hr{border:none;border-top:1px solid var(--border);margin:28px 0}
+ul,ol{padding-left:24px}
+.video{margin:16px 0 20px;background:#0b0e13;border:1px solid var(--border);border-radius:8px;overflow:hidden}
+.video iframe{display:block;width:100%;aspect-ratio:16/9;border:0;background:#000}
+.video figcaption{padding:8px 12px;font-size:13px;color:var(--muted)}
+footer{margin-top:60px;padding-top:22px;border-top:1px solid var(--border);color:var(--muted);font-size:13.5px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<p style="margin:0 0 20px"><a href="../index.html">← К роадмапу</a></p>
+
+<h1>17. Selenium WebDriver: локаторы и ожидания</h1>
+<p class="lead">Писать стабильные UI-тесты: CSS и XPath, явные ожидания, формы, iframe, вкладки.</p>
+<div>
+  <span class="chip">UI</span>
+  <span class="chip">Неделя 17</span>
+  <span class="chip">~8 ч</span>
+  <span class="chip">Junior+</span>
+</div>
+<div><h1>Модуль 17. Selenium WebDriver: локаторы и ожидания</h1>
+<p><strong>Неделя 17 · ~8 часов · цель грейда: Junior+</strong></p>
+<h2>Зачем этот модуль</h2>
+<p>UI всё ещё единственный способ увидеть то, что видит клиент банка: JS, редиректы, вёрстка. Selenium WebDriver — протокол «тест управляет браузером». Плохие UI-тесты мигают. Хорошие — без <code>Thread.sleep</code>.</p>
+<p>Стенд: <code>GET /bench/ui</code>.</p>
+<h2>1. Архитектура</h2>
+<p>Тест → клиент WebDriver → драйвер браузера (ChromeDriver) → браузер. Selenium 4 говорит с браузером по W3C WebDriver. «Selenium IDE» для курса не нужен: это запись кликов, не фреймворк.</p>
+<h2>2. Локаторы</h2>
+<p>Ищите стабильное, не визуальное.</p>
+<table><thead><tr><th>Стратегия</th><th>Пример</th><th>Когда</th></tr></thead><tbody>
+<tr><td><code>id</code></td><td><code>account</code></td><td>Лучший, если id стабилен</td></tr>
+<tr><td><code>name</code></td><td><code>amount</code></td><td>Формы</td></tr>
+<tr><td>CSS</td><td><code>#amount</code>, <code>.btn-primary</code>, <code>[data-testid='pay']</code></td><td>Основной выбор</td></tr>
+<tr><td>XPath</td><td><code>//button[text()='Перевести']</code></td><td>Текст, оси, сложная иерархия</td></tr>
+<tr><td>link text</td><td><code>Выйти</code></td><td>Ссылки</td></tr>
+</tbody></table>
+<p>Правила:</p>
+<ul>
+<li>Не привязывайтесь к <code>div/div[3]/span[2]</code> — вёрстка живёт неделю.</li>
+<li>Просите у фронта <code>data-testid</code>.</li>
+<li>CSS проще и обычно быстрее; XPath — когда нужен текст или «родитель».</li>
+</ul>
+<pre><code>By amount = By.cssSelector(&quot;[name='amount']&quot;);
+By submit = By.xpath(&quot;//button[normalize-space()='Перевести']&quot;);</code></pre>
+<h2>3. Ожидания</h2>
+<p><strong>Неявное</strong> (<code>implicitlyWait</code>) — глобальный таймаут на поиск элемента. Смешивать с явным — источник путаницы. В новых проектах implicit = 0.</p>
+<p><strong>Явное</strong> — ждать условие:</p>
+<pre><code>WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(10));
+wait.until(ExpectedConditions.elementToBeClickable(submit)).click();</code></pre>
+<p>Частые условия: <code>visibilityOfElementLocated</code>, <code>elementToBeClickable</code>, <code>textToBePresentInElement</code>, <code>urlContains</code>, <code>invisibilityOf</code>.</p>
+<p><code>Thread.sleep</code> запрещён. Он либо мало (флаки), либо много (медленный сьют).</p>
+<h2>4. Формы, iframe, алерты, вкладки</h2>
+<ul>
+<li>Форма: <code>clear</code> + <code>sendKeys</code>, не забывать, что React-поля иногда не слушают нативное clear — тогда JS или Actions.</li>
+<li>iframe: <code>driver.switchTo().frame(...)</code>, потом обратно <code>defaultContent()</code>. Без switch элемент «не находится».</li>
+<li>alert: <code>switchTo().alert().accept()</code>.</li>
+<li>вкладки: <code>getWindowHandles()</code>, переключиться на новую, закрыть, вернуться.</li>
+</ul>
+<h2>5. Почему тесты мигают</h2>
+<ul>
+<li>ждали появления, кликнули до clickable (перекрытие спиннером);</li>
+<li>анимация;</li>
+<li>данные другого теста;</li>
+<li>нестабильный локатор;</li>
+<li>sleep «иногда хватает».</li>
+</ul>
+<p>Лечение: явные ожидания, свои ExpectedConditions, изоляция данных, <code>data-testid</code>.</p>
+<h2>6. Практика в этом модуле</h2>
+<p>WebDriver в раннере не поднимаем — моделируем то, из-за чего падают тесты:</p>
+<ul>
+<li>выбрать лучший локатор из кандидатов;</li>
+<li>решить, готово ли условие ожидания;</li>
+<li>разобрать CSS vs XPath;</li>
+<li>смоделировать iframe-стек (нужен switch или нет).</li>
+</ul>
+<p>Big-задача — планировщик шагов UI: последовательность «найти, ждать clickable, клик, ждать URL» без sleep, с таймаутом.</p>
+<p>Локально: Chrome + Selenium, открыть <code>/bench/ui</code>, залогиниться и провести перевод без sleep.</p>
+<h2>7. Что проверяют на техническом собеседовании</h2>
+<ul>
+<li>Написать CSS и XPath к кнопке.</li>
+<li>Чем explicit wait лучше sleep.</li>
+<li>Как работать с iframe и новой вкладкой.</li>
+<li>Почему тест «иногда падает» и что вы сделали.</li>
+</ul>
+<h2>Документация и видео</h2>
+<table><thead><tr><th>Тип</th><th>Ресурс</th></tr></thead><tbody>
+<tr><td>Документация</td><td><a href="https://www.selenium.dev/documentation/webdriver/" target="_blank" rel="noopener">Selenium WebDriver</a></td></tr>
+<tr><td>Документация</td><td><a href="https://www.selenium.dev/documentation/webdriver/elements/locators/" target="_blank" rel="noopener">Locators</a></td></tr>
+<tr><td>Документация</td><td><a href="https://www.selenium.dev/documentation/webdriver/waits/" target="_blank" rel="noopener">Waits</a></td></tr>
+<tr><td>Документация</td><td><a href="https://www.selenium.dev/documentation/webdriver/getting_started/" target="_blank" rel="noopener">Selenium 4 W3C</a></td></tr>
+</tbody></table>
+<figure class="video"><iframe src="https://www.youtube-nocookie.com/embed/CC5wB4kKC8g" title="Selenium и Selenide с нуля на Java. Урок 1 — IT UNLOCKED. Локаторы и первый тест. Waits учите по документации Selenium, не через `Thread.sleep`." allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen loading="lazy" referrerpolicy="strict-origin-when-cross-origin"></iframe><figcaption>Selenium и Selenide с нуля на Java. Урок 1 — IT UNLOCKED. Локаторы и первый тест. Waits учите по документации Selenium, не через `Thread.sleep`.</figcaption></figure>
+<h2>Чек-лист выхода из модуля</h2>
+<ul>
+<li>[ ] Пишу CSS и XPath, не зависящие от позиции в DOM.</li>
+<li>[ ] Использую WebDriverWait, не sleep.</li>
+<li>[ ] Переключаюсь в iframe и обратно.</li>
+<li>[ ] Объясняю причину flaky UI-теста.</li>
+<li>[ ] Прохожу сценарий на <code>/bench/ui</code> локально.</li>
+</ul></div>
+<h2>Задания модуля</h2><ul class="tasks"><li>Локаторы <span style="opacity:.7">(вопрос)</span></li><li>Ожидания <span style="opacity:.7">(вопрос)</span></li><li>iframe <span style="opacity:.7">(вопрос)</span></li><li>implicit <span style="opacity:.7">(вопрос)</span></li><li>Flaky UI <span style="opacity:.7">(вопрос)</span></li><li>Практика: качество локатора <span style="opacity:.7">(практика)</span></li><li>Практика: условие ожидания <span style="opacity:.7">(практика)</span></li><li>Практика: CSS или XPath <span style="opacity:.7">(практика)</span></li><li>Практика: стек iframe <span style="opacity:.7">(практика)</span></li><li>Большая задача: шаг без sleep <span style="opacity:.7">(большая задача)</span></li></ul>
+<p style="color:var(--muted);font-size:14px">Условия, тесты и эталонные решения доступны
+в интерактивной версии курса: она запускается локально и проверяет код реальным прогоном.</p>
+<footer>
+Учебный проект. Материалы написаны самостоятельно по публичной документации.
+Интерактивная версия с исполняемыми задачами запускается локально.
+</footer>
+</div>
+</body>
+</html>

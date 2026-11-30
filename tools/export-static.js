@@ -12,7 +12,9 @@ import path from 'node:path';
 import { config } from '../app/config.js';
 import { loadContent } from '../app/content.js';
 
-const outDir = path.join(config.root, 'dist-site');
+// Cloudflare Pages needs the site committed (or built in CI). `dist-site/` is for
+// local inspection and is gitignored; `docs/` is the published copy.
+const outDir = path.join(config.root, process.env.SITE_OUT || 'dist-site');
 
 const ESCAPE = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' };
 const escapeHtml = (value) => String(value).replace(/[&<>"]/g, (char) => ESCAPE[char]);
@@ -164,7 +166,10 @@ ul,ol{padding-left:24px}
 footer{margin-top:60px;padding-top:22px;border-top:1px solid var(--border);color:var(--muted);font-size:13.5px}
 `;
 
-function page({ title, body, back = true }) {
+function page({ title, body, back = true, depth = 0 }) {
+  // Relative links: Cloudflare Pages may serve the site under a sub-path, and an
+  // absolute "/modules/..." would then point at the domain root and 404.
+  const toRoot = depth === 0 ? './' : '../';
   return `<!doctype html>
 <html lang="ru">
 <head>
@@ -175,7 +180,7 @@ function page({ title, body, back = true }) {
 </head>
 <body>
 <div class="wrap">
-${back ? '<p style="margin:0 0 20px"><a href="/">← К роадмапу</a></p>' : ''}
+${back ? `<p style="margin:0 0 20px"><a href="${toRoot}index.html">← К роадмапу</a></p>` : ''}
 ${body}
 <footer>
 Учебный проект. Материалы написаны самостоятельно по публичной документации.
@@ -215,7 +220,7 @@ ${[...blocks.entries()].map(([block, modules]) => `
 <h2>${escapeHtml(block)}</h2>
 ${modules.map((module) => `
 <div class="card">
-  <h3><a href="/modules/${module.id}.html">${module.order}. ${escapeHtml(module.title)}</a></h3>
+  <h3><a href="./modules/${module.id}.html">${module.order}. ${escapeHtml(module.title)}</a></h3>
   <p style="margin:0 0 8px;color:#c3cbd9">${escapeHtml(module.goal ?? '')}</p>
   <div>
     <span class="chip">${escapeHtml(module.weekLabel || '')}</span>
@@ -252,7 +257,7 @@ ${module.tasks.length ? `<h2>Задания модуля</h2><ul class="tasks">$
 
     fs.writeFileSync(
       path.join(outDir, 'modules', `${module.id}.html`),
-      page({ title: `${module.order}. ${module.title}`, body }),
+      page({ title: `${module.order}. ${module.title}`, body, depth: 1 }),
     );
   }
 
@@ -277,9 +282,22 @@ ${module.tasks.length ? `<h2>Задания модуля</h2><ul class="tasks">$
   };
   walk(outDir);
 
-  console.log(`export-static: ${content.modules.length + 1} pages -> ${path.relative(config.root, outDir)}/`);
+  console.log(`export-static: ${content.modules.length + 3} pages -> ${path.relative(config.root, outDir)}/`);
   console.log(`  modules: ${content.modules.length}, with tasks: ${readyModules.length}, total tasks: ${totalTasks}`);
   console.log(`  reference-solution leak check: ${leaks === 0 ? 'clean' : `${leaks} LEAKS`}`);
+  // Pages needs a 404 page so unknown paths do not show the platform default.
+  fs.writeFileSync(
+    path.join(outDir, '404.html'),
+    page({
+      title: 'Страница не найдена',
+      body: '<h1>404</h1><p class="lead">Такой страницы нет. Вернитесь к роадмапу.</p>',
+      back: true,
+      depth: 0,
+    }),
+  );
+  // Jekyll processing must stay off so files are served verbatim.
+  fs.writeFileSync(path.join(outDir, '.nojekyll'), '');
+
   if (leaks > 0) process.exit(1);
 }
 

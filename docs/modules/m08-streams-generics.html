@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>8. Generics, Stream API, Optional, лямбды</title>
+<style>
+:root{--bg:#0f1115;--panel:#161a22;--panel2:#1c212b;--border:#262c38;--text:#e6e9ef;--muted:#8b93a3;--accent:#4f8cff;--ok:#35c07a;--mono:ui-monospace,Menlo,monospace}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.7 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+.wrap{max-width:900px;margin:0 auto;padding:48px 24px 96px}
+a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}
+h1{font-size:34px;line-height:1.25;margin:0 0 10px}
+h2{font-size:23px;margin:40px 0 12px;padding-bottom:8px;border-bottom:1px solid var(--border)}
+h3{font-size:18px;margin:26px 0 8px}
+.lead{color:var(--muted);font-size:17px;margin:0 0 28px}
+.chip{display:inline-block;font-size:12px;padding:3px 10px;border-radius:99px;background:var(--panel2);border:1px solid var(--border);color:var(--muted);margin:0 6px 6px 0}
+.card{background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:22px;margin:16px 0}
+.card h3{margin-top:0}
+.tasks{font-size:14px;color:var(--muted);margin:10px 0 0}
+.tasks li{margin:3px 0}
+code{font-family:var(--mono);font-size:.9em;background:var(--panel2);padding:1px 5px;border-radius:4px;border:1px solid var(--border)}
+pre{background:#0b0e13;border:1px solid var(--border);border-radius:10px;padding:16px;overflow-x:auto}
+pre code{background:none;border:none;padding:0;font-size:13px;line-height:1.6}
+table{border-collapse:collapse;width:100%;margin:16px 0;font-size:14.5px}
+th,td{border:1px solid var(--border);padding:8px 12px;text-align:left;vertical-align:top}
+th{background:var(--panel2)}
+blockquote{margin:16px 0;padding:12px 18px;border-left:3px solid var(--accent);background:#1e2b45;border-radius:0 8px 8px 0}
+hr{border:none;border-top:1px solid var(--border);margin:28px 0}
+ul,ol{padding-left:24px}
+.video{margin:16px 0 20px;background:#0b0e13;border:1px solid var(--border);border-radius:8px;overflow:hidden}
+.video iframe{display:block;width:100%;aspect-ratio:16/9;border:0;background:#000}
+.video figcaption{padding:8px 12px;font-size:13px;color:var(--muted)}
+footer{margin-top:60px;padding-top:22px;border-top:1px solid var(--border);color:var(--muted);font-size:13.5px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<p style="margin:0 0 20px"><a href="../index.html">← К роадмапу</a></p>
+
+<h1>8. Generics, Stream API, Optional, лямбды</h1>
+<p class="lead">Писать современный Java-код: обобщения, функциональные интерфейсы, Stream API, Optional.</p>
+<div>
+  <span class="chip">Java</span>
+  <span class="chip">Неделя 8</span>
+  <span class="chip">~7 ч</span>
+  <span class="chip">Junior+</span>
+</div>
+<div><h1>Модуль 8. Generics, Stream API, Optional, лямбды</h1>
+<p><strong>Неделя 8 · ~7 часов · цель грейда: Junior+</strong></p>
+<h2>Зачем этот модуль</h2>
+<p>Ответ API — это список объектов. Фильтровать статусы циклом <code>for</code> можно, но на ревью ждут три строки Stream API. Optional убирает половину NPE. Generics заставляют компилятор ловить «положили Integer в список строк».</p>
+<p>Это язык, на котором написаны современные тестовые утилиты.</p>
+<h2>1. Generics: тип в угловых скобках</h2>
+<pre><code>List&lt;String&gt; ids = new ArrayList&lt;&gt;();
+ids.add(&quot;ACC-1&quot;);
+// ids.add(1);  // не скомпилируется</code></pre>
+<p><code>List&lt;String&gt;</code> — «список строк», не «список чего угодно». Без дженерика (<code>List</code> сырой) компилятор молчит, а вы получите <code>ClassCastException</code> в рантайме.</p>
+<p>Wildcard:</p>
+<ul>
+<li><code>List&lt;? extends Account&gt;</code> — можно читать как <code>Account</code>, нельзя класть (кроме <code>null</code>).</li>
+<li><code>List&lt;? super Account&gt;</code> — можно класть <code>Account</code>, читать только как <code>Object</code>.</li>
+</ul>
+<p>Правило PECS: Producer Extends, Consumer Super. Для тестов достаточно: «если достаю элементы — <code>extends</code>, если кладу — <code>super</code>».</p>
+<h2>2. Лямбды и функциональные интерфейсы</h2>
+<p>Лямбда — метод без имени:</p>
+<pre><code>Predicate&lt;Integer&gt; adult = age -&gt; age &gt;= 18;
+Function&lt;String, Integer&gt; parse = Integer::parseInt;</code></pre>
+<p>Интерфейс с одним абстрактным методом — функциональный. Важные:</p>
+<table><thead><tr><th>Интерфейс</th><th>Смысл</th></tr></thead><tbody>
+<tr><td><code>Predicate&lt;T&gt;</code></td><td><code>T → boolean</code></td></tr>
+<tr><td><code>Function&lt;T, R&gt;</code></td><td><code>T → R</code></td></tr>
+<tr><td><code>Consumer&lt;T&gt;</code></td><td><code>T → void</code></td></tr>
+<tr><td><code>Supplier&lt;T&gt;</code></td><td><code>() → T</code></td></tr>
+</tbody></table>
+<p>Method reference <code>Integer::parseInt</code> — та же лямбда, короче.</p>
+<h2>3. Stream API</h2>
+<p>Поток — не коллекция. Это конвейер: источник → промежуточные операции → терминальная.</p>
+<pre><code>List&lt;String&gt; completed = transfers.stream()
+    .filter(t -&gt; t.status().equals(&quot;COMPLETED&quot;))
+    .map(Transfer::id)
+    .toList();</code></pre>
+<table><thead><tr><th>Операция</th><th>Что делает</th></tr></thead><tbody>
+<tr><td><code>filter</code></td><td>оставить по условию</td></tr>
+<tr><td><code>map</code></td><td>преобразовать элемент</td></tr>
+<tr><td><code>flatMap</code></td><td>«разгладить» вложенные коллекции</td></tr>
+<tr><td><code>distinct</code></td><td>уникальные</td></tr>
+<tr><td><code>sorted</code></td><td>сортировка</td></tr>
+<tr><td><code>limit</code> / <code>skip</code></td><td>срез</td></tr>
+<tr><td><code>collect</code> / <code>toList</code></td><td>собрать результат</td></tr>
+<tr><td><code>reduce</code></td><td>свернуть в одно значение</td></tr>
+<tr><td><code>anyMatch</code> / <code>allMatch</code> / <code>noneMatch</code></td><td>предикат на весь поток</td></tr>
+<tr><td><code>count</code></td><td>количество</td></tr>
+</tbody></table>
+<p>Промежуточные операции ленивые: без терминальной ничего не выполнится. Поток одноразовый: второй <code>collect</code> на том же <code>Stream</code> бросит исключение.</p>
+<p><code>Collectors.groupingBy</code>, <code>joining</code>, <code>toMap</code> — то, чем группируют ответы API в отчёте.</p>
+<h2>4. Optional</h2>
+<p><code>Optional&lt;T&gt;</code> — коробка, в которой значение может не быть. Возвращайте его из методов поиска, не из полей и не из параметров.</p>
+<pre><code>Optional&lt;Account&gt; found = service.find(&quot;ACC-1&quot;);
+int balance = found.map(Account::getBalance).orElse(-1);
+Account required = found.orElseThrow(() -&gt; new IllegalArgumentException(&quot;missing&quot;));</code></pre>
+<p>Запрещено: <code>optional.get()</code> без проверки, <code>optional == null</code>, <code>return null</code> вместо <code>Optional.empty()</code>.</p>
+<p><code>orElseGet</code> вычисляет запасное значение только если пусто — для дорогих операций это важно.</p>
+<h2>5. Record (с Java 16)</h2>
+<p>Короткая неизменяемая модель:</p>
+<pre><code>public record Transfer(String id, int amount, String status) {}</code></pre>
+<p>Компилятор сам даст конструктор, геттеры (<code>id()</code>, не <code>getId()</code>), <code>equals</code>, <code>hashCode</code>, <code>toString</code>. Для DTO ответа API — идеально.</p>
+<h2>6. Практика в этом модуле</h2>
+<ul>
+<li>фильтр и map по списку переводов;</li>
+<li>groupingBy статусов;</li>
+<li>Optional вместо null;</li>
+<li>обобщённый метод, который работает для любого типа.</li>
+</ul>
+<p>Big-задача — конвейер: из сырых строк ответа получить статистику по статусам, сумму completed и список id без циклов <code>for</code>. Если напишете цикл — задание пройдёт по смыслу, но вы потеряете смысл модуля.</p>
+<h2>7. Что проверяют на техническом собеседовании</h2>
+<ul>
+<li>Чем <code>map</code> отличается от <code>flatMap</code>.</li>
+<li>Почему Stream одноразовый.</li>
+<li>Когда Optional уместен, а когда это маскировка плохого API.</li>
+<li>PECS хотя бы на уровне «читаю / пишу».</li>
+</ul>
+<h2>Документация и видео</h2>
+<table><thead><tr><th>Тип</th><th>Ресурс</th></tr></thead><tbody>
+<tr><td>Документация</td><td><a href="https://docs.oracle.com/javase/tutorial/java/generics/" target="_blank" rel="noopener">Oracle: Generics</a></td></tr>
+<tr><td>Документация</td><td><a href="https://docs.oracle.com/javase/tutorial/java/javaOO/lambdaexpressions.html" target="_blank" rel="noopener">Oracle: Lambda Expressions</a></td></tr>
+<tr><td>Документация</td><td><a href="https://docs.oracle.com/javase/tutorial/collections/streams/" target="_blank" rel="noopener">Oracle: Aggregate Operations / Streams</a></td></tr>
+<tr><td>Справочник</td><td><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/stream/Stream.html" target="_blank" rel="noopener">Java SE 21 API: Stream</a></td></tr>
+<tr><td>Справочник</td><td><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Optional.html" target="_blank" rel="noopener">Java SE 21 API: Optional</a></td></tr>
+</tbody></table>
+<figure class="video"><iframe src="https://www.youtube-nocookie.com/embed/4PWfSmgiHKs" title="Stream API максимально простым языком — Игорь Мешалкин. map/filter/collect. Затем сверьтесь с Oracle trail — это первоисточник." allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen loading="lazy" referrerpolicy="strict-origin-when-cross-origin"></iframe><figcaption>Stream API максимально простым языком — Игорь Мешалкин. map/filter/collect. Затем сверьтесь с Oracle trail — это первоисточник.</figcaption></figure>
+<h2>Чек-лист выхода из модуля</h2>
+<ul>
+<li>[ ] Пишу <code>filter → map → collect</code> без цикла.</li>
+<li>[ ] Объясняю, почему нельзя дважды терминалить один Stream.</li>
+<li>[ ] Использую <code>Optional.orElse</code> / <code>orElseThrow</code>, не <code>get()</code>.</li>
+<li>[ ] Выбираю wildcard <code>extends</code> vs <code>super</code> по направлению данных.</li>
+<li>[ ] Описываю DTO через <code>record</code>.</li>
+</ul></div>
+<h2>Задания модуля</h2><ul class="tasks"><li>Одноразовый Stream <span style="opacity:.7">(вопрос)</span></li><li>map и flatMap <span style="opacity:.7">(вопрос)</span></li><li>Optional <span style="opacity:.7">(вопрос)</span></li><li>Wildcard <span style="opacity:.7">(вопрос)</span></li><li>record <span style="opacity:.7">(вопрос)</span></li><li>Практика: filter и map <span style="opacity:.7">(практика)</span></li><li>Практика: groupingBy <span style="opacity:.7">(практика)</span></li><li>Практика: Optional вместо null <span style="opacity:.7">(практика)</span></li><li>Практика: обобщённый метод <span style="opacity:.7">(практика)</span></li><li>Большая задача: конвейер переводов <span style="opacity:.7">(большая задача)</span></li></ul>
+<p style="color:var(--muted);font-size:14px">Условия, тесты и эталонные решения доступны
+в интерактивной версии курса: она запускается локально и проверяет код реальным прогоном.</p>
+<footer>
+Учебный проект. Материалы написаны самостоятельно по публичной документации.
+Интерактивная версия с исполняемыми задачами запускается локально.
+</footer>
+</div>
+</body>
+</html>

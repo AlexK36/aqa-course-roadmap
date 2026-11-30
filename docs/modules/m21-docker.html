@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>21. Docker: Dockerfile, compose, Selenoid</title>
+<style>
+:root{--bg:#0f1115;--panel:#161a22;--panel2:#1c212b;--border:#262c38;--text:#e6e9ef;--muted:#8b93a3;--accent:#4f8cff;--ok:#35c07a;--mono:ui-monospace,Menlo,monospace}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.7 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+.wrap{max-width:900px;margin:0 auto;padding:48px 24px 96px}
+a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}
+h1{font-size:34px;line-height:1.25;margin:0 0 10px}
+h2{font-size:23px;margin:40px 0 12px;padding-bottom:8px;border-bottom:1px solid var(--border)}
+h3{font-size:18px;margin:26px 0 8px}
+.lead{color:var(--muted);font-size:17px;margin:0 0 28px}
+.chip{display:inline-block;font-size:12px;padding:3px 10px;border-radius:99px;background:var(--panel2);border:1px solid var(--border);color:var(--muted);margin:0 6px 6px 0}
+.card{background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:22px;margin:16px 0}
+.card h3{margin-top:0}
+.tasks{font-size:14px;color:var(--muted);margin:10px 0 0}
+.tasks li{margin:3px 0}
+code{font-family:var(--mono);font-size:.9em;background:var(--panel2);padding:1px 5px;border-radius:4px;border:1px solid var(--border)}
+pre{background:#0b0e13;border:1px solid var(--border);border-radius:10px;padding:16px;overflow-x:auto}
+pre code{background:none;border:none;padding:0;font-size:13px;line-height:1.6}
+table{border-collapse:collapse;width:100%;margin:16px 0;font-size:14.5px}
+th,td{border:1px solid var(--border);padding:8px 12px;text-align:left;vertical-align:top}
+th{background:var(--panel2)}
+blockquote{margin:16px 0;padding:12px 18px;border-left:3px solid var(--accent);background:#1e2b45;border-radius:0 8px 8px 0}
+hr{border:none;border-top:1px solid var(--border);margin:28px 0}
+ul,ol{padding-left:24px}
+.video{margin:16px 0 20px;background:#0b0e13;border:1px solid var(--border);border-radius:8px;overflow:hidden}
+.video iframe{display:block;width:100%;aspect-ratio:16/9;border:0;background:#000}
+.video figcaption{padding:8px 12px;font-size:13px;color:var(--muted)}
+footer{margin-top:60px;padding-top:22px;border-top:1px solid var(--border);color:var(--muted);font-size:13.5px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<p style="margin:0 0 20px"><a href="../index.html">← К роадмапу</a></p>
+
+<h1>21. Docker: Dockerfile, compose, Selenoid</h1>
+<p class="lead">Воспроизводимое окружение тестов: образы, слои, compose-стенд и Selenoid как Grid в контейнерах.</p>
+<div>
+  <span class="chip">Infra</span>
+  <span class="chip">Неделя 21</span>
+  <span class="chip">~7 ч</span>
+  <span class="chip">Middle</span>
+</div>
+<div><h1>Модуль 21. Docker: Dockerfile, compose, Selenoid</h1>
+<p><strong>Неделя 21 · ~7 часов · цель грейда: Middle</strong></p>
+<h2>Зачем этот модуль</h2>
+<p>«На моей машине работает» — конец карьеры в команде с CI. Docker даёт тот же JDK, ту же БД, те же браузеры. В модуле 19 remote WebDriver был идеей; здесь вы поднимаете <strong>Selenoid</strong> — Grid, где каждая сессия браузера это контейнер. Стенд «приложение + БД + WireMock + браузеры» поднимается одной командой.</p>
+<h2>1. Образ и контейнер</h2>
+<ul>
+<li><strong>Образ</strong> — неизменяемый снимок (слои).</li>
+<li><strong>Контейнер</strong> — запущенный экземпляр образа.</li>
+<li><strong>Реестр</strong> — Docker Hub, GitLab Registry, внутренний Artifactory.</li>
+</ul>
+<pre><code>docker build -t aqa-tests:1.0 .
+docker run --rm aqa-tests:1.0
+docker ps
+docker logs &lt;id&gt;</code></pre>
+<h2>2. Dockerfile</h2>
+<pre><code>FROM eclipse-temurin:21-jdk
+WORKDIR /app
+COPY gradlew settings.gradle build.gradle ./
+COPY gradle gradle
+RUN ./gradlew --version
+COPY src src
+CMD [&quot;./gradlew&quot;, &quot;test&quot;]</code></pre>
+<p>Слои кэшируются сверху вниз. Сначала копируйте файлы зависимостей, потом исходники — иначе каждая правка теста качает мир заново.</p>
+<p><strong>Multi-stage</strong>: в одном этапе собираете, в другом — только JRE + jar. Для тестов часто оставляют JDK, потому что нужен компилятор.</p>
+<p>Не кладите секреты в образ. <code>ENV PASSWORD=...</code> попадёт в историю слоёв.</p>
+<p><code>.dockerignore</code>: <code>build/</code>, <code>.gradle/</code>, <code>.git/</code> — меньше контекст, быстрее сборка.</p>
+<h2>3. docker-compose для стенда</h2>
+<pre><code>services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_PASSWORD: test
+  wiremock:
+    image: wiremock/wiremock:3.3.1
+    volumes: [&quot;./mappings:/home/wiremock/mappings&quot;]
+  app:
+    build: ./app
+    depends_on: [db, wiremock]
+  tests:
+    build: .
+    depends_on: [app]
+    environment:
+      BASE_URI: http://app:8080</code></pre>
+<p>Сервисы видят друг друга по имени хоста (<code>http://app:8080</code>). С хоста — через порты <code>ports</code>. Путаница «localhost внутри контейнера» — классика: localhost там сам контейнер, не ваш ноут.</p>
+<h2>4. Тесты в контейнере и Selenoid</h2>
+<p>Варианты прогона:</p>
+<ol>
+<li>Тесты на агенте CI, приложение в compose.</li>
+<li>Тесты тоже контейнер в той же сети.</li>
+<li>Браузеры — Selenoid в той же сети, <code>remoteUrl=http://selenoid:4444/wd/hub</code>.</li>
+</ol>
+<p><strong>Selenoid</strong> — это Selenium Grid на Docker: хаб читает <code>browsers.json</code> и на каждую сессию поднимает контейнер с нужной версией Chrome/Firefox. Не отдельный продукт «вместо WebDriver», а реализация remote из модуля 19.</p>
+<pre><code>{
+  &quot;chrome&quot;: {
+    &quot;default&quot;: &quot;120.0&quot;,
+    &quot;versions&quot;: {
+      &quot;120.0&quot;: {
+        &quot;image&quot;: &quot;selenoid/chrome:120.0&quot;,
+        &quot;port&quot;: &quot;4444&quot;,
+        &quot;path&quot;: &quot;/&quot;
+      }
+    }
+  }
+}</code></pre>
+<p>В compose Selenoid видит Docker socket (чтобы стартовать браузеры) и ту же сеть, что тесты:</p>
+<pre><code>services:
+  selenoid:
+    image: aerokube/selenoid:1.11.3
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - ./browsers.json:/etc/selenoid/browsers.json:ro
+      - ./video:/opt/selenoid/video
+    command: [&quot;-conf&quot;, &quot;/etc/selenoid/browsers.json&quot;, &quot;-limit&quot;, &quot;4&quot;]
+    shm_size: &quot;2gb&quot;
+  tests:
+    build: .
+    depends_on: [app, selenoid]
+    environment:
+      BASE_URI: http://app:8080
+      REMOTE_URL: http://selenoid:4444/wd/hub</code></pre>
+<p>С хоста <code>localhost:4444</code> — если пробросили порт. Из контейнера <code>tests</code> — только <code>http://selenoid:4444/wd/hub</code>, не localhost: это тот же урок, что с <code>app</code>.</p>
+<p>Chrome в контейнере часто просит <code>--no-sandbox</code> и <code>shm_size</code> 2g — иначе падает по памяти, и это не баг теста. Видео сессии (<code>enableVNC</code> / video) кладут в volume и забирают в CI как артефакт вместе со скриншотами из модуля 20.</p>
+<p>Лимит <code>-limit</code> — те же слоты пула из модуля 19, только теперь это реальные контейнеры, а не вкладки на ноутбуке.</p>
+<h2>5. Практика в этом модуле</h2>
+<ul>
+<li>порядок слоёв Dockerfile (что инвалидирует кэш);</li>
+<li>резолв хостов в compose (когда localhost нельзя — в том числе <code>REMOTE_URL</code> на Selenoid);</li>
+<li><code>.dockerignore</code>;</li>
+<li>отличить секреты в ENV от runtime-переменных CI.</li>
+</ul>
+<p>Big-задача — валидатор compose-стенда: все сервисы, которые тесты вызывают, объявлены; нет <code>localhost</code> в BASE_URI внутри сети; порты не конфликтуют.</p>
+<p>Локально: установите Docker, поднимите <code>hello-world</code>, потом любой compose из документации Postgres. Без этого теория пустая.</p>
+<h2>6. Что проверяют на техническом собеседовании</h2>
+<ul>
+<li>Чем образ отличается от контейнера.</li>
+<li>Зачем слои и multi-stage.</li>
+<li>Как тесты ходят в сервис в compose (имя хоста, не localhost).</li>
+<li>Что такое Selenoid и зачем <code>browsers.json</code> + <code>remoteUrl</code>.</li>
+</ul>
+<h2>Документация и видео</h2>
+<table><thead><tr><th>Тип</th><th>Ресурс</th></tr></thead><tbody>
+<tr><td>Документация</td><td><a href="https://docs.docker.com/get-started/" target="_blank" rel="noopener">Docker: Get started</a></td></tr>
+<tr><td>Документация</td><td><a href="https://docs.docker.com/engine/reference/builder/" target="_blank" rel="noopener">Dockerfile reference</a></td></tr>
+<tr><td>Документация</td><td><a href="https://docs.docker.com/compose/compose-file/" target="_blank" rel="noopener">Compose file</a></td></tr>
+<tr><td>Образ JDK</td><td><a href="https://hub.docker.com/_/eclipse-temurin" target="_blank" rel="noopener">Eclipse Temurin</a></td></tr>
+<tr><td>WireMock</td><td><a href="https://hub.docker.com/r/wiremock/wiremock" target="_blank" rel="noopener">WireMock Docker</a></td></tr>
+<tr><td>Selenoid</td><td><a href="https://aerokube.com/selenoid/latest/" target="_blank" rel="noopener">Aerokube Selenoid</a></td></tr>
+<tr><td>Конфиг браузеров</td><td><a href="https://aerokube.com/selenoid/latest/#_browsers_json" target="_blank" rel="noopener">browsers.json</a></td></tr>
+</tbody></table>
+<figure class="video"><iframe src="https://www.youtube-nocookie.com/embed/_uZQtRyF6Eg" title="Docker для начинающих — Богдан Стащук. Образы, контейнеры, Dockerfile, volumes, compose. После просмотра соберите свой образ с `./gradlew test --help`." allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen loading="lazy" referrerpolicy="strict-origin-when-cross-origin"></iframe><figcaption>Docker для начинающих — Богдан Стащук. Образы, контейнеры, Dockerfile, volumes, compose. После просмотра соберите свой образ с `./gradlew test --help`.</figcaption></figure>
+<h2>Чек-лист выхода из модуля</h2>
+<ul>
+<li>[ ] Собираю и запускаю образ.</li>
+<li>[ ] Пишу Dockerfile, где кэш зависимостей не сбрасывается правкой теста.</li>
+<li>[ ] Поднимаю два сервиса в compose и стучусь по имени хоста.</li>
+<li>[ ] Не использую localhost из контейнера к соседнему сервису.</li>
+<li>[ ] Не вшиваю пароли в образ.</li>
+<li>[ ] Объясняю Selenoid: контейнер на сессию, <code>browsers.json</code>, <code>remoteUrl</code> в той же сети.</li>
+</ul></div>
+<h2>Задания модуля</h2><ul class="tasks"><li>Образ <span style="opacity:.7">(вопрос)</span></li><li>Слои образа и кэш сборки <span style="opacity:.7">(вопрос)</span></li><li>localhost <span style="opacity:.7">(вопрос)</span></li><li>Секреты в образе <span style="opacity:.7">(вопрос)</span></li><li>.dockerignore <span style="opacity:.7">(вопрос)</span></li><li>Selenoid <span style="opacity:.7">(вопрос)</span></li><li>Практика: что сбросит кэш <span style="opacity:.7">(практика)</span></li><li>Практика: имя хоста <span style="opacity:.7">(практика)</span></li><li>Практика: игнор контекста <span style="opacity:.7">(практика)</span></li><li>Практика: конфликт портов <span style="opacity:.7">(практика)</span></li><li>Большая задача: валидатор стенда <span style="opacity:.7">(большая задача)</span></li></ul>
+<p style="color:var(--muted);font-size:14px">Условия, тесты и эталонные решения доступны
+в интерактивной версии курса: она запускается локально и проверяет код реальным прогоном.</p>
+<footer>
+Учебный проект. Материалы написаны самостоятельно по публичной документации.
+Интерактивная версия с исполняемыми задачами запускается локально.
+</footer>
+</div>
+</body>
+</html>

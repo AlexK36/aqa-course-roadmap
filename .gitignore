@@ -27,3 +27,5 @@ Thumbs.db
 .idea/
 .vscode/
 *.swp
+
+# static export used locally only; docs/ is the committed copy for Cloudflare Pages

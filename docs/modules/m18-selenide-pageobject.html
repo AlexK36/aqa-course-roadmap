@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>18. Selenide, PageObject, Allure</title>
+<style>
+:root{--bg:#0f1115;--panel:#161a22;--panel2:#1c212b;--border:#262c38;--text:#e6e9ef;--muted:#8b93a3;--accent:#4f8cff;--ok:#35c07a;--mono:ui-monospace,Menlo,monospace}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.7 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+.wrap{max-width:900px;margin:0 auto;padding:48px 24px 96px}
+a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}
+h1{font-size:34px;line-height:1.25;margin:0 0 10px}
+h2{font-size:23px;margin:40px 0 12px;padding-bottom:8px;border-bottom:1px solid var(--border)}
+h3{font-size:18px;margin:26px 0 8px}
+.lead{color:var(--muted);font-size:17px;margin:0 0 28px}
+.chip{display:inline-block;font-size:12px;padding:3px 10px;border-radius:99px;background:var(--panel2);border:1px solid var(--border);color:var(--muted);margin:0 6px 6px 0}
+.card{background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:22px;margin:16px 0}
+.card h3{margin-top:0}
+.tasks{font-size:14px;color:var(--muted);margin:10px 0 0}
+.tasks li{margin:3px 0}
+code{font-family:var(--mono);font-size:.9em;background:var(--panel2);padding:1px 5px;border-radius:4px;border:1px solid var(--border)}
+pre{background:#0b0e13;border:1px solid var(--border);border-radius:10px;padding:16px;overflow-x:auto}
+pre code{background:none;border:none;padding:0;font-size:13px;line-height:1.6}
+table{border-collapse:collapse;width:100%;margin:16px 0;font-size:14.5px}
+th,td{border:1px solid var(--border);padding:8px 12px;text-align:left;vertical-align:top}
+th{background:var(--panel2)}
+blockquote{margin:16px 0;padding:12px 18px;border-left:3px solid var(--accent);background:#1e2b45;border-radius:0 8px 8px 0}
+hr{border:none;border-top:1px solid var(--border);margin:28px 0}
+ul,ol{padding-left:24px}
+.video{margin:16px 0 20px;background:#0b0e13;border:1px solid var(--border);border-radius:8px;overflow:hidden}
+.video iframe{display:block;width:100%;aspect-ratio:16/9;border:0;background:#000}
+.video figcaption{padding:8px 12px;font-size:13px;color:var(--muted)}
+footer{margin-top:60px;padding-top:22px;border-top:1px solid var(--border);color:var(--muted);font-size:13.5px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<p style="margin:0 0 20px"><a href="../index.html">← К роадмапу</a></p>
+
+<h1>18. Selenide, PageObject, Allure</h1>
+<p class="lead">Структурировать UI-проект: PageObject, компоненты, шаги, отчётность Allure со скриншотами.</p>
+<div>
+  <span class="chip">UI</span>
+  <span class="chip">Неделя 18</span>
+  <span class="chip">~8 ч</span>
+  <span class="chip">Middle</span>
+</div>
+<div><h1>Модуль 18. Selenide, PageObject, Allure</h1>
+<p><strong>Неделя 18 · ~8 часов · цель грейда: Middle</strong></p>
+<h2>Зачем этот модуль</h2>
+<p>Сырой Selenium многословен: wait, driver, By. Selenide прячет это: <code>$(&quot;#amount&quot;).shouldBe(visible).setValue(&quot;100&quot;)</code>. PageObject раскладывает страницы по классам. Allure делает отчёт, который можно показать на собеседовании.</p>
+<p>Так выглядят UI-проекты в вакансиях, не <code>test1.java</code> на 400 строк.</p>
+<h2>1. Selenide vs Selenium</h2>
+<p>Selenide — обёртка над WebDriver:</p>
+<ul>
+<li><code>$</code> / <code>$$</code> — поиск;</li>
+<li>умные ожидания на каждом действии и <code>should*</code>;</li>
+<li>скриншот и html при падении;</li>
+<li>понятные ошибки.</li>
+</ul>
+<pre><code>open(&quot;/bench/ui&quot;);
+$(&quot;#login&quot;).setValue(&quot;ivan&quot;);
+$(&quot;#password&quot;).setValue(&quot;secret&quot;);
+$(&quot;[type=submit]&quot;).click();
+$(&quot;.balance&quot;).shouldHave(text(&quot;150000&quot;));</code></pre>
+<p>Конфиг: <code>baseUrl</code>, таймаут, браузер — через <code>Configuration</code> или properties (модуль 9).</p>
+<p>Selenium всё ещё нужен: понять протокол, редкие API, Grid. Selenide не отменяет модуль 17.</p>
+<h2>2. Page Object и компоненты</h2>
+<p>Страница — класс. Локаторы и действия — внутри. Тест говорит языком бизнеса.</p>
+<pre><code>public class LoginPage {
+    private final SelenideElement login = $(&quot;#login&quot;);
+    private final SelenideElement password = $(&quot;#password&quot;);
+    private final SelenideElement submit = $(&quot;[type=submit]&quot;);
+
+    public TransferPage loginAs(String user, String pass) {
+        login.setValue(user);
+        password.setValue(pass);
+        submit.click();
+        return new TransferPage();
+    }
+}</code></pre>
+<p>Правила:</p>
+<ul>
+<li>тест не знает CSS;</li>
+<li>одна страница — один класс, повторяющийся виджет — компонент (<code>Header</code>, <code>AccountCard</code>);</li>
+<li>методы возвращают следующую страницу или this для fluent;</li>
+<li>ассерты либо в page (<code>shouldBeLoggedIn</code>), либо в тесте — выберите одно и держитесь.</li>
+</ul>
+<p>Page Factory (<code>@FindBy</code>) в чистом Selenium — родственник. В Selenide достаточно полей-элементов.</p>
+<h2>3. Allure</h2>
+<p>Allure собирает шаги, статусы, вложения.</p>
+<pre><code>@Step(&quot;Логин как {user}&quot;)
+public TransferPage loginAs(String user, String pass) { ... }
+
+@Attachment(value = &quot;response&quot;, type = &quot;application/json&quot;)
+public String attach(String body) { return body; }</code></pre>
+<p>При падении Selenide + адаптер кладут скриншот. В CI отчёт — артефакт job (модуль 20).</p>
+<p>Шаги должны читаться как сценарий: «Открыл перевод», «Ввёл 1000», «Увидел статус COMPLETED». Не «клик div.btn».</p>
+<h2>4. Слои проекта</h2>
+<pre><code>tests/          # сценарии, @DisplayName, @Tag
+pages/          # PageObject
+components/     # куски UI
+api/            # RestAssured-клиенты (смешанный e2e)
+config/</code></pre>
+<p>UI-тест, который ходит только в UI, медленный. Часто логин делают API-вызовом, UI проверяет одну форму. Это нормально и ближе к пирамиде.</p>
+<h2>5. Практика в этом модуле</h2>
+<ul>
+<li>разобрать, какой код принадлежит page, а какой — тесту;</li>
+<li>собрать цепочку шагов отчёта;</li>
+<li>пометить, что должно попасть во вложение при падении;</li>
+<li>выбрать компонент vs страница.</li>
+</ul>
+<p>Big-задача — мини-PageObject логина и перевода: методы возвращают страницы, шаг Allure именуется по-деловому, локаторы не торчат в тесте.</p>
+<h2>6. Что проверяют на техническом собеседовании</h2>
+<ul>
+<li>Показать структуру UI-проекта.</li>
+<li>Зачем PageObject, чем плох «весь сценарий в одном тесте».</li>
+<li>Как устроен Allure-отчёт, что прикладываете при падении.</li>
+<li>Чем Selenide помог со стабильностью.</li>
+</ul>
+<h2>Документация и видео</h2>
+<table><thead><tr><th>Тип</th><th>Ресурс</th></tr></thead><tbody>
+<tr><td>Документация</td><td><a href="https://selenide.org/quick-start.html" target="_blank" rel="noopener">Selenide: Quick start</a></td></tr>
+<tr><td>Документация</td><td><a href="https://selenide.org/documentation.html" target="_blank" rel="noopener">Selenide: Javadoc / API</a></td></tr>
+<tr><td>Документация</td><td><a href="https://allurereport.org/docs/" target="_blank" rel="noopener">Allure Report</a></td></tr>
+<tr><td>Документация</td><td><a href="https://allurereport.org/docs/junit5/" target="_blank" rel="noopener">Allure JUnit 5</a></td></tr>
+<tr><td>Паттерн</td><td><a href="https://martinfowler.com/bliki/PageObject.html" target="_blank" rel="noopener">Martin Fowler: PageObject</a></td></tr>
+</tbody></table>
+<figure class="video"><iframe src="https://www.youtube-nocookie.com/embed/pbvJ8rmh7Ws" title="Андрей Солнцев — воркшоп: проект автоматизации с нуля (Heisenbug). Selenide, JUnit, Allure. Если мелькнёт Selenoid — это Docker, его разберём в модуле 21. Автор библиотеки — первоисточник практики." allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen loading="lazy" referrerpolicy="strict-origin-when-cross-origin"></iframe><figcaption>Андрей Солнцев — воркшоп: проект автоматизации с нуля (Heisenbug). Selenide, JUnit, Allure. Если мелькнёт Selenoid — это Docker, его разберём в модуле 21. Автор библиотеки — первоисточник практики.</figcaption></figure>
+<h2>Чек-лист выхода из модуля</h2>
+<ul>
+<li>[ ] Пишу сценарий через PageObject, без CSS в тесте.</li>
+<li>[ ] Выделяю повторяющийся виджет в компонент.</li>
+<li>[ ] Вешаю <code>@Step</code> так, что Allure читается как чек-лист.</li>
+<li>[ ] При падении есть скриншот.</li>
+<li>[ ] Логин по возможности выношу из UI на API.</li>
+</ul></div>
+<h2>Задания модуля</h2><ul class="tasks"><li>PageObject <span style="opacity:.7">(вопрос)</span></li><li>Selenide <span style="opacity:.7">(вопрос)</span></li><li>Allure Step <span style="opacity:.7">(вопрос)</span></li><li>Компонент <span style="opacity:.7">(вопрос)</span></li><li>Слои тестового проекта <span style="opacity:.7">(вопрос)</span></li><li>Практика: чей код? <span style="opacity:.7">(практика)</span></li><li>Практика: имя шага Allure <span style="opacity:.7">(практика)</span></li><li>Практика: что класть при падении <span style="opacity:.7">(практика)</span></li><li>Практика: возврат следующей страницы <span style="opacity:.7">(практика)</span></li><li>Большая задача: сценарий как шаги <span style="opacity:.7">(большая задача)</span></li></ul>
+<p style="color:var(--muted);font-size:14px">Условия, тесты и эталонные решения доступны
+в интерактивной версии курса: она запускается локально и проверяет код реальным прогоном.</p>
+<footer>
+Учебный проект. Материалы написаны самостоятельно по публичной документации.
+Интерактивная версия с исполняемыми задачами запускается локально.
+</footer>
+</div>
+</body>
+</html>

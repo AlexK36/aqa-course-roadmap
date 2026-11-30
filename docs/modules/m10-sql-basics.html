@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>10. SQL: SELECT, JOIN, агрегаты, подзапросы</title>
+<style>
+:root{--bg:#0f1115;--panel:#161a22;--panel2:#1c212b;--border:#262c38;--text:#e6e9ef;--muted:#8b93a3;--accent:#4f8cff;--ok:#35c07a;--mono:ui-monospace,Menlo,monospace}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.7 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+.wrap{max-width:900px;margin:0 auto;padding:48px 24px 96px}
+a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}
+h1{font-size:34px;line-height:1.25;margin:0 0 10px}
+h2{font-size:23px;margin:40px 0 12px;padding-bottom:8px;border-bottom:1px solid var(--border)}
+h3{font-size:18px;margin:26px 0 8px}
+.lead{color:var(--muted);font-size:17px;margin:0 0 28px}
+.chip{display:inline-block;font-size:12px;padding:3px 10px;border-radius:99px;background:var(--panel2);border:1px solid var(--border);color:var(--muted);margin:0 6px 6px 0}
+.card{background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:22px;margin:16px 0}
+.card h3{margin-top:0}
+.tasks{font-size:14px;color:var(--muted);margin:10px 0 0}
+.tasks li{margin:3px 0}
+code{font-family:var(--mono);font-size:.9em;background:var(--panel2);padding:1px 5px;border-radius:4px;border:1px solid var(--border)}
+pre{background:#0b0e13;border:1px solid var(--border);border-radius:10px;padding:16px;overflow-x:auto}
+pre code{background:none;border:none;padding:0;font-size:13px;line-height:1.6}
+table{border-collapse:collapse;width:100%;margin:16px 0;font-size:14.5px}
+th,td{border:1px solid var(--border);padding:8px 12px;text-align:left;vertical-align:top}
+th{background:var(--panel2)}
+blockquote{margin:16px 0;padding:12px 18px;border-left:3px solid var(--accent);background:#1e2b45;border-radius:0 8px 8px 0}
+hr{border:none;border-top:1px solid var(--border);margin:28px 0}
+ul,ol{padding-left:24px}
+.video{margin:16px 0 20px;background:#0b0e13;border:1px solid var(--border);border-radius:8px;overflow:hidden}
+.video iframe{display:block;width:100%;aspect-ratio:16/9;border:0;background:#000}
+.video figcaption{padding:8px 12px;font-size:13px;color:var(--muted)}
+footer{margin-top:60px;padding-top:22px;border-top:1px solid var(--border);color:var(--muted);font-size:13.5px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<p style="margin:0 0 20px"><a href="../index.html">← К роадмапу</a></p>
+
+<h1>10. SQL: SELECT, JOIN, агрегаты, подзапросы</h1>
+<p class="lead">Писать запросы, которыми проверяют данные после вызова API.</p>
+<div>
+  <span class="chip">Data</span>
+  <span class="chip">Неделя 10</span>
+  <span class="chip">~7 ч</span>
+  <span class="chip">Junior+</span>
+</div>
+<div><h1>Модуль 10. SQL: SELECT, JOIN, агрегаты, подзапросы</h1>
+<p><strong>Неделя 10 · ~7 часов · цель грейда: Junior+</strong></p>
+<h2>Зачем этот модуль</h2>
+<p>API сказал 200 и <code>status: COMPLETED</code>. Это ещё не доказательство. Доказательство — строка в <code>transfers</code> и уменьшенный <code>balance</code> в <code>accounts</code>. Автотестировщик, который не пишет JOIN, проверяет только фасад.</p>
+<p>К концу модуля вы пишете запрос, которым подтверждаете перевод по двум таблицам.</p>
+<h2>1. Что такое таблица и ключ</h2>
+<p>Реляционная БД — набор таблиц. Строка — факт, столбец — поле.</p>
+<ul>
+<li><strong>PRIMARY KEY</strong> — уникальный идентификатор строки.</li>
+<li><strong>FOREIGN KEY</strong> — ссылка на ключ другой таблицы.</li>
+<li><strong>NULL</strong> — «значения нет», это не <code>0</code> и не <code>''</code>.</li>
+</ul>
+<p>Типичная схема банка в учебном стенде:</p>
+<pre><code>accounts(id, owner, currency, balance, blocked)
+transfers(id, from_id, to_id, amount, status)</code></pre>
+<p><code>from_id</code> и <code>to_id</code> ссылаются на <code>accounts.id</code>.</p>
+<h2>2. SELECT, WHERE, ORDER BY</h2>
+<pre><code>SELECT id, balance
+FROM accounts
+WHERE currency = 'RUB' AND blocked = 0
+ORDER BY balance DESC;</code></pre>
+<ul>
+<li><code>WHERE</code> фильтрует <strong>строки</strong>.</li>
+<li><code>AND</code> / <code>OR</code> / <code>NOT</code>, скобки как в Java.</li>
+<li><code>LIKE 'IVAN%'</code> — префикс, <code>%</code> — любой хвост.</li>
+<li><code>IN ('ACC-1', 'ACC-2')</code>, <code>BETWEEN 100 AND 500</code>.</li>
+<li><code>IS NULL</code> / <code>IS NOT NULL</code> — не <code>= NULL</code>.</li>
+</ul>
+<p><code>SELECT *</code> в тестах допустим для отладки, в регрессе лучше явный список: иначе новый столбец ломает разбор.</p>
+<h2>3. JOIN</h2>
+<p>JOIN склеивает строки по условию.</p>
+<table><thead><tr><th>Вид</th><th>Что останется</th></tr></thead><tbody>
+<tr><td><code>INNER JOIN</code></td><td>только пары, где ключ нашёлся с обеих сторон</td></tr>
+<tr><td><code>LEFT JOIN</code></td><td>все слева, справа — NULL если нет пары</td></tr>
+<tr><td><code>RIGHT JOIN</code></td><td>наоборот</td></tr>
+<tr><td><code>FULL JOIN</code></td><td>все из обеих (SQLite не умеет)</td></tr>
+</tbody></table>
+<pre><code>SELECT t.id, a.owner, t.amount
+FROM transfers t
+INNER JOIN accounts a ON a.id = t.from_id
+WHERE t.status = 'COMPLETED';</code></pre>
+<p>Ошибка новичка: забыть <code>ON</code> и получить декартово произведение (каждая строка с каждой).</p>
+<p>Self-join — когда таблица соединяется сама с собой: перевод с двух сторон, иерархия.</p>
+<h2>4. Агрегаты и GROUP BY</h2>
+<pre><code>SELECT currency, COUNT(*) AS n, SUM(balance) AS total
+FROM accounts
+GROUP BY currency
+HAVING SUM(balance) &gt; 0;</code></pre>
+<p><code>WHERE</code> фильтрует до группировки, <code>HAVING</code> — после. <code>COUNT(*)</code> считает строки, <code>COUNT(col)</code> — не-NULL значения.</p>
+<p>Агрегаты: <code>COUNT</code>, <code>SUM</code>, <code>AVG</code>, <code>MIN</code>, <code>MAX</code>. В SELECT без агрегата можно брать только столбцы из <code>GROUP BY</code>.</p>
+<h2>5. Подзапросы, EXISTS, UNION</h2>
+<pre><code>SELECT id FROM accounts
+WHERE balance &gt; (SELECT AVG(balance) FROM accounts);
+
+SELECT id FROM accounts a
+WHERE EXISTS (
+    SELECT 1 FROM transfers t WHERE t.from_id = a.id
+);</code></pre>
+<p><code>EXISTS</code> останавливается на первой найденной строке — часто быстрее, чем <code>IN (большой SELECT)</code>.</p>
+<p><code>UNION</code> склеивает результаты и убирает дубли; <code>UNION ALL</code> дубли оставляет и быстрее.</p>
+<h2>6. Как этим проверяют API</h2>
+<p>Минимальный набор после <code>POST /transfers</code>:</p>
+<ol>
+<li>В <code>transfers</code> появилась строка с нужными <code>from</code>, <code>to</code>, <code>amount</code>, <code>status</code>.</li>
+<li>Баланс отправителя уменьшился, получателя — увеличился.</li>
+<li>Повтор с тем же <code>Idempotency-Key</code> не создал вторую строку.</li>
+</ol>
+<p>Тест, который проверяет только JSON, пропускает «ответили 200, в БД не записали».</p>
+<h2>7. Практика в этом модуле</h2>
+<p>Задания гоняются на настоящем SQLite через JDBC:</p>
+<ul>
+<li>выбрать счета по условию;</li>
+<li>JOIN перевода и владельца;</li>
+<li>агрегат по валюте;</li>
+<li>подзапрос «счета без переводов».</li>
+</ul>
+<p>Big-задача — проверка инварианта перевода одним запросом (или двумя, которые тест склеит): кто, сколько, какой статус, сходимость балансов.</p>
+<h2>8. Что проверяют на техническом собеседовании</h2>
+<ul>
+<li>Написать JOIN двух-трёх таблиц на бумаге.</li>
+<li>Разница <code>WHERE</code> и <code>HAVING</code>.</li>
+<li><code>INNER</code> vs <code>LEFT</code> на примере «счета без переводов».</li>
+<li>Почему <code>= NULL</code> не работает.</li>
+</ul>
+<h2>Документация и видео</h2>
+<table><thead><tr><th>Тип</th><th>Ресурс</th></tr></thead><tbody>
+<tr><td>Учебник</td><td><a href="https://www.sqlite.org/lang.html" target="_blank" rel="noopener">SQLite Language</a> — диалект стенда</td></tr>
+<tr><td>Учебник</td><td><a href="https://www.postgresql.org/docs/current/tutorial-select.html" target="_blank" rel="noopener">PostgreSQL Tutorial: SELECT / JOIN</a></td></tr>
+<tr><td>Практика</td><td><a href="https://sqlbolt.com/" target="_blank" rel="noopener">SQLBolt</a> — интерактивные упражнения</td></tr>
+<tr><td>Справочник</td><td><a href="https://www.sqlite.org/nulls.html" target="_blank" rel="noopener">SQLite: NULL Handling</a></td></tr>
+</tbody></table>
+<figure class="video"><iframe src="https://www.youtube-nocookie.com/embed/5sG9kmXYsKU" title="SQL для начинающих за 1 час — Влад Мишустин. Таблицы, SELECT, JOIN. Установку MySQL можно пропустить: в курсе SQLite." allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen loading="lazy" referrerpolicy="strict-origin-when-cross-origin"></iframe><figcaption>SQL для начинающих за 1 час — Влад Мишустин. Таблицы, SELECT, JOIN. Установку MySQL можно пропустить: в курсе SQLite.</figcaption></figure>
+<h2>Чек-лист выхода из модуля</h2>
+<ul>
+<li>[ ] Пишу <code>SELECT</code> с <code>WHERE</code>, <code>ORDER BY</code> и явным списком столбцов.</li>
+<li>[ ] Соединяю две таблицы <code>INNER JOIN</code> и объясняю, когда нужен <code>LEFT</code>.</li>
+<li>[ ] Отличаю <code>WHERE</code> от <code>HAVING</code>.</li>
+<li>[ ] Нахожу строки через <code>EXISTS</code> / подзапрос.</li>
+<li>[ ] Проверяю перевод не только по API, но и по БД.</li>
+</ul></div>
+<h2>Задания модуля</h2><ul class="tasks"><li>NULL в WHERE <span style="opacity:.7">(вопрос)</span></li><li>INNER vs LEFT <span style="opacity:.7">(вопрос)</span></li><li>WHERE и HAVING <span style="opacity:.7">(вопрос)</span></li><li>EXISTS <span style="opacity:.7">(вопрос)</span></li><li>Проверка перевода <span style="opacity:.7">(вопрос)</span></li><li>Практика: SELECT по балансу <span style="opacity:.7">(практика)</span></li><li>Практика: JOIN перевода и владельца <span style="opacity:.7">(практика)</span></li><li>Практика: GROUP BY валюты <span style="opacity:.7">(практика)</span></li><li>Практика: счета без переводов <span style="opacity:.7">(практика)</span></li><li>Большая задача: инвариант перевода <span style="opacity:.7">(большая задача)</span></li></ul>
+<p style="color:var(--muted);font-size:14px">Условия, тесты и эталонные решения доступны
+в интерактивной версии курса: она запускается локально и проверяет код реальным прогоном.</p>
+<footer>
+Учебный проект. Материалы написаны самостоятельно по публичной документации.
+Интерактивная версия с исполняемыми задачами запускается локально.
+</footer>
+</div>
+</body>
+</html>

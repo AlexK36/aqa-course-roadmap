@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>19. Кросс-браузерность, параллель, Cucumber</title>
+<style>
+:root{--bg:#0f1115;--panel:#161a22;--panel2:#1c212b;--border:#262c38;--text:#e6e9ef;--muted:#8b93a3;--accent:#4f8cff;--ok:#35c07a;--mono:ui-monospace,Menlo,monospace}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.7 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+.wrap{max-width:900px;margin:0 auto;padding:48px 24px 96px}
+a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}
+h1{font-size:34px;line-height:1.25;margin:0 0 10px}
+h2{font-size:23px;margin:40px 0 12px;padding-bottom:8px;border-bottom:1px solid var(--border)}
+h3{font-size:18px;margin:26px 0 8px}
+.lead{color:var(--muted);font-size:17px;margin:0 0 28px}
+.chip{display:inline-block;font-size:12px;padding:3px 10px;border-radius:99px;background:var(--panel2);border:1px solid var(--border);color:var(--muted);margin:0 6px 6px 0}
+.card{background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:22px;margin:16px 0}
+.card h3{margin-top:0}
+.tasks{font-size:14px;color:var(--muted);margin:10px 0 0}
+.tasks li{margin:3px 0}
+code{font-family:var(--mono);font-size:.9em;background:var(--panel2);padding:1px 5px;border-radius:4px;border:1px solid var(--border)}
+pre{background:#0b0e13;border:1px solid var(--border);border-radius:10px;padding:16px;overflow-x:auto}
+pre code{background:none;border:none;padding:0;font-size:13px;line-height:1.6}
+table{border-collapse:collapse;width:100%;margin:16px 0;font-size:14.5px}
+th,td{border:1px solid var(--border);padding:8px 12px;text-align:left;vertical-align:top}
+th{background:var(--panel2)}
+blockquote{margin:16px 0;padding:12px 18px;border-left:3px solid var(--accent);background:#1e2b45;border-radius:0 8px 8px 0}
+hr{border:none;border-top:1px solid var(--border);margin:28px 0}
+ul,ol{padding-left:24px}
+.video{margin:16px 0 20px;background:#0b0e13;border:1px solid var(--border);border-radius:8px;overflow:hidden}
+.video iframe{display:block;width:100%;aspect-ratio:16/9;border:0;background:#000}
+.video figcaption{padding:8px 12px;font-size:13px;color:var(--muted)}
+footer{margin-top:60px;padding-top:22px;border-top:1px solid var(--border);color:var(--muted);font-size:13.5px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<p style="margin:0 0 20px"><a href="../index.html">← К роадмапу</a></p>
+
+<h1>19. Кросс-браузерность, параллель, Cucumber</h1>
+<p class="lead">Параметризовать браузер, запускать UI-тесты параллельно с изоляцией данных и описывать сценарии в BDD-стиле. Selenoid — в модуле 21, после Docker.</p>
+<div>
+  <span class="chip">UI</span>
+  <span class="chip">Неделя 19</span>
+  <span class="chip">~7 ч</span>
+  <span class="chip">Middle</span>
+</div>
+<div><h1>Модуль 19. Кросс-браузерность, параллель, Cucumber</h1>
+<p><strong>Неделя 19 · ~7 часов · цель грейда: Middle</strong></p>
+<h2>Зачем этот модуль</h2>
+<p>«У меня на Chrome зелёное» не закрывает регресс банка: клиенты на Firefox, старом Chrome, иногда в киоске. Этот модуль — про <em>что</em> гонять и <em>как описывать</em> сценарии. Браузеры в контейнерах (Selenoid) — это Docker, его ещё нет: он в модуле 21. Здесь достаточно remote WebDriver как идеи.</p>
+<p>Cucumber нужен не всем командам, но в вакансиях встречается: уметь прочитать Gherkin и не превратить его в кашу.</p>
+<h2>1. Зачем несколько браузеров</h2>
+<p>Различия: CSS Grid, cookies, SameSite, драйвер, скорость. Не нужно гонять весь сьют на пяти браузерах. Матрица:</p>
+<ul>
+<li>smoke на Chrome + Firefox;</li>
+<li>полный регресс на Chrome;</li>
+<li>Safari/WebKit — если есть реальные клиенты.</li>
+</ul>
+<p>Браузер — параметр запуска (<code>-Dbrowser=chrome</code>), не хардкод в тесте.</p>
+<h2>2. Remote WebDriver и Grid — пока как идея</h2>
+<p>Тест может открыть браузер у себя на машине или сказать драйверу: «сессия живёт <em>там</em>» — <code>remoteUrl = http://grid:4444/wd/hub</code> плюс capabilities (<code>browserName</code>, <code>browserVersion</code>).</p>
+<p>Это Selenium Grid: хаб раздаёт сессии нодам. Облака (BrowserStack, LambdaTest) говорят на том же протоколе.</p>
+<p>Как ноды устроены внутри — Docker-контейнер на каждую сессию, виртуалка, облако — инфраструктура. Поднимать Grid руками на ноутбуке на этой неделе не нужно. В модуле 21 вы соберёте то же самое через Selenoid в compose: уже понимая образ, сеть и <code>localhost</code>.</p>
+<p>Пока достаточно: браузер задаётся capabilities, не <code>new ChromeDriver()</code> в каждом тесте.</p>
+<h2>3. Параллельный запуск</h2>
+<p>JUnit 5: <code>junit.jupiter.execution.parallel.enabled=true</code>. Selenide: свой драйвер на поток, не <code>static WebDriver</code> на весь сьют. Изоляция данных обязательна: два теста не логинятся одним пользователем и не пишут один счёт.</p>
+<p>Ограничение — CPU и число одновременных сессий. 20 параллельных Chrome на ноутбуке убьют и тесты, и машину. Лимит пула — часть плана прогона, даже пока пул — это вкладки у вас, а не контейнеры.</p>
+<h2>4. Cucumber и Gherkin</h2>
+<pre><code>Feature: Перевод
+  Scenario: Успешный перевод между своими счетами
+    Given пользователь авторизован как &quot;ivan&quot;
+    When он переводит 1000 со счёта &quot;ACC-1&quot; на &quot;ACC-2&quot;
+    Then баланс &quot;ACC-1&quot; уменьшается на 1000</code></pre>
+<p>Шаг связывается с Java через <code>@Given</code> / <code>@When</code> / <code>@Then</code>. Это BDD: общий язык с аналитиком.</p>
+<p>Когда Cucumber вреден:</p>
+<ul>
+<li>шаги вида <code>When кликаю на xpath //div[3]</code>;</li>
+<li>один сценарий на 40 шагов;</li>
+<li>дублирование PageObject в текстовом виде.</li>
+</ul>
+<p>Когда полезен: живые спецификации с бизнесом, регресс читают не-программисты. Многие команды AQA обходятся JUnit <code>@DisplayName</code> и Allure. Это нормально. Знать Cucumber нужно, чтобы не растеряться на проекте, где он уже есть.</p>
+<h2>5. Практика в этом модуле</h2>
+<ul>
+<li>разобрать capabilities (браузер/версия);</li>
+<li>посчитать, сколько сессий выдержит пул;</li>
+<li>разобрать Gherkin на шаги и найти «технический» шаг, который нельзя показывать бизнесу;</li>
+<li>связать текст шага с методом.</li>
+</ul>
+<p>Big-задача — планировщик прогона: список сценариев × браузеры, лимит параллели, отчёт сколько слотов занято.</p>
+<h2>6. Что проверяют на техническом собеседовании</h2>
+<ul>
+<li>Как гоняете кросс-браузер и зачем (матрица, не «все тесты × все браузеры»).</li>
+<li>Зачем remote WebDriver, чем Grid отличается от локального Chrome.</li>
+<li>Написать сценарий Gherkin без технических деталей.</li>
+<li>Чем BDD отличается от «тесты с аннотациями».</li>
+<li>Selenoid как реализацию Grid спросят — ответ: «контейнер на сессию, разберём в Docker».</li>
+</ul>
+<h2>Документация и видео</h2>
+<table><thead><tr><th>Тип</th><th>Ресурс</th></tr></thead><tbody>
+<tr><td>Документация</td><td><a href="https://www.selenium.dev/documentation/grid/" target="_blank" rel="noopener">Selenium Grid</a></td></tr>
+<tr><td>Документация</td><td><a href="https://cucumber.io/docs/gherkin/reference/" target="_blank" rel="noopener">Cucumber: Gherkin reference</a></td></tr>
+<tr><td>Документация</td><td><a href="https://github.com/cucumber/cucumber-jvm" target="_blank" rel="noopener">Cucumber JVM</a></td></tr>
+<tr><td>Документация</td><td><a href="https://docs.junit.org/current/user-guide/#writing-tests-parallel-execution" target="_blank" rel="noopener">JUnit 5 parallel execution</a></td></tr>
+</tbody></table>
+<figure class="video"><iframe src="https://www.youtube-nocookie.com/embed/Mjg-I3ZvuWU" title="Java + Cucumber + Selenide: фреймворк с нуля. Часть 1. Gherkin — по официальному reference (короткий). Контейнеры браузеров — в модуле 21, после Docker." allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen loading="lazy" referrerpolicy="strict-origin-when-cross-origin"></iframe><figcaption>Java + Cucumber + Selenide: фреймворк с нуля. Часть 1. Gherkin — по официальному reference (короткий). Контейнеры браузеров — в модуле 21, после Docker.</figcaption></figure>
+<h2>Чек-лист выхода из модуля</h2>
+<ul>
+<li>[ ] Параметризую браузер, не хардкожу Chrome.</li>
+<li>[ ] Объясняю remote WebDriver: сессия может жить не на моём ноутбуке.</li>
+<li>[ ] Запускаю не больше сессий, чем позволяет пул.</li>
+<li>[ ] Пишу Gherkin языком бизнеса.</li>
+<li>[ ] Не навязываю Cucumber там, где хватает JUnit + Allure.</li>
+</ul></div>
+<h2>Задания модуля</h2><ul class="tasks"><li>Матрица <span style="opacity:.7">(вопрос)</span></li><li>Remote WebDriver <span style="opacity:.7">(вопрос)</span></li><li>Параллель <span style="opacity:.7">(вопрос)</span></li><li>Gherkin <span style="opacity:.7">(вопрос)</span></li><li>Нужен ли Cucumber <span style="opacity:.7">(вопрос)</span></li><li>Практика: capabilities <span style="opacity:.7">(практика)</span></li><li>Практика: лимит сессий <span style="opacity:.7">(практика)</span></li><li>Практика: тип шага <span style="opacity:.7">(практика)</span></li><li>Практика: бизнес-язык <span style="opacity:.7">(практика)</span></li><li>Большая задача: сценарии × браузеры <span style="opacity:.7">(большая задача)</span></li></ul>
+<p style="color:var(--muted);font-size:14px">Условия, тесты и эталонные решения доступны
+в интерактивной версии курса: она запускается локально и проверяет код реальным прогоном.</p>
+<footer>
+Учебный проект. Материалы написаны самостоятельно по публичной документации.
+Интерактивная версия с исполняемыми задачами запускается локально.
+</footer>
+</div>
+</body>
+</html>

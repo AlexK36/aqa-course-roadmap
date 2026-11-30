@@ -1,0 +1,323 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Роадмап AQA</title>
+<style>
+:root{--bg:#0f1115;--panel:#161a22;--panel2:#1c212b;--border:#262c38;--text:#e6e9ef;--muted:#8b93a3;--accent:#4f8cff;--ok:#35c07a;--mono:ui-monospace,Menlo,monospace}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.7 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+.wrap{max-width:900px;margin:0 auto;padding:48px 24px 96px}
+a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}
+h1{font-size:34px;line-height:1.25;margin:0 0 10px}
+h2{font-size:23px;margin:40px 0 12px;padding-bottom:8px;border-bottom:1px solid var(--border)}
+h3{font-size:18px;margin:26px 0 8px}
+.lead{color:var(--muted);font-size:17px;margin:0 0 28px}
+.chip{display:inline-block;font-size:12px;padding:3px 10px;border-radius:99px;background:var(--panel2);border:1px solid var(--border);color:var(--muted);margin:0 6px 6px 0}
+.card{background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:22px;margin:16px 0}
+.card h3{margin-top:0}
+.tasks{font-size:14px;color:var(--muted);margin:10px 0 0}
+.tasks li{margin:3px 0}
+code{font-family:var(--mono);font-size:.9em;background:var(--panel2);padding:1px 5px;border-radius:4px;border:1px solid var(--border)}
+pre{background:#0b0e13;border:1px solid var(--border);border-radius:10px;padding:16px;overflow-x:auto}
+pre code{background:none;border:none;padding:0;font-size:13px;line-height:1.6}
+table{border-collapse:collapse;width:100%;margin:16px 0;font-size:14.5px}
+th,td{border:1px solid var(--border);padding:8px 12px;text-align:left;vertical-align:top}
+th{background:var(--panel2)}
+blockquote{margin:16px 0;padding:12px 18px;border-left:3px solid var(--accent);background:#1e2b45;border-radius:0 8px 8px 0}
+hr{border:none;border-top:1px solid var(--border);margin:28px 0}
+ul,ol{padding-left:24px}
+.video{margin:16px 0 20px;background:#0b0e13;border:1px solid var(--border);border-radius:8px;overflow:hidden}
+.video iframe{display:block;width:100%;aspect-ratio:16/9;border:0;background:#000}
+.video figcaption{padding:8px 12px;font-size:13px;color:var(--muted)}
+footer{margin-top:60px;padding-top:22px;border-top:1px solid var(--border);color:var(--muted);font-size:13.5px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+
+<h1>Роадмап AQA: с нуля до оффера в финтех</h1>
+<p class="lead">25 модулей по одному в неделю. От техник тест-дизайна до своего фреймворка
+автоматизации, CI и микросервисов.</p>
+<div>
+  <span class="chip">25 модулей</span>
+  <span class="chip">251 заданий</span>
+  <span class="chip">~180 часов</span>
+  <span class="chip">25 модулей с заданиями</span>
+</div>
+
+<h2>Start</h2>
+
+<div class="card">
+  <h3><a href="./modules/m00-first-steps.html">0. Первые шаги: что такое код и как его читать</a></h3>
+  <p style="margin:0 0 8px;color:#c3cbd9">Понять, что такое программа, переменная, тип и метод, и научиться читать незнакомый код, не умея его писать.</p>
+  <div>
+    <span class="chip">Неделя 0</span>
+    <span class="chip">~5 ч</span>
+    <span class="chip">Старт с нуля</span>
+    <span class="chip">10 заданий</span>
+  </div>
+</div>
+<h2>Foundations</h2>
+
+<div class="card">
+  <h3><a href="./modules/m01-qa-foundations.html">1. Основы QA и техники тест-дизайна</a></h3>
+  <p style="margin:0 0 8px;color:#c3cbd9">Понять, зачем существует тестирование, выучить 7 техник тест-дизайна и научиться применять их к реальному требованию, а не пересказывать определения.</p>
+  <div>
+    <span class="chip">Неделя 1</span>
+    <span class="chip">~7 ч</span>
+    <span class="chip">Junior</span>
+    <span class="chip">10 заданий</span>
+  </div>
+</div>
+<div class="card">
+  <h3><a href="./modules/m02-docs-defects.html">2. Тест-документация, дефекты и процессы</a></h3>
+  <p style="margin:0 0 8px;color:#c3cbd9">Вести тестовую документацию и дефекты так, как это делается в команде: чек-листы, тест-кейсы, тест-модель, баг-репорты, Jira и TMS.</p>
+  <div>
+    <span class="chip">Неделя 2</span>
+    <span class="chip">~6 ч</span>
+    <span class="chip">Junior</span>
+    <span class="chip">10 заданий</span>
+  </div>
+</div>
+<div class="card">
+  <h3><a href="./modules/m03-http-rest-soap.html">3. HTTP, REST, JSON, Postman, cURL, SOAP UI</a></h3>
+  <p style="margin:0 0 8px;color:#c3cbd9">Свободно работать с API руками: методы, коды, авторизация, коллекции Postman, cURL, SOAP и WSDL — до того, как это автоматизировать.</p>
+  <div>
+    <span class="chip">Неделя 3</span>
+    <span class="chip">~7 ч</span>
+    <span class="chip">Junior</span>
+    <span class="chip">10 заданий</span>
+  </div>
+</div>
+<div class="card">
+  <h3><a href="./modules/m04-git-branches.html">4. Git, ветки, PR, Bitbucket</a></h3>
+  <p style="margin:0 0 8px;color:#c3cbd9">Работать в команде через git: ветвление, merge и rebase, разрешение конфликтов, пул-реквесты и ревью.</p>
+  <div>
+    <span class="chip">Неделя 4</span>
+    <span class="chip">~6 ч</span>
+    <span class="chip">Junior</span>
+    <span class="chip">10 заданий</span>
+  </div>
+</div>
+<h2>Java</h2>
+
+<div class="card">
+  <h3><a href="./modules/m05-java-syntax.html">5. Синтаксис Java: типы, условия, циклы, методы</a></h3>
+  <p style="margin:0 0 8px;color:#c3cbd9">Писать и читать простой Java-код без подсказок IDE: примитивы, строки, массивы, условия, циклы, методы.</p>
+  <div>
+    <span class="chip">Неделя 5</span>
+    <span class="chip">~8 ч</span>
+    <span class="chip">Junior</span>
+    <span class="chip">10 заданий</span>
+  </div>
+</div>
+<div class="card">
+  <h3><a href="./modules/m06-java-oop.html">6. ООП, коллекции, исключения</a></h3>
+  <p style="margin:0 0 8px;color:#c3cbd9">Проектировать классы, а не набор функций: инкапсуляция, наследование, полиморфизм, коллекции и обработка исключений.</p>
+  <div>
+    <span class="chip">Неделя 6</span>
+    <span class="chip">~8 ч</span>
+    <span class="chip">Junior+</span>
+    <span class="chip">10 заданий</span>
+  </div>
+</div>
+<div class="card">
+  <h3><a href="./modules/m07-gradle-junit.html">7. Gradle, структура проекта, JUnit 5</a></h3>
+  <p style="margin:0 0 8px;color:#c3cbd9">Собрать проект автоматизации с нуля: Gradle wrapper, зависимости, структура тестов, жизненный цикл JUnit 5, parameterized tests.</p>
+  <div>
+    <span class="chip">Неделя 7</span>
+    <span class="chip">~8 ч</span>
+    <span class="chip">Junior+</span>
+    <span class="chip">10 заданий</span>
+  </div>
+</div>
+<div class="card">
+  <h3><a href="./modules/m08-streams-generics.html">8. Generics, Stream API, Optional, лямбды</a></h3>
+  <p style="margin:0 0 8px;color:#c3cbd9">Писать современный Java-код: обобщения, функциональные интерфейсы, Stream API, Optional.</p>
+  <div>
+    <span class="chip">Неделя 8</span>
+    <span class="chip">~7 ч</span>
+    <span class="chip">Junior+</span>
+    <span class="chip">10 заданий</span>
+  </div>
+</div>
+<div class="card">
+  <h3><a href="./modules/m09-jackson-config.html">9. Jackson, конфиги, работа с файлами</a></h3>
+  <p style="margin:0 0 8px;color:#c3cbd9">Превращать JSON в объекты и обратно, управлять конфигурацией окружений, читать ресурсы и файлы.</p>
+  <div>
+    <span class="chip">Неделя 9</span>
+    <span class="chip">~6 ч</span>
+    <span class="chip">Junior+</span>
+    <span class="chip">10 заданий</span>
+  </div>
+</div>
+<h2>Data</h2>
+
+<div class="card">
+  <h3><a href="./modules/m10-sql-basics.html">10. SQL: SELECT, JOIN, агрегаты, подзапросы</a></h3>
+  <p style="margin:0 0 8px;color:#c3cbd9">Писать запросы, которыми проверяют данные после вызова API.</p>
+  <div>
+    <span class="chip">Неделя 10</span>
+    <span class="chip">~7 ч</span>
+    <span class="chip">Junior+</span>
+    <span class="chip">10 заданий</span>
+  </div>
+</div>
+<div class="card">
+  <h3><a href="./modules/m11-sql-advanced-nosql.html">11. SQL продвинутый и NoSQL: VIEW, индексы, Redis</a></h3>
+  <p style="margin:0 0 8px;color:#c3cbd9">Читать схему банковской БД, работать с VIEW, индексами, транзакциями и кэшем.</p>
+  <div>
+    <span class="chip">Неделя 11</span>
+    <span class="chip">~7 ч</span>
+    <span class="chip">Middle</span>
+    <span class="chip">10 заданий</span>
+  </div>
+</div>
+<h2>API</h2>
+
+<div class="card">
+  <h3><a href="./modules/m12-restassured-basics.html">12. RestAssured: база и спецификации</a></h3>
+  <p style="margin:0 0 8px;color:#c3cbd9">Писать читаемые API-тесты с вынесенными спецификациями запроса и ответа.</p>
+  <div>
+    <span class="chip">Неделя 12</span>
+    <span class="chip">~7 ч</span>
+    <span class="chip">Junior+</span>
+    <span class="chip">10 заданий</span>
+  </div>
+</div>
+<div class="card">
+  <h3><a href="./modules/m13-restassured-contract.html">13. RestAssured: матчеры, JSON Schema, авторизация</a></h3>
+  <p style="margin:0 0 8px;color:#c3cbd9">Проверять контракт API, а не только код ответа: матчеры, схемы, извлечение значений, токены.</p>
+  <div>
+    <span class="chip">Неделя 13</span>
+    <span class="chip">~7 ч</span>
+    <span class="chip">Middle</span>
+    <span class="chip">10 заданий</span>
+  </div>
+</div>
+<div class="card">
+  <h3><a href="./modules/m14-soap-java.html">14. SOAP-тестирование на Java</a></h3>
+  <p style="margin:0 0 8px;color:#c3cbd9">Не пасовать перед legacy-сервисами: WSDL, SOAP-конверт, неймспейсы, вызов из Java.</p>
+  <div>
+    <span class="chip">Неделя 14</span>
+    <span class="chip">~6 ч</span>
+    <span class="chip">Middle</span>
+    <span class="chip">10 заданий</span>
+  </div>
+</div>
+<div class="card">
+  <h3><a href="./modules/m15-integration-testing.html">15. Интеграционное тестирование</a></h3>
+  <p style="margin:0 0 8px;color:#c3cbd9">Проверять систему целиком: API плюс БД плюс смежный сервис, подготовка данных, консистентность, ретраи.</p>
+  <div>
+    <span class="chip">Неделя 15</span>
+    <span class="chip">~8 ч</span>
+    <span class="chip">Middle</span>
+    <span class="chip">10 заданий</span>
+  </div>
+</div>
+<div class="card">
+  <h3><a href="./modules/m16-wiremock.html">16. Wiremock: стабы, моки, прокси</a></h3>
+  <p style="margin:0 0 8px;color:#c3cbd9">Тестировать без зависимости от чужих сервисов: стабы, response templating, проверка вызовов.</p>
+  <div>
+    <span class="chip">Неделя 16</span>
+    <span class="chip">~6 ч</span>
+    <span class="chip">Middle</span>
+    <span class="chip">10 заданий</span>
+  </div>
+</div>
+<h2>UI</h2>
+
+<div class="card">
+  <h3><a href="./modules/m17-selenium.html">17. Selenium WebDriver: локаторы и ожидания</a></h3>
+  <p style="margin:0 0 8px;color:#c3cbd9">Писать стабильные UI-тесты: CSS и XPath, явные ожидания, формы, iframe, вкладки.</p>
+  <div>
+    <span class="chip">Неделя 17</span>
+    <span class="chip">~8 ч</span>
+    <span class="chip">Junior+</span>
+    <span class="chip">10 заданий</span>
+  </div>
+</div>
+<div class="card">
+  <h3><a href="./modules/m18-selenide-pageobject.html">18. Selenide, PageObject, Allure</a></h3>
+  <p style="margin:0 0 8px;color:#c3cbd9">Структурировать UI-проект: PageObject, компоненты, шаги, отчётность Allure со скриншотами.</p>
+  <div>
+    <span class="chip">Неделя 18</span>
+    <span class="chip">~8 ч</span>
+    <span class="chip">Middle</span>
+    <span class="chip">10 заданий</span>
+  </div>
+</div>
+<div class="card">
+  <h3><a href="./modules/m19-selenoid-cucumber.html">19. Кросс-браузерность, параллель, Cucumber</a></h3>
+  <p style="margin:0 0 8px;color:#c3cbd9">Параметризовать браузер, запускать UI-тесты параллельно с изоляцией данных и описывать сценарии в BDD-стиле. Selenoid — в модуле 21, после Docker.</p>
+  <div>
+    <span class="chip">Неделя 19</span>
+    <span class="chip">~7 ч</span>
+    <span class="chip">Middle</span>
+    <span class="chip">10 заданий</span>
+  </div>
+</div>
+<h2>Infra</h2>
+
+<div class="card">
+  <h3><a href="./modules/m20-cicd.html">20. CI/CD для автотестов: GitLab CI и Jenkins</a></h3>
+  <p style="margin:0 0 8px;color:#c3cbd9">Запускать тесты по расписанию и на каждый PR: пайплайны, артефакты, отчёты, секреты.</p>
+  <div>
+    <span class="chip">Неделя 20</span>
+    <span class="chip">~7 ч</span>
+    <span class="chip">Middle</span>
+    <span class="chip">10 заданий</span>
+  </div>
+</div>
+<div class="card">
+  <h3><a href="./modules/m21-docker.html">21. Docker: Dockerfile, compose, Selenoid</a></h3>
+  <p style="margin:0 0 8px;color:#c3cbd9">Воспроизводимое окружение тестов: образы, слои, compose-стенд и Selenoid как Grid в контейнерах.</p>
+  <div>
+    <span class="chip">Неделя 21</span>
+    <span class="chip">~7 ч</span>
+    <span class="chip">Middle</span>
+    <span class="chip">11 заданий</span>
+  </div>
+</div>
+<div class="card">
+  <h3><a href="./modules/m22-kafka-rabbit.html">22. Kafka и RabbitMQ: асинхронные сценарии</a></h3>
+  <p style="margin:0 0 8px;color:#c3cbd9">Проверять то, что происходит после ответа 200: топики, очереди, ожидание обработки, идемпотентность.</p>
+  <div>
+    <span class="chip">Неделя 22</span>
+    <span class="chip">~8 ч</span>
+    <span class="chip">Middle</span>
+    <span class="chip">10 заданий</span>
+  </div>
+</div>
+<h2>Advanced</h2>
+
+<div class="card">
+  <h3><a href="./modules/m23-microservices-k8s.html">23. Микросервисы, Kubernetes/OpenShift, кэш</a></h3>
+  <p style="margin:0 0 8px;color:#c3cbd9">Понимать, где живёт сервис и почему тест упал именно там: Spring Cloud, Kubernetes, OpenShift, кэш.</p>
+  <div>
+    <span class="chip">Неделя 23</span>
+    <span class="chip">~7 ч</span>
+    <span class="chip">Middle+</span>
+    <span class="chip">10 заданий</span>
+  </div>
+</div>
+<div class="card">
+  <h3><a href="./modules/m24-framework-capstone.html">24. Свой фреймворк, паттерны, метрики, выпускной проект</a></h3>
+  <p style="margin:0 0 8px;color:#c3cbd9">Собрать всё в проект для портфолио: паттерны автоматизации, слоистая архитектура, метрики, сквозной e2e.</p>
+  <div>
+    <span class="chip">Неделя 24</span>
+    <span class="chip">~12 ч</span>
+    <span class="chip">Senior</span>
+    <span class="chip">10 заданий</span>
+  </div>
+</div>
+<footer>
+Учебный проект. Материалы написаны самостоятельно по публичной документации.
+Интерактивная версия с исполняемыми задачами запускается локально.
+</footer>
+</div>
+</body>
+</html>

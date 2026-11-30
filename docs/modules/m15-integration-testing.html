@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>15. Интеграционное тестирование</title>
+<style>
+:root{--bg:#0f1115;--panel:#161a22;--panel2:#1c212b;--border:#262c38;--text:#e6e9ef;--muted:#8b93a3;--accent:#4f8cff;--ok:#35c07a;--mono:ui-monospace,Menlo,monospace}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.7 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+.wrap{max-width:900px;margin:0 auto;padding:48px 24px 96px}
+a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}
+h1{font-size:34px;line-height:1.25;margin:0 0 10px}
+h2{font-size:23px;margin:40px 0 12px;padding-bottom:8px;border-bottom:1px solid var(--border)}
+h3{font-size:18px;margin:26px 0 8px}
+.lead{color:var(--muted);font-size:17px;margin:0 0 28px}
+.chip{display:inline-block;font-size:12px;padding:3px 10px;border-radius:99px;background:var(--panel2);border:1px solid var(--border);color:var(--muted);margin:0 6px 6px 0}
+.card{background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:22px;margin:16px 0}
+.card h3{margin-top:0}
+.tasks{font-size:14px;color:var(--muted);margin:10px 0 0}
+.tasks li{margin:3px 0}
+code{font-family:var(--mono);font-size:.9em;background:var(--panel2);padding:1px 5px;border-radius:4px;border:1px solid var(--border)}
+pre{background:#0b0e13;border:1px solid var(--border);border-radius:10px;padding:16px;overflow-x:auto}
+pre code{background:none;border:none;padding:0;font-size:13px;line-height:1.6}
+table{border-collapse:collapse;width:100%;margin:16px 0;font-size:14.5px}
+th,td{border:1px solid var(--border);padding:8px 12px;text-align:left;vertical-align:top}
+th{background:var(--panel2)}
+blockquote{margin:16px 0;padding:12px 18px;border-left:3px solid var(--accent);background:#1e2b45;border-radius:0 8px 8px 0}
+hr{border:none;border-top:1px solid var(--border);margin:28px 0}
+ul,ol{padding-left:24px}
+.video{margin:16px 0 20px;background:#0b0e13;border:1px solid var(--border);border-radius:8px;overflow:hidden}
+.video iframe{display:block;width:100%;aspect-ratio:16/9;border:0;background:#000}
+.video figcaption{padding:8px 12px;font-size:13px;color:var(--muted)}
+footer{margin-top:60px;padding-top:22px;border-top:1px solid var(--border);color:var(--muted);font-size:13.5px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<p style="margin:0 0 20px"><a href="../index.html">← К роадмапу</a></p>
+
+<h1>15. Интеграционное тестирование</h1>
+<p class="lead">Проверять систему целиком: API плюс БД плюс смежный сервис, подготовка данных, консистентность, ретраи.</p>
+<div>
+  <span class="chip">API</span>
+  <span class="chip">Неделя 15</span>
+  <span class="chip">~8 ч</span>
+  <span class="chip">Middle</span>
+</div>
+<div><h1>Модуль 15. Интеграционное тестирование</h1>
+<p><strong>Неделя 15 · ~8 часов · цель грейда: Middle</strong></p>
+<h2>Зачем этот модуль</h2>
+<p>Юнит проверяет класс. API-тест проверяет один сервис. Интеграционный проверяет шов: «перевод → строка в БД → событие в очереди → баланс на соседнем сервисе». Именно это имеют в виду вакансии «опыт интеграционного тестирования».</p>
+<h2>1. Что считать интеграционным</h2>
+<p>Тест интеграционный, если он пересекает границу процесса: HTTP + БД, сервис + брокер, сервис + соседний HTTP.</p>
+<p>Не интеграционный: мок всех соседей и проверка своего сервиса (это модульный с тестовым двойником). Оба нужны. Путать их в отчёте — плохая метрика покрытия.</p>
+<p>Пирамида: много быстрых юнитов, меньше интеграционных, ещё меньше e2e UI. Интеграционные дороже и хрупже юнитов, дешевле полного UI.</p>
+<h2>2. Сценарий «API → БД → сосед»</h2>
+<p>Пример перевода:</p>
+<ol>
+<li><code>POST /transfers</code> → 201 и <code>id</code>.</li>
+<li><code>SELECT</code> в <code>transfers</code> — статус <code>COMPLETED</code> или <code>PENDING</code>.</li>
+<li>Балансы счетов сошлись.</li>
+<li>Событие <code>transfer.completed</code> появилось (модуль 22 углубит).</li>
+<li>Повтор с тем же Idempotency-Key не создаёт вторую проводку.</li>
+</ol>
+<p>Каждый шаг — отдельный assert с понятным сообщением. Один <code>assertTrue(allOk)</code> бесполезен при падении.</p>
+<h2>3. Подготовка и очистка данных</h2>
+<p>Стратегии:</p>
+<table><thead><tr><th>Стратегия</th><th>Плюс</th><th>Минус</th></tr></thead><tbody>
+<tr><td><code>@BeforeEach</code> reset стенда</td><td>Изоляция</td><td>Нельзя параллелить на общем стенде</td></tr>
+<tr><td>Уникальный префикс данных</td><td>Параллель</td><td>Мусор в БД</td></tr>
+<tr><td>Транзакция + rollback</td><td>Чисто</td><td>Не работает через HTTP</td></tr>
+<tr><td>Отдельная схема на прогон</td><td>Изоляция</td><td>Сложнее инфраструктура</td></tr>
+</tbody></table>
+<p>На учебном стенде есть <code>POST /bench/__reset</code>. На боевом QA так нельзя: сброс убьёт чужой прогон. Поэтому уникальные счета (<code>ACC-</code> + UUID) и идемпотентные teardown.</p>
+<p>Тест не зависит от «в БД уже есть Иван». Тест сам создаёт Ивана.</p>
+<h2>4. Идемпотентность и консистентность</h2>
+<p>Идемпотентность — повтор того же запроса не меняет мир второй раз. Проверка: два POST с одним ключом → одна проводка, второй ответ 200 с тем же телом.</p>
+<p>Консистентность — после успеха инварианты держатся: сумма балансов, нет «зависшего» PENDING навсегда. Для асинхронных шагов нужен wait с таймаутом (не <code>Thread.sleep</code>): опрашивать БД/API до условия или истечения.</p>
+<h2>5. Таймауты, ретраи, окружения</h2>
+<p>Интеграционный тест обязан иметь:</p>
+<ul>
+<li>таймаут ожидания побочного эффекта;</li>
+<li>понятный fail: «не дождались статуса COMPLETED за 5с, сейчас PENDING»;</li>
+<li>привязку к окружению (QA/UAT) через конфиг модуля 9.</li>
+</ul>
+<p><code>Thread.sleep(5000)</code> запрещён правилами курса и здравым смыслом: либо мало, либо всегда 5 секунд.</p>
+<h2>6. Контракт между сервисами</h2>
+<p>Если сосед ещё не готов — Pact/схема/OpenAPI. Если сосед нестабилен — Wiremock (модуль 16) на его контракте, плюс редкий тест на реальном QA.</p>
+<p>Два набора: «с моком соседа» (быстро, в PR) и «с реальным соседом» (ночь, staging).</p>
+<h2>7. Практика в этом модуле</h2>
+<ul>
+<li>решить, готов ли сценарий к assert (все шаги успешны);</li>
+<li>сгенерировать изолированные тестовые данные;</li>
+<li>смоделировать идемпотентный повтор;</li>
+<li>поллинг статуса с лимитом шагов.</li>
+</ul>
+<p>Big-задача — оркестратор сценария перевода: reset/подготовка → вызов → проверки API и «БД» → повтор ключа → отчёт, какие инварианты сломались.</p>
+<h2>8. Что проверяют на техническом собеседовании</h2>
+<ul>
+<li>Чем интеграционный тест отличается от e2e и юнита.</li>
+<li>Как готовите данные, чтобы не мешать другим.</li>
+<li>Как ждёте асинхронный эффект без sleep.</li>
+<li>Что такое идемпотентность на вашем проекте.</li>
+</ul>
+<h2>Документация и видео</h2>
+<table><thead><tr><th>Тип</th><th>Ресурс</th></tr></thead><tbody>
+<tr><td>Статья</td><td><a href="https://martinfowler.com/bliki/IntegrationTest.html" target="_blank" rel="noopener">Martin Fowler: Integration Test</a></td></tr>
+<tr><td>Статья</td><td><a href="https://martinfowler.com/articles/practical-test-pyramid.html" target="_blank" rel="noopener">Martin Fowler: TestPyramid</a></td></tr>
+<tr><td>Статья</td><td><a href="https://learn.microsoft.com/en-us/dotnet/core/testing/integration-testing" target="_blank" rel="noopener">Microsoft: Integration testing</a> — принципы те же на любом стеке</td></tr>
+<tr><td>Стенд</td><td><code>POST /bench/__reset</code>, <code>POST /bench/__fault</code></td></tr>
+</tbody></table>
+<figure class="video"><iframe src="https://www.youtube-nocookie.com/embed/PYb_cqU6TD8" title="Интеграционные тесты микросервисов на Spring Boot — Oleksandr Romanov, Selenium Camp. Пирамида, границы сервиса, зачем не мокать «всё». Дальше — Fowler." allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen loading="lazy" referrerpolicy="strict-origin-when-cross-origin"></iframe><figcaption>Интеграционные тесты микросервисов на Spring Boot — Oleksandr Romanov, Selenium Camp. Пирамида, границы сервиса, зачем не мокать «всё». Дальше — Fowler.</figcaption></figure>
+<h2>Чек-лист выхода из модуля</h2>
+<ul>
+<li>[ ] Описываю интеграционный сценарий шагами API + БД.</li>
+<li>[ ] Создаю данные в тесте, не надеюсь на seed коллеги.</li>
+<li>[ ] Проверяю идемпотентность ключом.</li>
+<li>[ ] Жду побочный эффект поллингом с таймаутом.</li>
+<li>[ ] Понимаю, когда мок, а когда реальный сосед.</li>
+</ul></div>
+<h2>Задания модуля</h2><ul class="tasks"><li>Определение <span style="opacity:.7">(вопрос)</span></li><li>Данные <span style="opacity:.7">(вопрос)</span></li><li>Ожидание <span style="opacity:.7">(вопрос)</span></li><li>Проверка Idempotency-Key при повторах <span style="opacity:.7">(вопрос)</span></li><li>Мок соседа <span style="opacity:.7">(вопрос)</span></li><li>Практика: изолированный id <span style="opacity:.7">(практика)</span></li><li>Практика: поллинг <span style="opacity:.7">(практика)</span></li><li>Практика: повтор ключа <span style="opacity:.7">(практика)</span></li><li>Практика: все шаги зелёные <span style="opacity:.7">(практика)</span></li><li>Большая задача: оркестратор перевода <span style="opacity:.7">(большая задача)</span></li></ul>
+<p style="color:var(--muted);font-size:14px">Условия, тесты и эталонные решения доступны
+в интерактивной версии курса: она запускается локально и проверяет код реальным прогоном.</p>
+<footer>
+Учебный проект. Материалы написаны самостоятельно по публичной документации.
+Интерактивная версия с исполняемыми задачами запускается локально.
+</footer>
+</div>
+</body>
+</html>

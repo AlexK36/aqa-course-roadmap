@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>6. ООП, коллекции, исключения</title>
+<style>
+:root{--bg:#0f1115;--panel:#161a22;--panel2:#1c212b;--border:#262c38;--text:#e6e9ef;--muted:#8b93a3;--accent:#4f8cff;--ok:#35c07a;--mono:ui-monospace,Menlo,monospace}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.7 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+.wrap{max-width:900px;margin:0 auto;padding:48px 24px 96px}
+a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}
+h1{font-size:34px;line-height:1.25;margin:0 0 10px}
+h2{font-size:23px;margin:40px 0 12px;padding-bottom:8px;border-bottom:1px solid var(--border)}
+h3{font-size:18px;margin:26px 0 8px}
+.lead{color:var(--muted);font-size:17px;margin:0 0 28px}
+.chip{display:inline-block;font-size:12px;padding:3px 10px;border-radius:99px;background:var(--panel2);border:1px solid var(--border);color:var(--muted);margin:0 6px 6px 0}
+.card{background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:22px;margin:16px 0}
+.card h3{margin-top:0}
+.tasks{font-size:14px;color:var(--muted);margin:10px 0 0}
+.tasks li{margin:3px 0}
+code{font-family:var(--mono);font-size:.9em;background:var(--panel2);padding:1px 5px;border-radius:4px;border:1px solid var(--border)}
+pre{background:#0b0e13;border:1px solid var(--border);border-radius:10px;padding:16px;overflow-x:auto}
+pre code{background:none;border:none;padding:0;font-size:13px;line-height:1.6}
+table{border-collapse:collapse;width:100%;margin:16px 0;font-size:14.5px}
+th,td{border:1px solid var(--border);padding:8px 12px;text-align:left;vertical-align:top}
+th{background:var(--panel2)}
+blockquote{margin:16px 0;padding:12px 18px;border-left:3px solid var(--accent);background:#1e2b45;border-radius:0 8px 8px 0}
+hr{border:none;border-top:1px solid var(--border);margin:28px 0}
+ul,ol{padding-left:24px}
+.video{margin:16px 0 20px;background:#0b0e13;border:1px solid var(--border);border-radius:8px;overflow:hidden}
+.video iframe{display:block;width:100%;aspect-ratio:16/9;border:0;background:#000}
+.video figcaption{padding:8px 12px;font-size:13px;color:var(--muted)}
+footer{margin-top:60px;padding-top:22px;border-top:1px solid var(--border);color:var(--muted);font-size:13.5px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<p style="margin:0 0 20px"><a href="../index.html">← К роадмапу</a></p>
+
+<h1>6. ООП, коллекции, исключения</h1>
+<p class="lead">Проектировать классы, а не набор функций: инкапсуляция, наследование, полиморфизм, коллекции и обработка исключений.</p>
+<div>
+  <span class="chip">Java</span>
+  <span class="chip">Неделя 6</span>
+  <span class="chip">~8 ч</span>
+  <span class="chip">Junior+</span>
+</div>
+<div><h1>Модуль 6. ООП, коллекции, исключения</h1>
+<p><strong>Неделя 6 · ~8 часов · цель грейда: Junior+</strong></p>
+<h2>Зачем этот модуль</h2>
+<p>До сих пор вы писали методы и массивы. Автотесты так не живут: ответ API — это объект, список счетов — это <code>List</code>, поиск по id — это <code>Map</code>, ошибка валидации — это исключение. Без ООП и коллекций дальше RestAssured и PageObject не собрать.</p>
+<p>К концу модуля вы проектируете класс с контрактом, выбираете коллекцию осознанно и переводите чужую ошибку в свою.</p>
+<h2>1. Класс — это контракт, не «куча полей»</h2>
+<pre><code>public class Account {
+    private final String id;
+    private int balance;
+
+    public Account(String id, int balance) {
+        this.id = id;
+        this.balance = balance;
+    }
+
+    public int getBalance() {
+        return balance;
+    }
+}</code></pre>
+<ul>
+<li><code>private</code> поля — снаружи их не трогают. Это <strong>инкапсуляция</strong>: можно поменять устройство, не ломая вызывающий код.</li>
+<li><code>final</code> у <code>id</code> — идентификатор не меняется после создания.</li>
+<li>Геттер — часть контракта. Сеттер баланса лучше не светить: баланс меняется через <code>deposit</code>/<code>withdraw</code>.</li>
+</ul>
+<h2>2. Четыре принципа, которые реально нужны в тестах</h2>
+<table><thead><tr><th>Принцип</th><th>Смысл</th><th>Где в автотестах</th></tr></thead><tbody>
+<tr><td>Инкапсуляция</td><td>Скрыть устройство, показать контракт</td><td>Модель ответа API</td></tr>
+<tr><td>Наследование</td><td><code>extends</code> — «является»</td><td>Свой <code>RuntimeException</code>, базовый тест-класс</td></tr>
+<tr><td>Полиморфизм</td><td>Одна переменная — разные реализации</td><td>Мок вместо реального клиента</td></tr>
+<tr><td>Абстракция</td><td>Описать «умеет», не «как»</td><td>Интерфейс <code>PaymentMethod</code></td></tr>
+</tbody></table>
+<p><strong>Интерфейс vs абстрактный класс.</strong> Класс наследует только одного родителя, но реализует сколько угодно интерфейсов. Поэтому в тестах почти всегда интерфейс: «умеет <code>pay</code>», а в проде — карта, в тесте — заглушка.</p>
+<pre><code>public interface PaymentMethod {
+    String pay(int amount);
+}</code></pre>
+<h2>3. Коллекции: что выбрать</h2>
+<p>Массив из модуля 5 имел фиксированную длину. Коллекции растут сами.</p>
+<table><thead><tr><th>Нужно</th><th>Тип</th><th>Реализация по умолчанию</th></tr></thead><tbody>
+<tr><td>Список с порядком и дубликатами</td><td><code>List</code></td><td><code>ArrayList</code></td></tr>
+<tr><td>Уникальные значения, быстрый <code>contains</code></td><td><code>Set</code></td><td><code>HashSet</code></td></tr>
+<tr><td>Пары ключ → значение</td><td><code>Map</code></td><td><code>HashMap</code></td></tr>
+<tr><td>Сохранить порядок вставки</td><td><code>Set</code> / <code>Map</code></td><td><code>LinkedHashSet</code> / <code>LinkedHashMap</code></td></tr>
+</tbody></table>
+<pre><code>Set&lt;Integer&gt; unique = new HashSet&lt;&gt;();
+unique.add(1);
+unique.add(1);          // второй раз не добавится
+int size = unique.size(); // 1
+
+Map&lt;String, Integer&gt; counts = new HashMap&lt;&gt;();
+counts.put(&quot;ok&quot;, 1);
+Integer current = counts.get(&quot;ok&quot;); // 1, или null если ключа нет</code></pre>
+<p><code>get</code> у Map возвращает <code>null</code>, если ключа нет. Это не ошибка — это сигнал «ещё не видели». Никогда не возвращайте <code>null</code> вместо пустой коллекции: вызывающий код сразу упадёт на NPE.</p>
+<p>Сложность, которую спрашивают на собеседовании: <code>HashMap.get</code> и <code>HashSet.contains</code> — в среднем O(1), поиск в <code>ArrayList</code> — O(n). Если часто спрашиваете «есть ли элемент» — это <code>Set</code>, не <code>List</code>.</p>
+<h2>4. Исключения</h2>
+<p>Два семейства:</p>
+<ul>
+<li><strong>Unchecked</strong> (<code>RuntimeException</code> и наследники) — можно не объявлять. Валидация входа, баги программиста.</li>
+<li><strong>Checked</strong> (<code>IOException</code>, <code>SQLException</code>) — компилятор заставляет обработать или пробросить. Работа с файлами и БД.</li>
+</ul>
+<pre><code>try {
+    value = Integer.parseInt(text);
+} catch (NumberFormatException error) {
+    throw new InvalidAgeException(&quot;not a number&quot;);
+}</code></pre>
+<p>Правила, которые спасут в тестах:</p>
+<ol>
+<li>Ловите <strong>конкретное</strong> исключение, не <code>Exception</code>.</li>
+<li>Пустой <code>catch { }</code> запрещён — он прячет падение.</li>
+<li>Своё исключение (<code>InvalidAgeException extends RuntimeException</code>) даёт тесту точный <code>assertThrows</code>.</li>
+<li><code>try-with-resources</code> закрывает файлы и соединения сам:</li>
+</ol>
+<pre><code>try (InputStream in = Files.newInputStream(path)) {
+    // читать
+}</code></pre>
+<h2>5. Практика в этом модуле</h2>
+<ul>
+<li>уникальные значения через <code>Set</code>;</li>
+<li>частоты слов через <code>Map</code>;</li>
+<li>интерфейс платежа и две реализации — полиморфизм;</li>
+<li>свой <code>RuntimeException</code> и разбор возраста.</li>
+</ul>
+<p>Big-задача — сервис счетов: <code>Map</code> вместо массива, <code>List</code> вместо ручного расширения. Сравните с модулем 5: та же логика, втрое меньше кода. Это и есть ответ на вопрос «зачем коллекции».</p>
+<h2>6. Что проверяют на техническом собеседовании</h2>
+<ul>
+<li>Разница <code>List</code> / <code>Set</code> / <code>Map</code> и когда что брать.</li>
+<li>Зачем <code>private</code> и геттеры.</li>
+<li>Checked vs unchecked, <code>try-with-resources</code>.</li>
+<li>Почему интерфейс удобнее абстрактного класса в тестах.</li>
+</ul>
+<h2>Документация и видео</h2>
+<table><thead><tr><th>Тип</th><th>Ресурс</th></tr></thead><tbody>
+<tr><td>Документация</td><td><a href="https://docs.oracle.com/javase/tutorial/java/concepts/" target="_blank" rel="noopener">Oracle: Object-Oriented Programming Concepts</a></td></tr>
+<tr><td>Документация</td><td><a href="https://docs.oracle.com/javase/tutorial/collections/" target="_blank" rel="noopener">Oracle: Collections trail</a></td></tr>
+<tr><td>Документация</td><td><a href="https://docs.oracle.com/javase/tutorial/essential/exceptions/" target="_blank" rel="noopener">Oracle: Exceptions</a></td></tr>
+<tr><td>Справочник</td><td><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Collection.html" target="_blank" rel="noopener">Java SE 21 API: Collection</a></td></tr>
+</tbody></table>
+<figure class="video"><iframe src="https://www.youtube-nocookie.com/embed/uPK2FVz6qUs" title="Java для начинающих. Урок 14: классы и объекты — Наиль Алишев. Дальше в плейлисте — наследование (урок 25) и интерфейсы (урок 26)." allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen loading="lazy" referrerpolicy="strict-origin-when-cross-origin"></iframe><figcaption>Java для начинающих. Урок 14: классы и объекты — Наиль Алишев. Дальше в плейлисте — наследование (урок 25) и интерфейсы (урок 26).</figcaption></figure>
+<h2>Чек-лист выхода из модуля</h2>
+<ul>
+<li>[ ] Объясняю инкапсуляцию без слова «скрытие» — через контракт.</li>
+<li>[ ] Выбираю <code>List</code>, <code>Set</code> или <code>Map</code> по задаче и называю сложность <code>contains</code>.</li>
+<li>[ ] Пишу интерфейс и две реализации, вызываю их через тип интерфейса.</li>
+<li>[ ] Ловлю конкретное исключение и перевожу в своё.</li>
+<li>[ ] Не возвращаю <code>null</code> вместо пустой коллекции.</li>
+<li>[ ] Закрываю ресурс через try-with-resources, а не руками в <code>finally</code>.</li>
+</ul></div>
+<h2>Задания модуля</h2><ul class="tasks"><li>Инкапсуляция <span style="opacity:.7">(вопрос)</span></li><li>Интерфейс и абстрактный класс <span style="opacity:.7">(вопрос)</span></li><li>Выбор коллекции <span style="opacity:.7">(вопрос)</span></li><li>Checked и unchecked исключения <span style="opacity:.7">(вопрос)</span></li><li>Полиморфизм <span style="opacity:.7">(вопрос)</span></li><li>Практика: уникальные значения через Set <span style="opacity:.7">(практика)</span></li><li>Практика: подсчёт частот через Map <span style="opacity:.7">(практика)</span></li><li>Практика: интерфейс и две реализации <span style="opacity:.7">(практика)</span></li><li>Практика: свои исключения и try/catch <span style="opacity:.7">(практика)</span></li><li>Большая задача: сервис счетов на коллекциях <span style="opacity:.7">(большая задача)</span></li></ul>
+<p style="color:var(--muted);font-size:14px">Условия, тесты и эталонные решения доступны
+в интерактивной версии курса: она запускается локально и проверяет код реальным прогоном.</p>
+<footer>
+Учебный проект. Материалы написаны самостоятельно по публичной документации.
+Интерактивная версия с исполняемыми задачами запускается локально.
+</footer>
+</div>
+</body>
+</html>

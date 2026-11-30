@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>14. SOAP-тестирование на Java</title>
+<style>
+:root{--bg:#0f1115;--panel:#161a22;--panel2:#1c212b;--border:#262c38;--text:#e6e9ef;--muted:#8b93a3;--accent:#4f8cff;--ok:#35c07a;--mono:ui-monospace,Menlo,monospace}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.7 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+.wrap{max-width:900px;margin:0 auto;padding:48px 24px 96px}
+a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}
+h1{font-size:34px;line-height:1.25;margin:0 0 10px}
+h2{font-size:23px;margin:40px 0 12px;padding-bottom:8px;border-bottom:1px solid var(--border)}
+h3{font-size:18px;margin:26px 0 8px}
+.lead{color:var(--muted);font-size:17px;margin:0 0 28px}
+.chip{display:inline-block;font-size:12px;padding:3px 10px;border-radius:99px;background:var(--panel2);border:1px solid var(--border);color:var(--muted);margin:0 6px 6px 0}
+.card{background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:22px;margin:16px 0}
+.card h3{margin-top:0}
+.tasks{font-size:14px;color:var(--muted);margin:10px 0 0}
+.tasks li{margin:3px 0}
+code{font-family:var(--mono);font-size:.9em;background:var(--panel2);padding:1px 5px;border-radius:4px;border:1px solid var(--border)}
+pre{background:#0b0e13;border:1px solid var(--border);border-radius:10px;padding:16px;overflow-x:auto}
+pre code{background:none;border:none;padding:0;font-size:13px;line-height:1.6}
+table{border-collapse:collapse;width:100%;margin:16px 0;font-size:14.5px}
+th,td{border:1px solid var(--border);padding:8px 12px;text-align:left;vertical-align:top}
+th{background:var(--panel2)}
+blockquote{margin:16px 0;padding:12px 18px;border-left:3px solid var(--accent);background:#1e2b45;border-radius:0 8px 8px 0}
+hr{border:none;border-top:1px solid var(--border);margin:28px 0}
+ul,ol{padding-left:24px}
+.video{margin:16px 0 20px;background:#0b0e13;border:1px solid var(--border);border-radius:8px;overflow:hidden}
+.video iframe{display:block;width:100%;aspect-ratio:16/9;border:0;background:#000}
+.video figcaption{padding:8px 12px;font-size:13px;color:var(--muted)}
+footer{margin-top:60px;padding-top:22px;border-top:1px solid var(--border);color:var(--muted);font-size:13.5px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<p style="margin:0 0 20px"><a href="../index.html">← К роадмапу</a></p>
+
+<h1>14. SOAP-тестирование на Java</h1>
+<p class="lead">Не пасовать перед legacy-сервисами: WSDL, SOAP-конверт, неймспейсы, вызов из Java.</p>
+<div>
+  <span class="chip">API</span>
+  <span class="chip">Неделя 14</span>
+  <span class="chip">~6 ч</span>
+  <span class="chip">Middle</span>
+</div>
+<div><h1>Модуль 14. SOAP-тестирование на Java</h1>
+<p><strong>Неделя 14 · ~6 часов · цель грейда: Middle</strong></p>
+<h2>Зачем этот модуль</h2>
+<p>В финтехе до сих пор живы шлюзы АБС, ФНС, карточные процессинги на SOAP. Вакансия пишет «SOAP UI» не для галочки. Кто умеет только REST, на таком проекте молчит первую неделю.</p>
+<h2>1. Чем SOAP отличается от REST</h2>
+<table><thead><tr><th></th><th>REST</th><th>SOAP</th></tr></thead><tbody>
+<tr><td>Транспорт</td><td>HTTP, любой метод</td><td>Обычно HTTP POST</td></tr>
+<tr><td>Контракт</td><td>OpenAPI / «как договорились»</td><td>WSDL — обязательный</td></tr>
+<tr><td>Тело</td><td>JSON / XML</td><td>XML-конверт</td></tr>
+<tr><td>Ошибки</td><td>HTTP-коды</td><td>SOAP Fault внутри 500 (часто)</td></tr>
+</tbody></table>
+<p>SOAP может вернуть HTTP 200 с Fault в теле. Проверять только статус — гарантированный пропуск дефекта.</p>
+<h2>2. WSDL</h2>
+<p>WSDL описывает: сервис, порт, операции, сообщения, типы. Из него SOAP UI строит запрос.</p>
+<p>Полезные куски:</p>
+<ul>
+<li><code>wsdl:operation</code> — имена методов (<code>GetAccountBalance</code>);</li>
+<li><code>soap:address location</code> — URL;</li>
+<li><code>xsd:element</code> — поля.</li>
+</ul>
+<p>Стенд курса отдаёт WSDL: <code>GET /bench/soap?wsdl</code>.</p>
+<h2>3. Конверт</h2>
+<pre><code>&lt;soapenv:Envelope xmlns:soapenv=&quot;http://schemas.xmlsoap.org/soap/envelope/&quot;
+                  xmlns:bank=&quot;http://bank.example/soap&quot;&gt;
+  &lt;soapenv:Header/&gt;
+  &lt;soapenv:Body&gt;
+    &lt;bank:GetAccountBalance&gt;
+      &lt;bank:accountId&gt;ACC-1&lt;/bank:accountId&gt;
+    &lt;/bank:GetAccountBalance&gt;
+  &lt;/soapenv:Body&gt;
+&lt;/soapenv:Envelope&gt;</code></pre>
+<p>Неймспейсы обязательны. Неверный xmlns — «не та операция», а не «опечатка в id».</p>
+<p>Заголовок часто несёт WS-Security (логин, токен, подпись). В тестах это отдельная обвязка, не часть Body.</p>
+<h2>4. SOAP UI как инструмент исследования</h2>
+<ol>
+<li>New SOAP Project → указать WSDL.</li>
+<li>Получить готовые запросы по операциям.</li>
+<li>Подставить значения, увидеть ответ.</li>
+<li>Assertions в SOAP UI — для ручного регресса, не замена Java-тестов.</li>
+</ol>
+<p>Дальше конверт копируется в тест или генерируется из шаблона.</p>
+<h2>5. Вызов из Java</h2>
+<p>Варианты:</p>
+<ul>
+<li><code>HttpClient</code> + шаблон XML (просто, контролируемо) — то, что вы делали в модуле 3;</li>
+<li>JAX-WS / CXF — генерация клиента из WSDL;</li>
+<li>RestAssured тоже умеет XML (<code>contentType(XML)</code>, <code>body</code> xpath).</li>
+</ul>
+<p>Проверки:</p>
+<ul>
+<li>HTTP-код;</li>
+<li>нет <code>Fault</code>;</li>
+<li>xpath/неймспейс до нужного элемента;</li>
+<li>типы и бизнес-значения.</li>
+</ul>
+<pre><code>assertFalse(xml.contains(&quot;&lt;Fault&gt;&quot;));
+assertTrue(xml.contains(&quot;&lt;balance&gt;&quot;));</code></pre>
+<p>Для настоящего проекта — xpath с неймспейсами, не <code>contains</code>.</p>
+<h2>6. Типичные дефекты SOAP</h2>
+<ul>
+<li>Сменили неймспейс, клиенты легли.</li>
+<li>Fault с кодом <code>Client</code> vs <code>Server</code> перепутан.</li>
+<li>Mandatory-элемент стал optional в XSD, продюсер перестал слать — потребитель NPE.</li>
+<li>MTOM/вложения: файл в ответе, тест ждал строку.</li>
+</ul>
+<h2>7. Практика в этом модуле</h2>
+<ul>
+<li>разобрать конверт: найти Body и операцию;</li>
+<li>проверить неймспейс;</li>
+<li>отличить Fault от успеха;</li>
+<li>собрать запрос из шаблона.</li>
+</ul>
+<p>Big-задача — клиент <code>GetAccountBalance</code>: валидный id, неизвестный id, Fault.</p>
+<p>На стенде: <code>curl 'http://127.0.0.1:4173/bench/soap?wsdl'</code> и POST XML на <code>/bench/soap</code>.</p>
+<h2>8. Что проверяют на техническом собеседовании</h2>
+<ul>
+<li>Что такое WSDL и зачем он, если есть XML.</li>
+<li>Структура Envelope/Header/Body.</li>
+<li>Чем SOAP Fault отличается от HTTP 500.</li>
+<li>Открыть SOAP UI и сделать запрос по WSDL.</li>
+</ul>
+<h2>Документация и видео</h2>
+<table><thead><tr><th>Тип</th><th>Ресурс</th></tr></thead><tbody>
+<tr><td>Стандарт</td><td><a href="https://www.w3.org/TR/soap12-part0/" target="_blank" rel="noopener">W3C SOAP 1.2 Primer</a></td></tr>
+<tr><td>Стандарт</td><td><a href="https://www.w3.org/TR/wsdl" target="_blank" rel="noopener">WSDL 1.1</a></td></tr>
+<tr><td>Инструмент</td><td><a href="https://www.soapui.org/docs/" target="_blank" rel="noopener">ReadyAPI / SOAP UI documentation</a></td></tr>
+<tr><td>Стенд</td><td><code>GET /bench/soap?wsdl</code></td></tr>
+</tbody></table>
+<figure class="video"><iframe src="https://www.youtube-nocookie.com/embed/_cfmDnIIQTU" title="Тестировщик с нуля. Урок 17: SOAP и XML, REST и JSON — Artsiom Rusau. SOAP едет поверх HTTP POST; Envelope и Fault — в Primer W3C." allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen loading="lazy" referrerpolicy="strict-origin-when-cross-origin"></iframe><figcaption>Тестировщик с нуля. Урок 17: SOAP и XML, REST и JSON — Artsiom Rusau. SOAP едет поверх HTTP POST; Envelope и Fault — в Primer W3C.</figcaption></figure>
+<h2>Чек-лист выхода из модуля</h2>
+<ul>
+<li>[ ] Открываю WSDL и нахожу operation, address, поля.</li>
+<li>[ ] Собираю конверт с правильными неймспейсами.</li>
+<li>[ ] Не считаю HTTP 200 успехом, пока нет проверки Fault.</li>
+<li>[ ] Делаю запрос в SOAP UI по WSDL стенда.</li>
+<li>[ ] Вызываю ту же операцию из Java.</li>
+</ul></div>
+<h2>Задания модуля</h2><ul class="tasks"><li>WSDL <span style="opacity:.7">(вопрос)</span></li><li>Fault <span style="opacity:.7">(вопрос)</span></li><li>Неймспейсы <span style="opacity:.7">(вопрос)</span></li><li>Конверт <span style="opacity:.7">(вопрос)</span></li><li>SOAP UI <span style="opacity:.7">(вопрос)</span></li><li>Практика: найти Fault <span style="opacity:.7">(практика)</span></li><li>Практика: имя операции в Body <span style="opacity:.7">(практика)</span></li><li>Практика: xmlns <span style="opacity:.7">(практика)</span></li><li>Практика: собрать GetAccountBalance <span style="opacity:.7">(практика)</span></li><li>Большая задача: разбор ответа баланса <span style="opacity:.7">(большая задача)</span></li></ul>
+<p style="color:var(--muted);font-size:14px">Условия, тесты и эталонные решения доступны
+в интерактивной версии курса: она запускается локально и проверяет код реальным прогоном.</p>
+<footer>
+Учебный проект. Материалы написаны самостоятельно по публичной документации.
+Интерактивная версия с исполняемыми задачами запускается локально.
+</footer>
+</div>
+</body>
+</html>

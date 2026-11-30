@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>1. Основы QA и техники тест-дизайна</title>
+<style>
+:root{--bg:#0f1115;--panel:#161a22;--panel2:#1c212b;--border:#262c38;--text:#e6e9ef;--muted:#8b93a3;--accent:#4f8cff;--ok:#35c07a;--mono:ui-monospace,Menlo,monospace}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.7 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+.wrap{max-width:900px;margin:0 auto;padding:48px 24px 96px}
+a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}
+h1{font-size:34px;line-height:1.25;margin:0 0 10px}
+h2{font-size:23px;margin:40px 0 12px;padding-bottom:8px;border-bottom:1px solid var(--border)}
+h3{font-size:18px;margin:26px 0 8px}
+.lead{color:var(--muted);font-size:17px;margin:0 0 28px}
+.chip{display:inline-block;font-size:12px;padding:3px 10px;border-radius:99px;background:var(--panel2);border:1px solid var(--border);color:var(--muted);margin:0 6px 6px 0}
+.card{background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:22px;margin:16px 0}
+.card h3{margin-top:0}
+.tasks{font-size:14px;color:var(--muted);margin:10px 0 0}
+.tasks li{margin:3px 0}
+code{font-family:var(--mono);font-size:.9em;background:var(--panel2);padding:1px 5px;border-radius:4px;border:1px solid var(--border)}
+pre{background:#0b0e13;border:1px solid var(--border);border-radius:10px;padding:16px;overflow-x:auto}
+pre code{background:none;border:none;padding:0;font-size:13px;line-height:1.6}
+table{border-collapse:collapse;width:100%;margin:16px 0;font-size:14.5px}
+th,td{border:1px solid var(--border);padding:8px 12px;text-align:left;vertical-align:top}
+th{background:var(--panel2)}
+blockquote{margin:16px 0;padding:12px 18px;border-left:3px solid var(--accent);background:#1e2b45;border-radius:0 8px 8px 0}
+hr{border:none;border-top:1px solid var(--border);margin:28px 0}
+ul,ol{padding-left:24px}
+.video{margin:16px 0 20px;background:#0b0e13;border:1px solid var(--border);border-radius:8px;overflow:hidden}
+.video iframe{display:block;width:100%;aspect-ratio:16/9;border:0;background:#000}
+.video figcaption{padding:8px 12px;font-size:13px;color:var(--muted)}
+footer{margin-top:60px;padding-top:22px;border-top:1px solid var(--border);color:var(--muted);font-size:13.5px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<p style="margin:0 0 20px"><a href="../index.html">← К роадмапу</a></p>
+
+<h1>1. Основы QA и техники тест-дизайна</h1>
+<p class="lead">Понять, зачем существует тестирование, выучить 7 техник тест-дизайна и научиться применять их к реальному требованию, а не пересказывать определения.</p>
+<div>
+  <span class="chip">Foundations</span>
+  <span class="chip">Неделя 1</span>
+  <span class="chip">~7 ч</span>
+  <span class="chip">Junior</span>
+</div>
+<div><h1>Модуль 1. Основы QA и техники тест-дизайна</h1>
+<p><strong>Неделя 1 · ~7 часов · цель грейда: Junior</strong></p>
+<h2>Зачем этот модуль</h2>
+<p>Тестирование — это не «пощёлкать приложение и сказать, что работает». Это деятельность по оценке качества, у которой есть свои принципы, свой словарь и свои инструменты мышления. Техники тест-дизайна — и есть эти инструменты: они превращают бесконечное пространство входных данных в конечный набор осмысленных проверок.</p>
+<p>После этого модуля вы должны уметь смотреть на требование и говорить: «здесь три класса эквивалентности, четыре граничных значения и таблица решений на шесть строк» — а не «надо потестировать».</p>
+<h2>1. Что такое тестирование</h2>
+<p>Тестирование — это процесс сбора информации о качестве продукта и снижения рисков, связанных с его использованием. Ключевое слово — <strong>снижения</strong>, а не устранения.</p>
+<p>Семь принципов, которые стоит запомнить сразу, потому что они всплывают на каждом собеседовании:</p>
+<ol>
+<li><strong>Тестирование показывает наличие дефектов, а не их отсутствие.</strong> Даже полный прогон регресса не доказывает, что дефектов нет.</li>
+<li><strong>Исчерпывающее тестирование невозможно.</strong> Поэтому и нужны техники — чтобы выбирать проверки с максимальной отдачей.</li>
+<li><strong>Раннее тестирование экономит деньги.</strong> Дефект в требовании стоит в разы дешевле дефекта в проде.</li>
+<li><strong>Дефекты группируются.</strong> Большинство проблем живёт в небольшом числе модулей — это называют кластеризацией.</li>
+<li><strong>Тесты изнашиваются.</strong> Тест, который ловил дефект вчера, может перестать его ловить после изменения продукта.</li>
+<li><strong>Тестирование зависит от контекста.</strong> Банковский перевод и лендинг тестируются по-разному.</li>
+<li><strong>Заблуждение об отсутствии ошибок.</strong> Продукт без дефектов, который не решает задачу пользователя, — плохой продукт.</li>
+</ol>
+<p><strong>Тестирование и отладка — разные вещи.</strong> Тестирование устанавливает <em>что</em> не так (фактическое поведение расходится с ожидаемым). Отладка ищет <em>почему</em> и устраняет причину. Тестировщик, который «пошёл отлаживать», обычно теряет независимость взгляда.</p>
+<h2>2. Тест-дизайн: семь техник</h2>
+<h3>2.1 Классы эквивалентности</h3>
+<p>Разбиваем входные данные на классы, внутри которых поведение системы одинаково. Из каждого класса берём <strong>одного</strong> представителя.</p>
+<p>Для поля «возраст 18–65» классов три:</p>
+<table><thead><tr><th>Класс</th><th>Диапазон</th><th>Представитель</th></tr></thead><tbody>
+<tr><td>Невалидный снизу</td><td>&lt; 18</td><td>17</td></tr>
+<tr><td>Валидный</td><td>18–65</td><td>30</td></tr>
+<tr><td>Невалидный сверху</td><td>&gt; 65</td><td>66</td></tr>
+</tbody></table>
+<p>Три теста вместо бесконечности. Ошибка новичка — взять пять значений из валидного класса и ни одного из невалидных.</p>
+<h3>2.2 Граничные значения</h3>
+<p>Дефекты любят границы: <code>&lt;</code> против <code>&lt;=</code>, <code>18</code> против <code>17</code>. Поэтому к каждому классу добавляем границы и соседей:</p>
+<ul>
+<li>нижняя граница − 1  → <strong>17</strong></li>
+<li>нижняя граница      → <strong>18</strong></li>
+<li>верхняя граница     → <strong>65</strong></li>
+<li>верхняя граница + 1 → <strong>66</strong></li>
+</ul>
+<p>Граничные значения <strong>дополняют</strong> классы эквивалентности, а не заменяют их.</p>
+<h3>2.3 Таблица принятия решений</h3>
+<p>Когда результат зависит от <strong>комбинации</strong> условий, классы эквивалентности не работают: они проверяют условия по отдельности. Таблица выписывает все сочетания.</p>
+<p>Пример — скидка:</p>
+<table><thead><tr><th>VIP</th><th>Сумма ≥ 1000</th><th>Скидка</th></tr></thead><tbody>
+<tr><td>Да</td><td>Да</td><td>15%</td></tr>
+<tr><td>Да</td><td>Нет</td><td>10%</td></tr>
+<tr><td>Нет</td><td>Да</td><td>5%</td></tr>
+<tr><td>Нет</td><td>Нет</td><td>0%</td></tr>
+</tbody></table>
+<p>Каждая строка — один тест. Таблица заодно показывает <strong>пробелы в требованиях</strong>: если строка не имеет ответа, требование неполное.</p>
+<h3>2.4 Попарное тестирование</h3>
+<p>Если параметров много, полный перебор невозможен: 10 флагов дают 1024 комбинации. Попарное тестирование (pairwise) гарантирует, что <strong>каждая пара значений</strong> встретится хотя бы в одном тесте. Обычно это в разы меньше тестов при хорошем покрытии дефектов.</p>
+<p>Для трёх булевых флагов полный перебор (8 строк) дешевле pairwise — важный вывод: техника выбирается по размеру пространства, а не по моде.</p>
+<h3>2.5 Причина — следствие</h3>
+<p>Строим граф: причина (входное условие) → следствие (выходное действие). Помогает найти недостижимые следствия и комбинации, которые никто не описал.</p>
+<h3>2.6 Предугадывание ошибок</h3>
+<p>Опытный тестировщик знает, где обычно ломается: пустая строка, пробелы, эмодзи, максимальная длина, двойной клик, кнопка «Назад» после оплаты, одновременная работа двух вкладок. Это не «гадание», а накопленные паттерны отказа.</p>
+<h3>2.7 Диаграмма состояний</h3>
+<p>Модель переходов: Новая → На рассмотрении → Одобрена / Отклонена → Выдана.</p>
+<p>Проверяем <strong>два</strong> вида утверждений:</p>
+<ul>
+<li>разрешённые переходы работают;</li>
+<li><strong>запрещённые</strong> переходы не работают (нельзя из «Новая» сразу в «Выдана»).</li>
+</ul>
+<p>Второе чаще всего забывают — и именно там живут дефекты.</p>
+<h2>3. Как выбирать технику</h2>
+<table><thead><tr><th>Ситуация</th><th>Техника</th></tr></thead><tbody>
+<tr><td>Одно поле, диапазон</td><td>Классы эквивалентности + границы</td></tr>
+<tr><td>Несколько условий, важен результат</td><td>Таблица принятия решений</td></tr>
+<tr><td>Много параметров, перебор невозможен</td><td>Попарное тестирование</td></tr>
+<tr><td>Есть жизненный цикл объекта</td><td>Диаграмма состояний</td></tr>
+<tr><td>Нужен быстрый список подозрительных мест</td><td>Предугадывание ошибок</td></tr>
+</tbody></table>
+<p>На собеседовании спрашивают не «что такое граничные значения», а «почему здесь ты выбрал границы, а не pairwise». Ответ всегда один: потому что пространство входов такое-то.</p>
+<h2>4. От техники к коду</h2>
+<p>Техники тест-дизайна — не бумажная работа. В этом модуле вы четыре раза превратите их в исполняемые JUnit-тесты:</p>
+<ul>
+<li><strong>классы эквивалентности</strong> → валидатор возраста;</li>
+<li><strong>граничные значения</strong> → тесты на лимит перевода;</li>
+<li><strong>таблица решений</strong> → расчёт скидки;</li>
+<li><strong>полный перебор комбинаций</strong> → доступ к счёту по трём флагам.</li>
+</ul>
+<p>Big-задача собирает всё вместе: модель перевода с правилами, приоритетом проверок и тестами.</p>
+<h2>5. Что проверяют на техническом собеседовании</h2>
+<p>По требованиям вакансий и по внутренним матрицам компетенций, от кандидата на Junior+ ожидают:</p>
+<ul>
+<li>знание минимум двух техник тест-дизайна и умение применять их в работе;</li>
+<li>умение писать тестовые сценарии по новой функциональности;</li>
+<li>понимание жизненного цикла дефекта и умение его локализовать.</li>
+</ul>
+<p>Всё это — модули 1–2. Дальше начинается техника.</p>
+<h2>Документация и видео</h2>
+<p>Техники нужно не только знать, но и уметь найти в первоисточнике. На собеседовании часто спрашивают «по ISTQB» — откройте силлабус хотя бы один раз.</p>
+<table><thead><tr><th>Тип</th><th>Ресурс</th></tr></thead><tbody>
+<tr><td>Стандарт</td><td><a href="https://www.istqb.org/certifications/certified-tester-foundation-level" target="_blank" rel="noopener">ISTQB Certified Tester Foundation Level — syllabus</a></td></tr>
+<tr><td>Книга</td><td><a href="https://www.istqb.org" target="_blank" rel="noopener">Lee Copeland, <em>A Practitioner's Guide to Software Test Design</em></a> — классика по техникам</td></tr>
+<tr><td>Статья</td><td><a href="https://martinfowler.com/articles/practical-test-pyramid.html" target="_blank" rel="noopener">Martin Fowler: TestPyramid</a> — куда лягут автотесты позже</td></tr>
+</tbody></table>
+<figure class="video"><iframe src="https://www.youtube-nocookie.com/embed/HJPF5qJx7jg" title="Тестировщик с нуля. Урок 9: классы эквивалентности и граничные значения — Artsiom Rusau QA Life. После просмотра примените обе техники к требованиям стенда курса." allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen loading="lazy" referrerpolicy="strict-origin-when-cross-origin"></iframe><figcaption>Тестировщик с нуля. Урок 9: классы эквивалентности и граничные значения — Artsiom Rusau QA Life. После просмотра примените обе техники к требованиям стенда курса.</figcaption></figure>
+<h2>Чек-лист выхода из модуля</h2>
+<ul>
+<li>[ ] Могу объяснить разницу между тестированием и отладкой без терминов «проверка» и «поиск багов».</li>
+<li>[ ] Для любого диапазона называю классы эквивалентности и четыре граничных значения.</li>
+<li>[ ] По текстовому описанию бизнес-правил строю таблицу принятия решений.</li>
+<li>[ ] Объясняю, когда pairwise лучше полного перебора, и наоборот.</li>
+<li>[ ] Для модели состояний называю и разрешённые, и запрещённые переходы.</li>
+<li>[ ] Написал тесты, которые падают при мутации границы (проверено на практике).</li>
+</ul></div>
+<h2>Задания модуля</h2><ul class="tasks"><li>Тестирование и отладка <span style="opacity:.7">(вопрос)</span></li><li>Классы эквивалентности <span style="opacity:.7">(вопрос)</span></li><li>Граничные значения <span style="opacity:.7">(вопрос)</span></li><li>Таблица принятия решений <span style="opacity:.7">(вопрос)</span></li><li>Диаграмма состояний <span style="opacity:.7">(вопрос)</span></li><li>Практика: классы эквивалентности в коде <span style="opacity:.7">(практика)</span></li><li>Практика: тест на граничные значения <span style="opacity:.7">(практика)</span></li><li>Практика: таблица принятия решений <span style="opacity:.7">(практика)</span></li><li>Практика: три условия одновременно <span style="opacity:.7">(практика)</span></li><li>Большая задача: правила перевода и их проверка <span style="opacity:.7">(большая задача)</span></li></ul>
+<p style="color:var(--muted);font-size:14px">Условия, тесты и эталонные решения доступны
+в интерактивной версии курса: она запускается локально и проверяет код реальным прогоном.</p>
+<footer>
+Учебный проект. Материалы написаны самостоятельно по публичной документации.
+Интерактивная версия с исполняемыми задачами запускается локально.
+</footer>
+</div>
+</body>
+</html>

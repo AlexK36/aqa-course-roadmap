@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>0. Первые шаги: что такое код и как его читать</title>
+<style>
+:root{--bg:#0f1115;--panel:#161a22;--panel2:#1c212b;--border:#262c38;--text:#e6e9ef;--muted:#8b93a3;--accent:#4f8cff;--ok:#35c07a;--mono:ui-monospace,Menlo,monospace}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.7 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+.wrap{max-width:900px;margin:0 auto;padding:48px 24px 96px}
+a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}
+h1{font-size:34px;line-height:1.25;margin:0 0 10px}
+h2{font-size:23px;margin:40px 0 12px;padding-bottom:8px;border-bottom:1px solid var(--border)}
+h3{font-size:18px;margin:26px 0 8px}
+.lead{color:var(--muted);font-size:17px;margin:0 0 28px}
+.chip{display:inline-block;font-size:12px;padding:3px 10px;border-radius:99px;background:var(--panel2);border:1px solid var(--border);color:var(--muted);margin:0 6px 6px 0}
+.card{background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:22px;margin:16px 0}
+.card h3{margin-top:0}
+.tasks{font-size:14px;color:var(--muted);margin:10px 0 0}
+.tasks li{margin:3px 0}
+code{font-family:var(--mono);font-size:.9em;background:var(--panel2);padding:1px 5px;border-radius:4px;border:1px solid var(--border)}
+pre{background:#0b0e13;border:1px solid var(--border);border-radius:10px;padding:16px;overflow-x:auto}
+pre code{background:none;border:none;padding:0;font-size:13px;line-height:1.6}
+table{border-collapse:collapse;width:100%;margin:16px 0;font-size:14.5px}
+th,td{border:1px solid var(--border);padding:8px 12px;text-align:left;vertical-align:top}
+th{background:var(--panel2)}
+blockquote{margin:16px 0;padding:12px 18px;border-left:3px solid var(--accent);background:#1e2b45;border-radius:0 8px 8px 0}
+hr{border:none;border-top:1px solid var(--border);margin:28px 0}
+ul,ol{padding-left:24px}
+.video{margin:16px 0 20px;background:#0b0e13;border:1px solid var(--border);border-radius:8px;overflow:hidden}
+.video iframe{display:block;width:100%;aspect-ratio:16/9;border:0;background:#000}
+.video figcaption{padding:8px 12px;font-size:13px;color:var(--muted)}
+footer{margin-top:60px;padding-top:22px;border-top:1px solid var(--border);color:var(--muted);font-size:13.5px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<p style="margin:0 0 20px"><a href="../index.html">← К роадмапу</a></p>
+
+<h1>0. Первые шаги: что такое код и как его читать</h1>
+<p class="lead">Понять, что такое программа, переменная, тип и метод, и научиться читать незнакомый код, не умея его писать.</p>
+<div>
+  <span class="chip">Start</span>
+  <span class="chip">Неделя 0</span>
+  <span class="chip">~5 ч</span>
+  <span class="chip">Старт с нуля</span>
+</div>
+<div><h1>Модуль 0. Первые шаги: что такое код и как его читать</h1>
+<p><strong>Неделя 0 · ~5 часов · цель: снять страх перед кодом</strong></p>
+<h2>Зачем этот модуль</h2>
+<p>Вы ещё не написали ни одной строки, и это нормально. Здесь не будет ни слова про тестирование — только про то, что такое программа и как её читать. Пропускать этот модуль нельзя: всё остальное опирается на него.</p>
+<p>К концу модуля вы будете смотреть на код и понимать, что он делает. Не писать сложное — а <strong>читать</strong>. Это первый и самый важный навык.</p>
+<h2>1. Что такое программа</h2>
+<p>Программа — это список инструкций, которые компьютер выполняет по порядку, сверху вниз. Компьютер не догадывается и не «понимает смысл» — он делает ровно то, что написано.</p>
+<p>Представьте рецепт:</p>
+<pre><code>1. Взять кружку
+2. Налить воды
+3. Поставить чайник</code></pre>
+<p>Три шага, каждый — конкретное действие. Программа выглядит так же.</p>
+<h2>2. Что такое переменная</h2>
+<p>Переменная — это <strong>коробка с именем</strong>, в которой лежит значение. Имя придумывает программист, чтобы потом к этому значению обращаться.</p>
+<pre><code>age = 25</code></pre>
+<p>Читается: «в коробку с именем <code>age</code> положили число 25».</p>
+<p>Дальше можно написать <code>age + 5</code> — это значит «возьми то, что лежит в коробке <code>age</code>, и прибавь 5». Получится 30. При этом в коробке по-прежнему 25, пока вы не положите туда новое значение.</p>
+<p><strong>Коробка хранит не «25 навсегда», а то, что в неё положили последним.</strong></p>
+<h2>3. Что такое тип</h2>
+<p>Компьютер различает виды значений. Число и текст — разные вещи, и с ними по-разному работают.</p>
+<table><thead><tr><th>Что это</th><th>Пример</th><th>Можно ли складывать</th></tr></thead><tbody>
+<tr><td>Целое число</td><td><code>25</code>, <code>-3</code>, <code>0</code></td><td>Да, получится число</td></tr>
+<tr><td>Дробное число</td><td><code>3.5</code>, <code>-0.25</code></td><td>Да, но с оговорками</td></tr>
+<tr><td>Текст (строка)</td><td><code>&quot;привет&quot;</code>, <code>&quot;25&quot;</code></td><td>Да, но получится склейка: <code>&quot;25&quot; + &quot;5&quot;</code> → <code>&quot;255&quot;</code></td></tr>
+<tr><td>Логическое</td><td><code>true</code>, <code>false</code></td><td>Нет, это «да/нет»</td></tr>
+</tbody></table>
+<p>Обратите внимание на ловушку: <code>25</code> и <code>&quot;25&quot;</code> — <strong>разные</strong> вещи. Первое можно умножить, второе — нет. Это самая частая ошибка новичка.</p>
+<h2>4. Как выглядит код на Java</h2>
+<p>Java — это язык, на котором вы будете писать. Любая программа на Java состоит из <strong>классов</strong>, внутри которых лежат <strong>методы</strong>.</p>
+<pre><code>public class Greeting {
+
+    public static String hello(String name) {
+        return &quot;Привет, &quot; + name;
+    }
+}</code></pre>
+<p>Разберём по частям, не пытаясь запомнить всё сразу:</p>
+<ul>
+<li><code>public class Greeting</code> — «объявляю класс с именем Greeting». Класс — это контейнер для кода. Имя файла должно совпадать: <code>Greeting.java</code>.</li>
+<li><code>public static String hello(String name)</code> — «объявляю метод <code>hello</code>». В скобках — что метод <strong>получает на вход</strong> (<code>name</code>), перед именем — что он <strong>отдаёт</strong> (<code>String</code>, то есть текст).</li>
+<li><code>return &quot;Привет, &quot; + name;</code> — «верни результат». <code>+</code> здесь склеивает два текста.</li>
+<li>Фигурные скобки <code>{ }</code> — границы. Всё, что внутри, принадлежит классу или методу.</li>
+</ul>
+<p>Порядок чтения: <strong>сначала найдите метод, потом прочитайте, что он возвращает</strong>.</p>
+<h2>5. Что такое метод и зачем он нужен</h2>
+<p>Метод — это именованный кусок программы, который можно вызвать много раз.</p>
+<pre><code>public static int doubleIt(int x) {
+    return x * 2;
+}</code></pre>
+<p>Читается: «метод <code>doubleIt</code> получает целое число <code>x</code> и возвращает <code>x</code>, умноженный на 2».</p>
+<p>Вызвать его: <code>doubleIt(10)</code> → получится <code>20</code>.</p>
+<p>Зачем: чтобы не писать одно и то же двадцать раз. Написали один раз, дали имя, вызываете.</p>
+<p><strong>Правило чтения:</strong> метод отвечает на вопрос «что я получу, если дам вот это?».</p>
+<h2>6. Что такое <code>return</code></h2>
+<p><code>return</code> — слово «отдай результат и закончи работу метода».</p>
+<pre><code>public static int add(int a, int b) {
+    return a + b;
+}</code></pre>
+<p><code>add(2, 3)</code> вернёт <code>5</code>. Всё, что написано после <code>return</code> в этом методе, не выполнится — метод уже закончил.</p>
+<h2>7. Выражения и приоритет</h2>
+<p>Внутри <code>return</code> можно писать выражения — как в математике.</p>
+<pre><code>return 2 + 3 * 4;      // 14, а не 20: умножение первым
+return (2 + 3) * 4;    // 20: скобки меняют порядок</code></pre>
+<p>Скобки работают ровно как в школе. Это единственное, что нужно помнить на старте.</p>
+<h2>8. Компилятор: кто проверяет код</h2>
+<p>Java — компилируемый язык. Написанный код сначала проверяет <strong>компилятор</strong>, потом запускает <strong>виртуальная машина Java</strong> (JVM).</p>
+<p>Компилятор не проверяет, правильная ли у вас логика. Он проверяет только <strong>форму</strong>: нет ли опечатки в слове, того ли типа значения вы складываете, закрыты ли скобки.</p>
+<p>Поэтому ошибки бывают двух видов:</p>
+<ul>
+<li><strong>ошибка компиляции</strong> — «не могу собрать программу»: опечатка, незакрытая скобка, не тот тип.</li>
+<li><strong>ошибка логики</strong> — «собралось и работает, но результат неверный»: формула неправильная.</li>
+</ul>
+<p>Второй вид опаснее: программа запускается и молча врёт. Именно поэтому в тестировании проверяют не «запустилось ли», а «правильный ли результат».</p>
+<h2>9. Как читать незнакомый код</h2>
+<p>Порядок, который спасёт вас сотни раз:</p>
+<ol>
+<li>Найдите <strong>вход</strong>: что метод получает (параметры в скобках).</li>
+<li>Найдите <strong>выход</strong>: что он возвращает (<code>return</code>).</li>
+<li>Прочитайте тело сверху вниз, подставляя мысленно конкретные числа.</li>
+<li>Возьмите простой пример: <code>x = 1</code>, и пройдите код вручную.</li>
+<li>Только потом спрашивайте «зачем» — не «что тут написано».</li>
+</ol>
+<p>Пункт 4 — самый важный. <strong>Прокрутите код в голове на конкретном числе.</strong> Почти все непонятные места становятся понятными.</p>
+<h2>10. Что дальше</h2>
+<p>В этом модуле все задания устроены так: <strong>код уже написан, вам нужно изменить одну строку</strong>. Вы не пишете структуру с нуля — вы учитесь её читать и понимать, куда смотреть.</p>
+<p>Это нормально и правильно. Через несколько модулей вы будете писать сами; сейчас — читать.</p>
+<h2>Документация и видео</h2>
+<p>Читать теорию недостаточно: откройте официальные источники и посмотрите короткое введение, пока код ещё «чужой».</p>
+<table><thead><tr><th>Тип</th><th>Ресурс</th></tr></thead><tbody>
+<tr><td>Документация</td><td><a href="https://docs.oracle.com/javase/tutorial/getStarted/" target="_blank" rel="noopener">Oracle: Getting Started with Java</a></td></tr>
+<tr><td>Документация</td><td><a href="https://docs.oracle.com/javase/tutorial/java/nutsandbolts/" target="_blank" rel="noopener">Oracle: Language Basics — variables, operators, expressions</a></td></tr>
+<tr><td>Справочник</td><td><a href="https://docs.oracle.com/javase/specs/jls/se21/html/jls-4.html" target="_blank" rel="noopener">Java Language Specification, глава про типы</a></td></tr>
+</tbody></table>
+<figure class="video"><iframe src="https://www.youtube-nocookie.com/embed/lmK15qB_r70" title="Java для начинающих. Урок 2: переменные и примитивные типы — Наиль Алишев. Дальше в том же плейлисте — строки и методы. Уроки про классы оставьте на модуль 6." allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen loading="lazy" referrerpolicy="strict-origin-when-cross-origin"></iframe><figcaption>Java для начинающих. Урок 2: переменные и примитивные типы — Наиль Алишев. Дальше в том же плейлисте — строки и методы. Уроки про классы оставьте на модуль 6.</figcaption></figure>
+<h2>Чек-лист выхода из модуля</h2>
+<ul>
+<li>[ ] Объясняю, что такое переменная, своими словами, без слова «переменная».</li>
+<li>[ ] Отличаю <code>25</code> от <code>&quot;25&quot;</code> и знаю, почему это важно.</li>
+<li>[ ] Нахожу в коде метод, его вход и его выход.</li>
+<li>[ ] Могу вручную посчитать, что вернёт <code>add(2, 3)</code> и <code>2 + 3 * 4</code>.</li>
+<li>[ ] Объясняю разницу между ошибкой компиляции и ошибкой логики.</li>
+<li>[ ] Читаю незнакомый метод, подставляя конкретные числа.</li>
+</ul></div>
+<h2>Задания модуля</h2><ul class="tasks"><li>Что такое переменная <span style="opacity:.7">(вопрос)</span></li><li>Число и текст <span style="opacity:.7">(вопрос)</span></li><li>Вход и выход метода <span style="opacity:.7">(вопрос)</span></li><li>Что делает return <span style="opacity:.7">(вопрос)</span></li><li>Ошибки компиляции и логики <span style="opacity:.7">(вопрос)</span></li><li>Практика: исправь одно число <span style="opacity:.7">(практика)</span></li><li>Практика: сложи два числа <span style="opacity:.7">(практика)</span></li><li>Практика: собери приветствие из текста <span style="opacity:.7">(практика)</span></li><li>Практика: проверь условие <span style="opacity:.7">(практика)</span></li><li>Большая задача: прочитай программу и почини расчёт <span style="opacity:.7">(большая задача)</span></li></ul>
+<p style="color:var(--muted);font-size:14px">Условия, тесты и эталонные решения доступны
+в интерактивной версии курса: она запускается локально и проверяет код реальным прогоном.</p>
+<footer>
+Учебный проект. Материалы написаны самостоятельно по публичной документации.
+Интерактивная версия с исполняемыми задачами запускается локально.
+</footer>
+</div>
+</body>
+</html>

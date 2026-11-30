@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>3. HTTP, REST, JSON, Postman, cURL, SOAP UI</title>
+<style>
+:root{--bg:#0f1115;--panel:#161a22;--panel2:#1c212b;--border:#262c38;--text:#e6e9ef;--muted:#8b93a3;--accent:#4f8cff;--ok:#35c07a;--mono:ui-monospace,Menlo,monospace}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.7 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+.wrap{max-width:900px;margin:0 auto;padding:48px 24px 96px}
+a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}
+h1{font-size:34px;line-height:1.25;margin:0 0 10px}
+h2{font-size:23px;margin:40px 0 12px;padding-bottom:8px;border-bottom:1px solid var(--border)}
+h3{font-size:18px;margin:26px 0 8px}
+.lead{color:var(--muted);font-size:17px;margin:0 0 28px}
+.chip{display:inline-block;font-size:12px;padding:3px 10px;border-radius:99px;background:var(--panel2);border:1px solid var(--border);color:var(--muted);margin:0 6px 6px 0}
+.card{background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:22px;margin:16px 0}
+.card h3{margin-top:0}
+.tasks{font-size:14px;color:var(--muted);margin:10px 0 0}
+.tasks li{margin:3px 0}
+code{font-family:var(--mono);font-size:.9em;background:var(--panel2);padding:1px 5px;border-radius:4px;border:1px solid var(--border)}
+pre{background:#0b0e13;border:1px solid var(--border);border-radius:10px;padding:16px;overflow-x:auto}
+pre code{background:none;border:none;padding:0;font-size:13px;line-height:1.6}
+table{border-collapse:collapse;width:100%;margin:16px 0;font-size:14.5px}
+th,td{border:1px solid var(--border);padding:8px 12px;text-align:left;vertical-align:top}
+th{background:var(--panel2)}
+blockquote{margin:16px 0;padding:12px 18px;border-left:3px solid var(--accent);background:#1e2b45;border-radius:0 8px 8px 0}
+hr{border:none;border-top:1px solid var(--border);margin:28px 0}
+ul,ol{padding-left:24px}
+.video{margin:16px 0 20px;background:#0b0e13;border:1px solid var(--border);border-radius:8px;overflow:hidden}
+.video iframe{display:block;width:100%;aspect-ratio:16/9;border:0;background:#000}
+.video figcaption{padding:8px 12px;font-size:13px;color:var(--muted)}
+footer{margin-top:60px;padding-top:22px;border-top:1px solid var(--border);color:var(--muted);font-size:13.5px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<p style="margin:0 0 20px"><a href="../index.html">← К роадмапу</a></p>
+
+<h1>3. HTTP, REST, JSON, Postman, cURL, SOAP UI</h1>
+<p class="lead">Свободно работать с API руками: методы, коды, авторизация, коллекции Postman, cURL, SOAP и WSDL — до того, как это автоматизировать.</p>
+<div>
+  <span class="chip">Foundations</span>
+  <span class="chip">Неделя 3</span>
+  <span class="chip">~7 ч</span>
+  <span class="chip">Junior</span>
+</div>
+<div><h1>Модуль 3. HTTP, REST, JSON, Postman, cURL, SOAP UI</h1>
+<p><strong>Неделя 3 · ~7 часов · цель грейда: Junior</strong></p>
+<h2>Зачем этот модуль</h2>
+<p>Девять из десяти задач автотестировщика в финтехе — это API. Прежде чем писать <code>RestAssured</code>, нужно уметь сделать тот же запрос руками: понять, что уходит, что приходит и почему пришёл именно этот код. Модуль даёт эту базу.</p>
+<h2>1. HTTP: что происходит при одном запросе</h2>
+<pre><code>POST /api/v1/transfers HTTP/1.1
+Host: bank.example
+Authorization: Bearer eyJhbGciOi...
+Content-Type: application/json
+Accept: application/json
+
+{&quot;from&quot;:&quot;ACC-1&quot;,&quot;to&quot;:&quot;ACC-2&quot;,&quot;amount&quot;:1000}</code></pre>
+<p><strong>Методы:</strong></p>
+<table><thead><tr><th>Метод</th><th>Смысл</th><th>Идемпотентность</th></tr></thead><tbody>
+<tr><td>GET</td><td>Прочитать</td><td>Да</td></tr>
+<tr><td>POST</td><td>Создать</td><td>Нет</td></tr>
+<tr><td>PUT</td><td>Заменить целиком</td><td>Да</td></tr>
+<tr><td>PATCH</td><td>Изменить частично</td><td>Не гарантируется</td></tr>
+<tr><td>DELETE</td><td>Удалить</td><td>Да</td></tr>
+</tbody></table>
+<p><strong>Идемпотентность</strong> — повторный вызов даёт тот же результат. Это не академический термин: при таймауте клиент повторяет запрос, и если POST не идемпотентен, деньги спишутся дважды.</p>
+<h3>Коды ответов</h3>
+<table><thead><tr><th>Группа</th><th>Значение</th><th>Примеры</th></tr></thead><tbody>
+<tr><td>2xx</td><td>Успех</td><td>200 OK, 201 Created, 204 No Content</td></tr>
+<tr><td>3xx</td><td>Перенаправление</td><td>301, 302, 304 Not Modified</td></tr>
+<tr><td>4xx</td><td>Ошибка клиента</td><td>400 Bad Request, 401 Unauthorized, 403 Forbidden, 404 Not Found, 409 Conflict, 422 Unprocessable Entity, 429 Too Many Requests</td></tr>
+<tr><td>5xx</td><td>Ошибка сервера</td><td>500 Internal Server Error, 502 Bad Gateway, 503 Service Unavailable, 504 Gateway Timeout</td></tr>
+</tbody></table>
+<p>Разница между 401 и 403 — классический вопрос на собеседовании: <strong>401 — «кто ты?»</strong> (нет или протух токен), <strong>403 — «я знаю, кто ты, но тебе нельзя»</strong> (нет прав).</p>
+<h2>2. Аутентификация и авторизация</h2>
+<ul>
+<li><strong>Basic</strong> — <code>base64(login:password)</code> в заголовке. Только по HTTPS.</li>
+<li><strong>Bearer / JWT</strong> — токен в заголовке <code>Authorization</code>. JWT состоит из трёх частей: header.payload.signature, payload читается без секрета — важно для тестов.</li>
+<li><strong>OAuth 2.0</strong> — сценарий с authorization code / client credentials; в тестах чаще всего нужен client credentials для служебных вызовов.</li>
+</ul>
+<h2>3. REST и его границы</h2>
+<p>REST — это стиль, а не протокол. Признаки:</p>
+<ul>
+<li>ресурсы, а не действия: <code>/accounts/42</code>, а не <code>/getAccount?id=42</code>;</li>
+<li>методы HTTP выражают операцию;</li>
+<li>состояние передаётся в запросе, сервер не хранит сессию;</li>
+<li>коды ответов осмысленны.</li>
+</ul>
+<p>На практике банковские API почти всегда «REST-подобные»: есть RPC-вставки вроде <code>/transfers/{id}/cancel</code>. Это нормально, и в тестах важно не спорить со стилем, а проверять контракт.</p>
+<h2>4. JSON</h2>
+<pre><code>{
+  &quot;id&quot;: &quot;TR-1&quot;,
+  &quot;amount&quot;: 1000,
+  &quot;currency&quot;: &quot;RUB&quot;,
+  &quot;status&quot;: &quot;COMPLETED&quot;,
+  &quot;tags&quot;: [&quot;internal&quot;, &quot;urgent&quot;],
+  &quot;details&quot;: { &quot;fee&quot;: 0 }
+}</code></pre>
+<p>Что важно для тестирования:</p>
+<ul>
+<li>типы: <code>1000</code> и <code>&quot;1000&quot;</code> — разные вещи, и API на них реагирует по-разному;</li>
+<li><code>null</code> против отсутствующего поля;</li>
+<li>порядок элементов в массиве значим, порядок ключей — нет;</li>
+<li>числа с плавающей точкой в деньгах — источник дефектов; в финтехе суммы обычно целые в минорных единицах.</li>
+</ul>
+<h2>5. Инструменты</h2>
+<h3>cURL</h3>
+<pre><code>curl -i -X POST https://bank.example/api/v1/transfers \
+  -H &quot;Authorization: Bearer $TOKEN&quot; \
+  -H &quot;Content-Type: application/json&quot; \
+  -d '{&quot;from&quot;:&quot;ACC-1&quot;,&quot;to&quot;:&quot;ACC-2&quot;,&quot;amount&quot;:1000}'</code></pre>
+<p><code>-i</code> показывает заголовки ответа, <code>-v</code> — весь обмен, <code>--fail</code> превращает 4xx/5xx в ненулевой код выхода. Автотестировщику cURL нужен, чтобы быстро проверить гипотезу без IDE.</p>
+<h3>Postman</h3>
+<p>Коллекции, окружения (переменные), pre-request scripts, тесты на JS, Newman для запуска в CI. В тестах Postman — инструмент исследования, а не замена автотестам.</p>
+<h3>SOAP UI</h3>
+<p>Для SOAP-сервисов: загружаете WSDL, получаете готовый конверт, подставляете значения, смотрите ответ. Пригодится в модуле 14 и в любом legacy-интеграционном проекте.</p>
+<h2>6. Что проверять в API-тесте</h2>
+<p>Минимальный набор для одного эндпоинта:</p>
+<ol>
+<li><strong>Код ответа</strong> для валидного запроса.</li>
+<li><strong>Схему и типы</strong> полей ответа.</li>
+<li><strong>Бизнес-инварианты</strong> (сумма, статус, связь со счётом).</li>
+<li><strong>Обработку ошибок</strong>: невалидное тело, отсутствующий токен, чужие данные.</li>
+<li><strong>Границы</strong>: 0, отрицательное значение, максимум.</li>
+<li><strong>Идемпотентность</strong> там, где она заявлена.</li>
+</ol>
+<p>Проверять только код 200 — самая частая ошибка новичка: сервис может вернуть 200 с пустым телом.</p>
+<h2>7. Практика в этом модуле</h2>
+<p>Вы построите HTTP-клиент на <code>java.net.http.HttpClient</code> (входит в JDK, без зависимостей) и напишете:</p>
+<ul>
+<li>валидатор HTTP-запроса (метод, заголовки, тело);</li>
+<li>разбор кода ответа на «успех / клиентская ошибка / серверная ошибка / повтор»;</li>
+<li>парсер простого JSON без библиотек — чтобы понять, что внутри;</li>
+<li>модель REST-ресурса с проверкой контракта.</li>
+</ul>
+<p>Big-задача — мини-клиент API: сборка запроса, разбор ответа, ретраи по коду 429/503 с учётом <code>Retry-After</code>.</p>
+<h2>8. Что проверяют на техническом собеседовании</h2>
+<ul>
+<li>Знание методов HTTP и групп кодов ответов.</li>
+<li>Умение сделать вызов сервиса и прочитать ответ.</li>
+<li>Работа с Postman/SOAP UI на уровне готовой коллекции и нового запроса.</li>
+<li>Понимание разницы HTTP и HTTPS и что такое принципы шифрования вызовов.</li>
+</ul>
+<h2>Документация и видео</h2>
+<p>HTTP — это спецификация, а не «магия браузера». После модуля вы должны уметь открыть MDN и найти код ответа или заголовок за 30 секунд.</p>
+<table><thead><tr><th>Тип</th><th>Ресурс</th></tr></thead><tbody>
+<tr><td>Документация</td><td><a href="https://developer.mozilla.org/en-US/docs/Web/HTTP" target="_blank" rel="noopener">MDN: HTTP overview</a></td></tr>
+<tr><td>Документация</td><td><a href="https://developer.mozilla.org/en-US/docs/Web/HTTP/Status" target="_blank" rel="noopener">MDN: HTTP response status codes</a></td></tr>
+<tr><td>Документация</td><td><a href="https://www.rfc-editor.org/rfc/rfc9110" target="_blank" rel="noopener">RFC 9110 — HTTP Semantics</a></td></tr>
+<tr><td>Инструмент</td><td><a href="https://learning.postman.com/docs/getting-started/overview/" target="_blank" rel="noopener">Postman Learning Center</a></td></tr>
+<tr><td>Инструмент</td><td><a href="https://curl.se/docs/manpage.html" target="_blank" rel="noopener">cURL manual</a></td></tr>
+<tr><td>SOAP</td><td><a href="https://www.w3.org/TR/soap12-part0/" target="_blank" rel="noopener">W3C SOAP 1.2 primer</a></td></tr>
+</tbody></table>
+<figure class="video"><iframe src="https://www.youtube-nocookie.com/embed/6JzPr_8bMbk" title="HTTP для начинающих за 25 минут — Влад Мишустин. Методы, URL, коды. После просмотра повторите те же запросы через cURL на стенде курса (`/bench`)." allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen loading="lazy" referrerpolicy="strict-origin-when-cross-origin"></iframe><figcaption>HTTP для начинающих за 25 минут — Влад Мишустин. Методы, URL, коды. После просмотра повторите те же запросы через cURL на стенде курса (`/bench`).</figcaption></figure>
+<h2>Чек-лист выхода из модуля</h2>
+<ul>
+<li>[ ] Объясняю разницу 401 и 403 без подсказок.</li>
+<li>[ ] Называю, какие методы идемпотентны и почему это важно при таймауте.</li>
+<li>[ ] Делаю запрос через cURL и читаю заголовки ответа.</li>
+<li>[ ] Собираю коллекцию Postman с переменными окружения.</li>
+<li>[ ] Понимаю, что проверять в ответе кроме кода 200.</li>
+<li>[ ] Знаю, чем <code>null</code> отличается от отсутствующего поля в JSON.</li>
+</ul></div>
+<h2>Задания модуля</h2><ul class="tasks"><li>Группы кодов HTTP <span style="opacity:.7">(вопрос)</span></li><li>401 и 403 <span style="opacity:.7">(вопрос)</span></li><li>Идемпотентность <span style="opacity:.7">(вопрос)</span></li><li>null и отсутствующее поле <span style="opacity:.7">(вопрос)</span></li><li>Что проверять в API-ответе <span style="opacity:.7">(вопрос)</span></li><li>Практика: валидатор HTTP-запроса <span style="opacity:.7">(практика)</span></li><li>Практика: классификация кода ответа <span style="opacity:.7">(практика)</span></li><li>Практика: извлечение поля из JSON <span style="opacity:.7">(практика)</span></li><li>Практика: политика ретраев <span style="opacity:.7">(практика)</span></li><li>Большая задача: мини-клиент API <span style="opacity:.7">(большая задача)</span></li></ul>
+<p style="color:var(--muted);font-size:14px">Условия, тесты и эталонные решения доступны
+в интерактивной версии курса: она запускается локально и проверяет код реальным прогоном.</p>
+<footer>
+Учебный проект. Материалы написаны самостоятельно по публичной документации.
+Интерактивная версия с исполняемыми задачами запускается локально.
+</footer>
+</div>
+</body>
+</html>

@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>4. Git, ветки, PR, Bitbucket</title>
+<style>
+:root{--bg:#0f1115;--panel:#161a22;--panel2:#1c212b;--border:#262c38;--text:#e6e9ef;--muted:#8b93a3;--accent:#4f8cff;--ok:#35c07a;--mono:ui-monospace,Menlo,monospace}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.7 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+.wrap{max-width:900px;margin:0 auto;padding:48px 24px 96px}
+a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}
+h1{font-size:34px;line-height:1.25;margin:0 0 10px}
+h2{font-size:23px;margin:40px 0 12px;padding-bottom:8px;border-bottom:1px solid var(--border)}
+h3{font-size:18px;margin:26px 0 8px}
+.lead{color:var(--muted);font-size:17px;margin:0 0 28px}
+.chip{display:inline-block;font-size:12px;padding:3px 10px;border-radius:99px;background:var(--panel2);border:1px solid var(--border);color:var(--muted);margin:0 6px 6px 0}
+.card{background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:22px;margin:16px 0}
+.card h3{margin-top:0}
+.tasks{font-size:14px;color:var(--muted);margin:10px 0 0}
+.tasks li{margin:3px 0}
+code{font-family:var(--mono);font-size:.9em;background:var(--panel2);padding:1px 5px;border-radius:4px;border:1px solid var(--border)}
+pre{background:#0b0e13;border:1px solid var(--border);border-radius:10px;padding:16px;overflow-x:auto}
+pre code{background:none;border:none;padding:0;font-size:13px;line-height:1.6}
+table{border-collapse:collapse;width:100%;margin:16px 0;font-size:14.5px}
+th,td{border:1px solid var(--border);padding:8px 12px;text-align:left;vertical-align:top}
+th{background:var(--panel2)}
+blockquote{margin:16px 0;padding:12px 18px;border-left:3px solid var(--accent);background:#1e2b45;border-radius:0 8px 8px 0}
+hr{border:none;border-top:1px solid var(--border);margin:28px 0}
+ul,ol{padding-left:24px}
+.video{margin:16px 0 20px;background:#0b0e13;border:1px solid var(--border);border-radius:8px;overflow:hidden}
+.video iframe{display:block;width:100%;aspect-ratio:16/9;border:0;background:#000}
+.video figcaption{padding:8px 12px;font-size:13px;color:var(--muted)}
+footer{margin-top:60px;padding-top:22px;border-top:1px solid var(--border);color:var(--muted);font-size:13.5px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<p style="margin:0 0 20px"><a href="../index.html">← К роадмапу</a></p>
+
+<h1>4. Git, ветки, PR, Bitbucket</h1>
+<p class="lead">Работать в команде через git: ветвление, merge и rebase, разрешение конфликтов, пул-реквесты и ревью.</p>
+<div>
+  <span class="chip">Foundations</span>
+  <span class="chip">Неделя 4</span>
+  <span class="chip">~6 ч</span>
+  <span class="chip">Junior</span>
+</div>
+<div><h1>Модуль 4. Git, ветки, PR, Bitbucket</h1>
+<p><strong>Неделя 4 · ~6 часов · цель грейда: Junior</strong></p>
+<h2>Зачем этот модуль</h2>
+<p>Проект автоматизации живёт в git, и половина проблем в командной работе — не в коде, а в ветках: конфликт в пул-реквесте, случайный <code>git push --force</code>, потерянный коммит после <code>reset</code>. Автотестировщик, который боится git, не сможет работать в команде, где тесты пишутся в общем репозитории.</p>
+<h2>1. Модель данных git</h2>
+<p>Три области, в которых живёт изменение:</p>
+<pre><code>working tree  →  staging area (index)  →  repository
+   (файлы)         (git add)              (git commit)</code></pre>
+<p>Четыре типа объектов:</p>
+<ul>
+<li><strong>blob</strong> — содержимое файла;</li>
+<li><strong>tree</strong> — директория (список blob и tree);</li>
+<li><strong>commit</strong> — снимок состояния плюс ссылка на родителя;</li>
+<li><strong>tag</strong> — именованная ссылка на коммит.</li>
+</ul>
+<p>Ветка в git — это просто указатель на коммит. <code>HEAD</code> — указатель на текущую ветку. Понимание этого снимает 80% страха перед git: «потерять коммит» нельзя, пока на него ссылается хоть что-то, и <code>reflog</code> помнит всё.</p>
+<h2>2. Ежедневные команды</h2>
+<pre><code>git status                  # что изменено
+git diff                    # изменения вне индекса
+git diff --staged           # изменения в индексе
+git add -p                  # добавить по частям
+git commit -m &quot;message&quot;     # зафиксировать
+git log --oneline --graph   # история
+git switch -c feature/x     # новая ветка
+git fetch origin            # подтянуть, не сливая
+git pull --rebase           # подтянуть и переписать свои коммиты поверх
+git push origin feature/x</code></pre>
+<p>Разница <code>fetch</code> и <code>pull</code>: <code>fetch</code> только обновляет удалённые ссылки, <code>pull</code> — это <code>fetch</code> + <code>merge</code> (или <code>rebase</code> с флагом).</p>
+<h2>3. Ветвление и стратегии</h2>
+<ul>
+<li><strong>Git Flow</strong> — <code>main</code>, <code>develop</code>, <code>feature/<em></code>, <code>release/</em></code>, <code>hotfix/*</code>. Тяжёлый, но встречается в банках.</li>
+<li><strong>Trunk-based</strong> — короткоживущие ветки от <code>main</code>, частые мержи. Всё чаще в современных командах.</li>
+<li><strong>GitHub/GitLab Flow</strong> — <code>main</code> + <code>feature/*</code> + PR.</li>
+</ul>
+<p>Для автотестов практическое правило: <strong>одна ветка — одна задача</strong>, ветка живёт не дольше нескольких дней. Долгоживущая ветка автоматизации = гарантированный конфликт.</p>
+<h2>4. Merge и rebase</h2>
+<pre><code>git merge feature/x      # создаёт merge-коммит, история сохраняется
+git rebase main          # переносит ваши коммиты поверх main, история линейна</code></pre>
+<table><thead><tr><th></th><th>merge</th><th>rebase</th></tr></thead><tbody>
+<tr><td>История</td><td>Ветвистая, честная</td><td>Линейная, «как будто так и было»</td></tr>
+<tr><td>Конфликты</td><td>Решаются один раз</td><td>Могут повторяться на каждом коммите</td></tr>
+<tr><td>Безопасность</td><td>Безопасен всегда</td><td><strong>Нельзя</strong> для общих веток</td></tr>
+</tbody></table>
+<p><strong>Золотое правило:</strong> не делайте rebase ветки, которую уже кто-то забрал. Переписывание общей истории ломает коллегам <code>pull</code>.</p>
+<h2>5. Конфликты</h2>
+<p>Конфликт возникает, когда два коммита меняют одни строки. Git вставляет маркеры:</p>
+<pre><code>&lt;&lt;&lt;&lt;&lt;&lt;&lt; HEAD
+timeout = 10
+=======
+timeout = 30
+&gt;&gt;&gt;&gt;&gt;&gt;&gt; feature/x</code></pre>
+<p>Порядок действий: понять, чей вариант верный (часто — объединить оба), удалить маркеры, <code>git add</code> файл, продолжить (<code>git rebase --continue</code> или <code>git commit</code>). Отмена — <code>git merge --abort</code> / <code>git rebase --abort</code>.</p>
+<h2>6. Отмена действий</h2>
+<table><thead><tr><th>Задача</th><th>Команда</th><th>Опасность</th></tr></thead><tbody>
+<tr><td>Отменить незакоммиченные правки файла</td><td><code>git restore file</code></td><td>Потеря правок</td></tr>
+<tr><td>Убрать файл из индекса</td><td><code>git restore --staged file</code></td><td>Нет</td></tr>
+<tr><td>Отменить последний коммит, оставив правки</td><td><code>git reset --soft HEAD~1</code></td><td>Нет</td></tr>
+<tr><td>Отменить последний коммит вместе с правками</td><td><code>git reset --hard HEAD~1</code></td><td><strong>Потеря правок</strong></td></tr>
+<tr><td>Отменить опубликованный коммит</td><td><code>git revert &lt;sha&gt;</code></td><td>Нет, создаёт обратный коммит</td></tr>
+<tr><td>Отложить правки</td><td><code>git stash</code> / <code>git stash pop</code></td><td>Нет</td></tr>
+<tr><td>Найти потерянный коммит</td><td><code>git reflog</code></td><td>Нет</td></tr>
+</tbody></table>
+<p><code>revert</code> — единственный безопасный способ отменить то, что уже в общей ветке. <code>reset --hard</code> на общей ветке — способ испортить день всей команде.</p>
+<h2>7. Пул-реквест и ревью</h2>
+<p>Хороший PR автотестов:</p>
+<ul>
+<li>одна логическая единица (один тест-класс или один фикс);</li>
+<li>зелёный CI до ревью;</li>
+<li>описание: что проверяется и почему;</li>
+<li>нет <code>Thread.sleep</code>, <code>System.out</code>, закомментированного кода;</li>
+<li>тест падает, если сломать функциональность (проверено локально).</li>
+</ul>
+<p>Ревью — двусторонний процесс: автор отвечает на замечания, ревьювер не переписывает код сам. Конфликты в PR решаются до мержа, а не после.</p>
+<h2>8. Практика в этом модуле</h2>
+<p>Git — единственная тема курса, где практика не может быть «напишите класс». Поэтому задачи построены на <strong>модели репозитория</strong>: вы реализуете логику, которая повторяет поведение git-команд.</p>
+<ul>
+<li>разбор пути файла и вычисление конфликтующих изменений;</li>
+<li>парсер <code>git status --porcelain</code>;</li>
+<li>планировщик веток: какие ветки можно смержить без конфликта;</li>
+<li>разрешение конфликта слияния по правилам.</li>
+</ul>
+<p>Big-задача — мини-движок трёхстороннего слияния: по базовой версии и двум изменённым определить, где конфликт, а где чистое слияние.</p>
+<blockquote>Отдельно: реальные команды git вы будете отрабатывать в терминале на своём проекте автоматизации. В модуле 7, когда появится Gradle-проект, вы сделаете первый настоящий PR.</blockquote>
+<h2>9. Что проверяют на техническом собеседовании</h2>
+<ul>
+<li>Базовые команды git и работа с историей коммитов.</li>
+<li>Умение решать конфликты в PR и делать ребейз.</li>
+<li>Понимание разницы merge и rebase и когда что применять.</li>
+<li>Работа с Bitbucket/GitHub: ветки, PR, ревью.</li>
+</ul>
+<h2>Документация и видео</h2>
+<p>Git учится руками. После теории создайте пустой репозиторий, сделайте две ветки и устройте себе конфликт — это полезнее любой шпаргалки.</p>
+<table><thead><tr><th>Тип</th><th>Ресурс</th></tr></thead><tbody>
+<tr><td>Книга</td><td><a href="https://git-scm.com/book/en/v2" target="_blank" rel="noopener">Pro Git (официальная, бесплатная)</a> — главы 1–3 и 7</td></tr>
+<tr><td>Документация</td><td><a href="https://git-scm.com/docs" target="_blank" rel="noopener">git-scm.com: Reference</a></td></tr>
+<tr><td>Практика</td><td><a href="https://www.atlassian.com/git/tutorials/comparing-workflows" target="_blank" rel="noopener">Atlassian: Comparing workflows</a></td></tr>
+<tr><td>Практика</td><td><a href="https://docs.github.com/en/pull-requests/collaborating-with-pull-requests" target="_blank" rel="noopener">GitHub: About pull requests</a></td></tr>
+<tr><td>Хостинг</td><td><a href="https://support.atlassian.com/bitbucket-cloud/docs/pull-requests/" target="_blank" rel="noopener">Bitbucket: pull requests</a></td></tr>
+</tbody></table>
+<figure class="video"><iframe src="https://www.youtube-nocookie.com/embed/O00FTZDxD0o" title="Git и GitHub для начинающих — Богдан Стащук. Смотрите главы про коммиты, ветки и слияние. GitHub здесь как хостинг: в работе часто Bitbucket, команды те же." allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen loading="lazy" referrerpolicy="strict-origin-when-cross-origin"></iframe><figcaption>Git и GitHub для начинающих — Богдан Стащук. Смотрите главы про коммиты, ветки и слияние. GitHub здесь как хостинг: в работе часто Bitbucket, команды те же.</figcaption></figure>
+<h2>Чек-лист выхода из модуля</h2>
+<ul>
+<li>[ ] Объясняю, что такое ветка в git с точки зрения объектов.</li>
+<li>[ ] Различаю <code>fetch</code> и <code>pull</code>, <code>merge</code> и <code>rebase</code>.</li>
+<li>[ ] Решаю конфликт вручную и знаю, как отменить неудачное слияние.</li>
+<li>[ ] Знаю, когда <code>reset --hard</code> недопустим и почему нужен <code>revert</code>.</li>
+<li>[ ] Нахожу потерянный коммит через <code>reflog</code>.</li>
+<li>[ ] Пишу PR, по которому ревьювер понимает, что и зачем изменено.</li>
+</ul></div>
+<h2>Задания модуля</h2><ul class="tasks"><li>merge и rebase <span style="opacity:.7">(вопрос)</span></li><li>reset и revert <span style="opacity:.7">(вопрос)</span></li><li>fetch и pull <span style="opacity:.7">(вопрос)</span></li><li>Разрешение конфликта <span style="opacity:.7">(вопрос)</span></li><li>Что такое ветка <span style="opacity:.7">(вопрос)</span></li><li>Практика: парсер git status <span style="opacity:.7">(практика)</span></li><li>Практика: конфликт двух веток <span style="opacity:.7">(практика)</span></li><li>Практика: линтер сообщений коммитов <span style="opacity:.7">(практика)</span></li><li>Практика: поиск по истории <span style="opacity:.7">(практика)</span></li><li>Большая задача: трёхстороннее слияние <span style="opacity:.7">(большая задача)</span></li></ul>
+<p style="color:var(--muted);font-size:14px">Условия, тесты и эталонные решения доступны
+в интерактивной версии курса: она запускается локально и проверяет код реальным прогоном.</p>
+<footer>
+Учебный проект. Материалы написаны самостоятельно по публичной документации.
+Интерактивная версия с исполняемыми задачами запускается локально.
+</footer>
+</div>
+</body>
+</html>

@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>2. Тест-документация, дефекты и процессы</title>
+<style>
+:root{--bg:#0f1115;--panel:#161a22;--panel2:#1c212b;--border:#262c38;--text:#e6e9ef;--muted:#8b93a3;--accent:#4f8cff;--ok:#35c07a;--mono:ui-monospace,Menlo,monospace}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.7 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+.wrap{max-width:900px;margin:0 auto;padding:48px 24px 96px}
+a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}
+h1{font-size:34px;line-height:1.25;margin:0 0 10px}
+h2{font-size:23px;margin:40px 0 12px;padding-bottom:8px;border-bottom:1px solid var(--border)}
+h3{font-size:18px;margin:26px 0 8px}
+.lead{color:var(--muted);font-size:17px;margin:0 0 28px}
+.chip{display:inline-block;font-size:12px;padding:3px 10px;border-radius:99px;background:var(--panel2);border:1px solid var(--border);color:var(--muted);margin:0 6px 6px 0}
+.card{background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:22px;margin:16px 0}
+.card h3{margin-top:0}
+.tasks{font-size:14px;color:var(--muted);margin:10px 0 0}
+.tasks li{margin:3px 0}
+code{font-family:var(--mono);font-size:.9em;background:var(--panel2);padding:1px 5px;border-radius:4px;border:1px solid var(--border)}
+pre{background:#0b0e13;border:1px solid var(--border);border-radius:10px;padding:16px;overflow-x:auto}
+pre code{background:none;border:none;padding:0;font-size:13px;line-height:1.6}
+table{border-collapse:collapse;width:100%;margin:16px 0;font-size:14.5px}
+th,td{border:1px solid var(--border);padding:8px 12px;text-align:left;vertical-align:top}
+th{background:var(--panel2)}
+blockquote{margin:16px 0;padding:12px 18px;border-left:3px solid var(--accent);background:#1e2b45;border-radius:0 8px 8px 0}
+hr{border:none;border-top:1px solid var(--border);margin:28px 0}
+ul,ol{padding-left:24px}
+.video{margin:16px 0 20px;background:#0b0e13;border:1px solid var(--border);border-radius:8px;overflow:hidden}
+.video iframe{display:block;width:100%;aspect-ratio:16/9;border:0;background:#000}
+.video figcaption{padding:8px 12px;font-size:13px;color:var(--muted)}
+footer{margin-top:60px;padding-top:22px;border-top:1px solid var(--border);color:var(--muted);font-size:13.5px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<p style="margin:0 0 20px"><a href="../index.html">← К роадмапу</a></p>
+
+<h1>2. Тест-документация, дефекты и процессы</h1>
+<p class="lead">Вести тестовую документацию и дефекты так, как это делается в команде: чек-листы, тест-кейсы, тест-модель, баг-репорты, Jira и TMS.</p>
+<div>
+  <span class="chip">Foundations</span>
+  <span class="chip">Неделя 2</span>
+  <span class="chip">~6 ч</span>
+  <span class="chip">Junior</span>
+</div>
+<div><h1>Модуль 2. Тест-документация, дефекты и процессы</h1>
+<p><strong>Неделя 2 · ~6 часов · цель грейда: Junior</strong></p>
+<h2>Зачем этот модуль</h2>
+<p>Тест-дизайн из модуля 1 отвечает на вопрос «что проверять». Этот модуль отвечает на вопрос «как это зафиксировать так, чтобы команда могла этим пользоваться». Разница между джуном и «человеком, который тестирует» — именно в артефактах: чек-лист, по которому может пройти коллега, баг-репорт, по которому разработчик воспроизводит дефект с первого раза, тест-модель, которая живёт дольше одного релиза.</p>
+<h2>1. Виды тестовой документации</h2>
+<table><thead><tr><th>Артефакт</th><th>Что это</th><th>Когда нужен</th></tr></thead><tbody>
+<tr><td>Чек-лист</td><td>Плоский список проверок без шагов</td><td>Регресс, быстрый обход</td></tr>
+<tr><td>Тест-кейс</td><td>Проверка с шагами, данными и ожидаемым результатом</td><td>Передача знаний, аудит</td></tr>
+<tr><td>Тест-модель</td><td>Структура предметной области, из которой выводятся проверки</td><td>Новая функциональность</td></tr>
+<tr><td>Баг-репорт</td><td>Описание дефекта для воспроизведения</td><td>Всегда</td></tr>
+<tr><td>Матрица покрытия</td><td>Связь требований и проверок</td><td>Релиз, аудит</td></tr>
+</tbody></table>
+<p><strong>Тест-модель ≠ чек-лист.</strong> Чек-лист — это «что проверить», плоский список. Тест-модель — это «как устроена функциональность и какие проверки из этого следуют»: она показывает связи и позволяет выводить новые проверки, когда требования меняются.</p>
+<h2>2. Анатомия баг-репорта</h2>
+<p>Минимальный набор, без которого репорт бесполезен:</p>
+<ol>
+<li><strong>Заголовок</strong> — что сломано, где, при каких условиях. «Кнопка перевода не работает» — не заголовок.</li>
+<li><strong>Окружение</strong> — стенд, версия, браузер/устройство, тестовые данные.</li>
+<li><strong>Шаги воспроизведения</strong> — пронумерованные, начиная с предусловия.</li>
+<li><strong>Фактический результат</strong> — что произошло.</li>
+<li><strong>Ожидаемый результат</strong> — что должно было произойти, со ссылкой на требование.</li>
+<li><strong>Вложения</strong> — скриншот, лог, HAR, запись экрана.</li>
+</ol>
+<p>Что <strong>не</strong> входит: предполагаемая причина в коде, оценка трудозатрат, «почините срочно». Это зона разработчика и менеджера.</p>
+<h3>Критичность и приоритет</h3>
+<ul>
+<li><strong>Severity</strong> — техническое влияние дефекта: насколько сильно ломается функциональность.</li>
+<li><strong>Priority</strong> — срочность исправления с точки зрения бизнеса.</li>
+</ul>
+<p>Они не связаны формулой. Опечатка в названии банка на главной: severity низкая, priority высокий. Падение экспорта отчёта, которым пользуются три человека раз в год: severity высокая, priority низкий.</p>
+<h3>Жизненный цикл дефекта</h3>
+<pre><code>New → Open → In Progress → Fixed → Ready for QA → Verified → Closed
+                                  ↓
+                              Reopened → Open ...</code></pre>
+<p><code>Reopened</code> — ключевой статус: разработчик считает, что исправил, тестировщик воспроизводит снова. Дефект возвращается в работу, и цикл повторяется до подтверждения.</p>
+<h2>3. Требования и их анализ</h2>
+<p>До начала тестирования требование нужно проверить на:</p>
+<ul>
+<li><strong>Полноту</strong> — описаны ли все ветки, включая ошибки.</li>
+<li><strong>Непротиворечивость</strong> — не противоречит ли другим требованиям.</li>
+<li><strong>Тестируемость</strong> — можно ли однозначно определить, выполнено ли оно.</li>
+<li><strong>Атомарность</strong> — одно требование = одна проверяемая единица.</li>
+</ul>
+<p>Пример: «Пользователь может перевести деньги на другой счёт» описывает только счастливый путь. Отсутствуют: лимиты, валюты, поведение при недостатке средств, комиссии, сроки зачисления, работа с заблокированным счётом. Каждый пробел — будущий дефект, и найти их должен QA до разработки, а не пользователь после релиза.</p>
+<h2>4. Jira, Confluence, TMS</h2>
+<ul>
+<li><strong>Jira</strong> — задачи и дефекты: тип, приоритет, компонент, связи, история.</li>
+<li><strong>Confluence</strong> — документация: требования, тест-модели, регламенты.</li>
+<li><strong>TMS</strong> (Test Management System) — тест-кейсы, прогоны, отчётность.</li>
+</ul>
+<p>Минимальные навыки, которые проверяют на входе: создать дефект со всеми полями, связать его с задачей, найти документацию по проекту, провести прогон по чек-листу и снять отчёт.</p>
+<h2>5. Метрики качества</h2>
+<ul>
+<li><strong>Плотность дефектов</strong> — число дефектов на единицу функциональности.</li>
+<li><strong>Эффективность тестирования</strong> — доля дефектов, найденных до релиза.</li>
+<li><strong>Defect leakage</strong> — дефекты, ушедшие в прод.</li>
+<li><strong>Coverage</strong> — доля требований, покрытых проверками.</li>
+<li><strong>Flaky rate</strong> — доля нестабильных автотестов (пригодится в модуле 24).</li>
+</ul>
+<p>Метрика без контекста бесполезна: «нашли 200 дефектов» ничего не говорит, пока не известно, сколько функциональности и какой критичности.</p>
+<h2>6. От документации к коду</h2>
+<p>В этом модуле вы четыре раза превратите процессные правила в код:</p>
+<ul>
+<li><strong>валидация баг-репорта</strong> → список недостающих полей;</li>
+<li><strong>приоритизация</strong> → severity и число затронутых пользователей в один P-уровень;</li>
+<li><strong>прогресс по чек-листу</strong> → процент без заблокированных пунктов;</li>
+<li><strong>модель тест-кейсов</strong> → поиск невалидных и дублирующихся.</li>
+</ul>
+<p>Big-задача — триаж дефектов: фильтрация по нескольким правилам с приоритетом, сортировка и агрегация по компонентам. Это ровно то, что автоматизируют в тестовых утилитах.</p>
+<h2>7. Что проверяют на техническом собеседовании</h2>
+<ul>
+<li>Умение фиксировать дефект с полнотой, достаточной для воспроизведения.</li>
+<li>Знание жизненного цикла дефекта и критичности.</li>
+<li>Умение создавать документацию по аналогии с существующей на проекте.</li>
+<li>Понимание, где хранятся дефекты и документация на проекте.</li>
+</ul>
+<h2>Документация и видео</h2>
+<p>Документацию учат на практике в трекере, а не в конспекте. Создайте бесплатный аккаунт и пройдите один цикл: задача → дефект → прогон.</p>
+<table><thead><tr><th>Тип</th><th>Ресурс</th></tr></thead><tbody>
+<tr><td>Документация</td><td><a href="https://support.atlassian.com/jira-software-cloud/docs/what-is-an-issue/" target="_blank" rel="noopener">Jira Software: create and work with issues</a></td></tr>
+<tr><td>Документация</td><td><a href="https://support.atlassian.com/confluence-cloud/docs/get-started-with-confluence-cloud/" target="_blank" rel="noopener">Confluence: pages, templates, Jira macros</a></td></tr>
+<tr><td>Стандарт</td><td><a href="https://www.istqb.org/certifications/certified-tester-foundation-level" target="_blank" rel="noopener">ISTQB: test documentation and defect management</a></td></tr>
+<tr><td>Практика</td><td><a href="https://qameta.io/allure-testops/" target="_blank" rel="noopener">TestIT / Allure TestOps обзор TMS</a> — как выглядят современные TMS</td></tr>
+</tbody></table>
+<figure class="video"><iframe src="https://www.youtube-nocookie.com/embed/6YrgKBTzb5o" title="Тестировщик с нуля. Урок 10: баг-репорт в Jira, Severity/Priority, жизненный цикл дефекта — Artsiom Rusau. Повторите оформление на своей учебной задаче." allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen loading="lazy" referrerpolicy="strict-origin-when-cross-origin"></iframe><figcaption>Тестировщик с нуля. Урок 10: баг-репорт в Jira, Severity/Priority, жизненный цикл дефекта — Artsiom Rusau. Повторите оформление на своей учебной задаче.</figcaption></figure>
+<h2>Чек-лист выхода из модуля</h2>
+<ul>
+<li>[ ] Пишу баг-репорт, по которому коллега воспроизводит дефект без вопросов.</li>
+<li>[ ] Объясняю разницу severity и priority на примере из банковской сферы.</li>
+<li>[ ] Называю все статусы жизненного цикла дефекта и что означает Reopened.</li>
+<li>[ ] Отличаю тест-модель от чек-листа и знаю, когда нужен каждый.</li>
+<li>[ ] Нахожу в требовании минимум три пробела до начала разработки.</li>
+<li>[ ] Объясняю, что показывает defect leakage и почему он важнее числа найденных дефектов.</li>
+</ul></div>
+<h2>Задания модуля</h2><ul class="tasks"><li>Обязательные поля баг-репорта <span style="opacity:.7">(вопрос)</span></li><li>Критичность и приоритет <span style="opacity:.7">(вопрос)</span></li><li>Жизненный цикл дефекта <span style="opacity:.7">(вопрос)</span></li><li>Тест-модель и чек-лист <span style="opacity:.7">(вопрос)</span></li><li>Анализ требований <span style="opacity:.7">(вопрос)</span></li><li>Практика: проверь полноту баг-репорта <span style="opacity:.7">(практика)</span></li><li>Практика: расчёт приоритета дефекта <span style="opacity:.7">(практика)</span></li><li>Практика: процент прохождения чек-листа <span style="opacity:.7">(практика)</span></li><li>Практика: найди дубликаты в списке кейсов <span style="opacity:.7">(практика)</span></li><li>Большая задача: триаж дефектов по правилам <span style="opacity:.7">(большая задача)</span></li></ul>
+<p style="color:var(--muted);font-size:14px">Условия, тесты и эталонные решения доступны
+в интерактивной версии курса: она запускается локально и проверяет код реальным прогоном.</p>
+<footer>
+Учебный проект. Материалы написаны самостоятельно по публичной документации.
+Интерактивная версия с исполняемыми задачами запускается локально.
+</footer>
+</div>
+</body>
+</html>

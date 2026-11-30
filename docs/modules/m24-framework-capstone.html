@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>24. Свой фреймворк, паттерны, метрики, выпускной проект</title>
+<style>
+:root{--bg:#0f1115;--panel:#161a22;--panel2:#1c212b;--border:#262c38;--text:#e6e9ef;--muted:#8b93a3;--accent:#4f8cff;--ok:#35c07a;--mono:ui-monospace,Menlo,monospace}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.7 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+.wrap{max-width:900px;margin:0 auto;padding:48px 24px 96px}
+a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}
+h1{font-size:34px;line-height:1.25;margin:0 0 10px}
+h2{font-size:23px;margin:40px 0 12px;padding-bottom:8px;border-bottom:1px solid var(--border)}
+h3{font-size:18px;margin:26px 0 8px}
+.lead{color:var(--muted);font-size:17px;margin:0 0 28px}
+.chip{display:inline-block;font-size:12px;padding:3px 10px;border-radius:99px;background:var(--panel2);border:1px solid var(--border);color:var(--muted);margin:0 6px 6px 0}
+.card{background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:22px;margin:16px 0}
+.card h3{margin-top:0}
+.tasks{font-size:14px;color:var(--muted);margin:10px 0 0}
+.tasks li{margin:3px 0}
+code{font-family:var(--mono);font-size:.9em;background:var(--panel2);padding:1px 5px;border-radius:4px;border:1px solid var(--border)}
+pre{background:#0b0e13;border:1px solid var(--border);border-radius:10px;padding:16px;overflow-x:auto}
+pre code{background:none;border:none;padding:0;font-size:13px;line-height:1.6}
+table{border-collapse:collapse;width:100%;margin:16px 0;font-size:14.5px}
+th,td{border:1px solid var(--border);padding:8px 12px;text-align:left;vertical-align:top}
+th{background:var(--panel2)}
+blockquote{margin:16px 0;padding:12px 18px;border-left:3px solid var(--accent);background:#1e2b45;border-radius:0 8px 8px 0}
+hr{border:none;border-top:1px solid var(--border);margin:28px 0}
+ul,ol{padding-left:24px}
+.video{margin:16px 0 20px;background:#0b0e13;border:1px solid var(--border);border-radius:8px;overflow:hidden}
+.video iframe{display:block;width:100%;aspect-ratio:16/9;border:0;background:#000}
+.video figcaption{padding:8px 12px;font-size:13px;color:var(--muted)}
+footer{margin-top:60px;padding-top:22px;border-top:1px solid var(--border);color:var(--muted);font-size:13.5px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<p style="margin:0 0 20px"><a href="../index.html">← К роадмапу</a></p>
+
+<h1>24. Свой фреймворк, паттерны, метрики, выпускной проект</h1>
+<p class="lead">Собрать всё в проект для портфолио: паттерны автоматизации, слоистая архитектура, метрики, сквозной e2e.</p>
+<div>
+  <span class="chip">Advanced</span>
+  <span class="chip">Неделя 24</span>
+  <span class="chip">~12 ч</span>
+  <span class="chip">Senior</span>
+</div>
+<div><h1>Модуль 24. Свой фреймворк, паттерны, метрики, выпускной проект</h1>
+<p><strong>Неделя 24 · ~12 часов · цель грейда: Senior / выход на собеседование</strong></p>
+<h2>Зачем этот модуль</h2>
+<p>Собеседование на AQA Middle с «опытом от 2 лет» — это не викторина по Java. Это разбор <strong>вашего</strong> репозитория: слои, почему так, где Allure, как гоняется в CI, какой flaky rate. Этот модуль собирает курс в портфолио.</p>
+<h2>1. Паттерны автоматизации</h2>
+<table><thead><tr><th>Паттерн</th><th>Где</th></tr></thead><tbody>
+<tr><td>Page Object / Page Element</td><td>UI, модуль 18</td></tr>
+<tr><td>Screenplay</td><td>актёр + задачи + вопросы; сложнее POM, полезен на больших UI</td></tr>
+<tr><td>Builder</td><td>тело запроса, тестовые данные</td></tr>
+<tr><td>Factory</td><td>драйвер, API-клиент по окружению</td></tr>
+<tr><td>Facade</td><td>«TransferFlow.complete(...)» над API+БД</td></tr>
+<tr><td>Value Object / Record</td><td>DTO ответов</td></tr>
+<tr><td>Retry / Polling</td><td>Awaitility, не sleep</td></tr>
+</tbody></table>
+<p>Антипаттерны: God-класс <code>Utils</code>, singleton-драйвер на все тесты, shared mutable state, <code>Thread.sleep</code>, копипаста спецификаций.</p>
+<h2>2. Слоистая архитектура тестового проекта</h2>
+<pre><code>ui/pages          # PageObject
+ui/tests
+api/client        # RestAssured spec + методы сервисов
+api/tests
+data/             # билдеры фикстур
+db/               # SQL-проверки
+queue/            # Kafka/Rabbit хелперы
+config/           # окружения
+support/          # wait, allure, wiremock</code></pre>
+<p>Правило зависимости: тесты → фасады → клиенты → конфиг. UI-тест может вызвать API-логин. API-тест не тащит Selenium.</p>
+<p>Один <code>build.gradle</code>, набор модулей Gradle или пакетов. Теги: <code>smoke</code>, <code>api</code>, <code>ui</code>, <code>integration</code>, <code>nightly</code>.</p>
+<h2>3. Метрики, без которых отчёт врут</h2>
+<ul>
+<li><strong>Pass rate</strong> — доля зелёных. Бесполезен без контекста.</li>
+<li><strong>Flaky rate</strong> — доля тестов, которые в N прогонах и зелёные, и красные. Цель — стремиться к нулю на smoke.</li>
+<li><strong>Duration</strong> — рост времени PR-пайплайна.</li>
+<li><strong>Defect leakage</strong> — баги в проде, которые набор мог поймать.</li>
+<li><strong>Стабильность стенда</strong> — сколько падений из-за 502/deploy.</li>
+</ul>
+<p>Считайте флаки: тест, упавший 1 раз из 10 на том же коммите — инфраструктура или гонка, не «продукт сломали». Карантин + тикет, не удаление проверки.</p>
+<h2>4. Ревью тестов</h2>
+<p>Чек-лист ревьюера PR с автотестами:</p>
+<ul>
+<li>падает ли на сломанной функциональности (мутация в голове);</li>
+<li>нет sleep, System.out, закомментированного кода;</li>
+<li>данные изолированы;</li>
+<li>имя и Allure-шаг понятны без чтения кода;</li>
+<li>не дублирует уже существующий сценарий;</li>
+<li>не тестирует сам фреймворк вместо продукта.</li>
+</ul>
+<h2>5. Выпускная работа</h2>
+<p>Сквозной сценарий на стенде курса <strong>или</strong> своём публичном демо:</p>
+<ol>
+<li>Репозиторий с Gradle, JUnit 5, RestAssured, (Selenide), Allure.</li>
+<li>Конфиг окружений.</li>
+<li>API-тесты перевода: успех, негатив, идемпотентность, проверка «как БД» (хотя бы через API чтения).</li>
+<li>Один UI-сценарий PageObject без sleep.</li>
+<li>README: как запустить, как смотреть Allure.</li>
+<li><code>.gitlab-ci.yml</code> или GitHub Actions: smoke на PR.</li>
+<li>Короткое видео/скрины отчёта.</li>
+</ol>
+<p>Это артефакт, который вы открываете на собеседовании вместо «ну я проходил курс».</p>
+<h2>6. Практика в этом модуле</h2>
+<ul>
+<li>классифицировать слой класса;</li>
+<li>посчитать flaky rate;</li>
+<li>найти антипаттерн в фрагменте;</li>
+<li>приоритизировать, что войдёт в smoke.</li>
+</ul>
+<p>Big-задача — отчёт готовности фреймворка: по набору флагов (есть spec, есть PageObject, есть CI, есть Allure, нет sleep, есть изоляция данных) выставить score и список дыр. Это чек-лист вашего выпускного репозитория.</p>
+<h2>7. Что проверяют на техническом собеседовании</h2>
+<p>Вы готовы, если без подготовки:</p>
+<ul>
+<li>открываете репозиторий и ведёте по слоям;</li>
+<li>показываете Allure из CI;</li>
+<li>пишете API-тест на новую ручку за 20 минут;</li>
+<li>объясняете последний починенный флаки;</li>
+<li>пишете SQL с JOIN;</li>
+<li>рассказываете путь кнопки через gateway → сервис → БД → событие.</li>
+</ul>
+<h2>Документация и видео</h2>
+<table><thead><tr><th>Тип</th><th>Ресурс</th></tr></thead><tbody>
+<tr><td>Паттерн</td><td><a href="https://martinfowler.com/bliki/PageObject.html" target="_blank" rel="noopener">PageObject</a></td></tr>
+<tr><td>Паттерн</td><td><a href="https://serenity-bdd.github.io/docs/handbook/screenplay/" target="_blank" rel="noopener">Screenplay</a></td></tr>
+<tr><td>Статья</td><td><a href="https://martinfowler.com/articles/practical-test-pyramid.html" target="_blank" rel="noopener">TestPyramid</a></td></tr>
+<tr><td>Allure</td><td><a href="https://allurereport.org/docs/" target="_blank" rel="noopener">Allure Report docs</a></td></tr>
+<tr><td>CI</td><td><a href="https://docs.github.com/en/actions" target="_blank" rel="noopener">GitHub Actions</a> / <a href="https://docs.gitlab.com/ee/ci/" target="_blank" rel="noopener">GitLab CI</a></td></tr>
+</tbody></table>
+<figure class="video"><iframe src="https://www.youtube-nocookie.com/embed/PpJC5WQ1XS8" title="Тестировщик с нуля. Урок 4: уровни тестирования — Artsiom Rusau. Выпускной проект должен отражать пирамиду, а не состоять из одного UI e2e. Дальше — ваш репозиторий." allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen loading="lazy" referrerpolicy="strict-origin-when-cross-origin"></iframe><figcaption>Тестировщик с нуля. Урок 4: уровни тестирования — Artsiom Rusau. Выпускной проект должен отражать пирамиду, а не состоять из одного UI e2e. Дальше — ваш репозиторий.</figcaption></figure>
+<h2>Чек-лист выхода из модуля</h2>
+<ul>
+<li>[ ] Репозиторий с слоями, README и CI.</li>
+<li>[ ] Allure с шагами и скриншотом/вложением.</li>
+<li>[ ] Smoke &lt; 15 минут, nightly — полный набор.</li>
+<li>[ ] Знаю свой flaky rate и что с ним делаю.</li>
+<li>[ ] Могу защитить архитектуру на собеседовании 30 минут.</li>
+</ul></div>
+<h2>Задания модуля</h2><ul class="tasks"><li>Слои и зависимости фреймворка <span style="opacity:.7">(вопрос)</span></li><li>Flaky rate <span style="opacity:.7">(вопрос)</span></li><li>Антипаттерн <span style="opacity:.7">(вопрос)</span></li><li>Smoke <span style="opacity:.7">(вопрос)</span></li><li>Собеседование <span style="opacity:.7">(вопрос)</span></li><li>Практика: слой класса <span style="opacity:.7">(практика)</span></li><li>Практика: flaky rate <span style="opacity:.7">(практика)</span></li><li>Практика: найти антипаттерн <span style="opacity:.7">(практика)</span></li><li>Практика: состав smoke <span style="opacity:.7">(практика)</span></li><li>Большая задача: готовность фреймворка <span style="opacity:.7">(большая задача)</span></li></ul>
+<p style="color:var(--muted);font-size:14px">Условия, тесты и эталонные решения доступны
+в интерактивной версии курса: она запускается локально и проверяет код реальным прогоном.</p>
+<footer>
+Учебный проект. Материалы написаны самостоятельно по публичной документации.
+Интерактивная версия с исполняемыми задачами запускается локально.
+</footer>
+</div>
+</body>
+</html>

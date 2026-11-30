@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>5. Синтаксис Java: типы, условия, циклы, методы</title>
+<style>
+:root{--bg:#0f1115;--panel:#161a22;--panel2:#1c212b;--border:#262c38;--text:#e6e9ef;--muted:#8b93a3;--accent:#4f8cff;--ok:#35c07a;--mono:ui-monospace,Menlo,monospace}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.7 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+.wrap{max-width:900px;margin:0 auto;padding:48px 24px 96px}
+a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}
+h1{font-size:34px;line-height:1.25;margin:0 0 10px}
+h2{font-size:23px;margin:40px 0 12px;padding-bottom:8px;border-bottom:1px solid var(--border)}
+h3{font-size:18px;margin:26px 0 8px}
+.lead{color:var(--muted);font-size:17px;margin:0 0 28px}
+.chip{display:inline-block;font-size:12px;padding:3px 10px;border-radius:99px;background:var(--panel2);border:1px solid var(--border);color:var(--muted);margin:0 6px 6px 0}
+.card{background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:22px;margin:16px 0}
+.card h3{margin-top:0}
+.tasks{font-size:14px;color:var(--muted);margin:10px 0 0}
+.tasks li{margin:3px 0}
+code{font-family:var(--mono);font-size:.9em;background:var(--panel2);padding:1px 5px;border-radius:4px;border:1px solid var(--border)}
+pre{background:#0b0e13;border:1px solid var(--border);border-radius:10px;padding:16px;overflow-x:auto}
+pre code{background:none;border:none;padding:0;font-size:13px;line-height:1.6}
+table{border-collapse:collapse;width:100%;margin:16px 0;font-size:14.5px}
+th,td{border:1px solid var(--border);padding:8px 12px;text-align:left;vertical-align:top}
+th{background:var(--panel2)}
+blockquote{margin:16px 0;padding:12px 18px;border-left:3px solid var(--accent);background:#1e2b45;border-radius:0 8px 8px 0}
+hr{border:none;border-top:1px solid var(--border);margin:28px 0}
+ul,ol{padding-left:24px}
+.video{margin:16px 0 20px;background:#0b0e13;border:1px solid var(--border);border-radius:8px;overflow:hidden}
+.video iframe{display:block;width:100%;aspect-ratio:16/9;border:0;background:#000}
+.video figcaption{padding:8px 12px;font-size:13px;color:var(--muted)}
+footer{margin-top:60px;padding-top:22px;border-top:1px solid var(--border);color:var(--muted);font-size:13.5px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<p style="margin:0 0 20px"><a href="../index.html">← К роадмапу</a></p>
+
+<h1>5. Синтаксис Java: типы, условия, циклы, методы</h1>
+<p class="lead">Писать и читать простой Java-код без подсказок IDE: примитивы, строки, массивы, условия, циклы, методы.</p>
+<div>
+  <span class="chip">Java</span>
+  <span class="chip">Неделя 5</span>
+  <span class="chip">~8 ч</span>
+  <span class="chip">Junior</span>
+</div>
+<div><h1>Модуль 5. Синтаксис Java: типы, условия, циклы, методы</h1>
+<p><strong>Неделя 5 · ~8 часов · цель грейда: Junior</strong></p>
+<h2>Зачем этот модуль</h2>
+<p>В модуле 0 вы научились <strong>читать</strong> код. Здесь вы начинаете <strong>писать</strong>. Не «выучить весь язык» — это невозможно и не нужно, — а освоить тот минимум, из которого состоит 90% кода автотестов: переменные, условия, циклы, методы, массивы, строки.</p>
+<p>Каждый раздел заканчивается конкретным приёмом, который вы примените в тестах.</p>
+<h2>1. Примитивные типы</h2>
+<p>Java строго типизирована: у каждой переменной есть тип, и он не меняется.</p>
+<table><thead><tr><th>Тип</th><th>Что хранит</th><th>Пример</th></tr></thead><tbody>
+<tr><td><code>int</code></td><td>целое до ~2.1 млрд</td><td><code>int count = 5;</code></td></tr>
+<tr><td><code>long</code></td><td>целое побольше</td><td><code>long sum = 10_000_000_000L;</code></td></tr>
+<tr><td><code>double</code></td><td>дробное</td><td><code>double rate = 1.5;</code></td></tr>
+<tr><td><code>boolean</code></td><td>true/false</td><td><code>boolean ok = true;</code></td></tr>
+<tr><td><code>char</code></td><td>один символ</td><td><code>char letter = 'A';</code></td></tr>
+</tbody></table>
+<p>Примитивы хранят <strong>значение</strong> и не могут быть <code>null</code>. У них нет методов — <code>int</code> не умеет <code>toString()</code>.</p>
+<p><code>long</code> требует суффикс <code>L</code>. Подчёркивания в числах (<code>100_000</code>) читаемость улучшают и на значение не влияют.</p>
+<h2>2. Ссылочные типы</h2>
+<p><code>String</code> — ссылочный тип. У него есть методы, и он может быть <code>null</code>.</p>
+<pre><code>String status = &quot;COMPLETED&quot;;
+int length = status.length();          // 9
+boolean empty = status.isEmpty();      // false
+String lower = status.toLowerCase();   // &quot;completed&quot;</code></pre>
+<p><strong>Ключевое отличие:</strong> <code>==</code> сравнивает <strong>ссылки</strong>, а <code>.equals()</code> — <strong>содержимое</strong>.</p>
+<pre><code>String a = &quot;OK&quot;;
+String b = new String(&quot;OK&quot;);
+a == b          // false — разные объекты
+a.equals(b)     // true  — одинаковый текст</code></pre>
+<p>Для строк <strong>всегда</strong> <code>.equals()</code>. Это самая частая ошибка новичков в тестах.</p>
+<h2>3. Условия</h2>
+<pre><code>if (amount &gt; 1000) {
+    limit = 50000;
+} else if (amount &gt; 100) {
+    limit = 10000;
+} else {
+    limit = 1000;
+}</code></pre>
+<p>Логические операторы: <code>&amp;&amp;</code> (и), <code>||</code> (или), <code>!</code> (не). Они <strong>закорачиваются</strong>: в <code>a &amp;&amp; b</code> при <code>a == false</code> второе условие не вычисляется — иногда это защищает от null.</p>
+<p>Тернарный оператор — короткая форма:</p>
+<pre><code>String label = amount &gt; 0 ? &quot;INCOME&quot; : &quot;WITHDRAW&quot;;</code></pre>
+<h2>4. Циклы</h2>
+<p><strong>for</strong> — когда известно число итераций:</p>
+<pre><code>for (int i = 0; i &lt; values.length; i++) {
+    sum += values[i];
+}</code></pre>
+<p><strong>for-each</strong> — когда нужен каждый элемент, а индекс неважен:</p>
+<pre><code>for (int value : values) {
+    sum += value;
+}</code></pre>
+<p><strong>while</strong> — когда условие продолжения зависит от данных:</p>
+<pre><code>int i = 0;
+while (i &lt; 10 &amp;&amp; values[i] != target) {
+    i++;
+}</code></pre>
+<p><code>break</code> выходит из цикла, <code>continue</code> переходит к следующей итерации.</p>
+<h2>5. Массивы</h2>
+<pre><code>int[] numbers = {3, 7, 1};
+int first = numbers[0];        // 3
+int last = numbers[2];         // 1
+int size = numbers.length;     // 3</code></pre>
+<p><strong>Массив имеет фиксированную длину.</strong> Чтобы добавить элемент, нужно создать новый массив больше и скопировать старый:</p>
+<pre><code>int[] bigger = new int[numbers.length + 1];
+for (int i = 0; i &lt; numbers.length; i++) {
+    bigger[i] = numbers[i];
+}
+bigger[numbers.length] = 42;</code></pre>
+<p>Обращение к <code>numbers[3]</code> при длине 3 бросит <code>ArrayIndexOutOfBoundsException</code>. Индексы с нуля — источник ошибок «на единицу».</p>
+<p>В модуле 6 появятся коллекции, которые растут сами; пока — так.</p>
+<h2>6. Методы</h2>
+<pre><code>public static int max(int[] values) {
+    int best = values[0];
+    for (int i = 1; i &lt; values.length; i++) {
+        if (values[i] &gt; best) {
+            best = values[i];
+        }
+    }
+    return best;
+}</code></pre>
+<ul>
+<li><code>public</code> — доступен снаружи класса;</li>
+<li><code>static</code> — принадлежит классу, вызывается как <code>ClassName.max(...)</code> без создания объекта;</li>
+<li><code>int</code> — тип возвращаемого значения;</li>
+<li>параметры — то, что метод получает.</li>
+</ul>
+<p><code>return</code> отдаёт результат и завершает метод. Метод без результата объявляется как <code>void</code>.</p>
+<p><strong>Правило:</strong> один метод делает одно. Если внутри больше 15–20 строк, скорее всего он делает слишком много.</p>
+<h2>7. Область видимости</h2>
+<p>Переменная живёт внутри ближайших <code>{ }</code>.</p>
+<pre><code>for (int i = 0; i &lt; 3; i++) {
+    int temp = i;      // живёт только в этом теле цикла
+}
+// temp здесь уже не существует</code></pre>
+<p>Попытка обратиться к ней после скобки — ошибка компиляции, а не выполнения.</p>
+<h2>8. StringBuilder</h2>
+<p>Конкатенация в цикле неэффективна: каждая операция создаёт новую строку.</p>
+<pre><code>StringBuilder builder = new StringBuilder();
+for (int i = 0; i &lt; values.length; i++) {
+    if (i &gt; 0) {
+        builder.append(&quot;, &quot;);
+    }
+    builder.append(values[i]);
+}
+return builder.toString();</code></pre>
+<p>Проверка <code>if (i &gt; 0)</code> — типичный приём, чтобы не поставить разделитель в начале.</p>
+<h2>9. Исключения — первый взгляд</h2>
+<pre><code>if (values == null || values.length == 0) {
+    throw new IllegalArgumentException(&quot;Array must not be empty&quot;);
+}</code></pre>
+<p><code>throw</code> прерывает выполнение. <code>IllegalArgumentException</code> означает «передан недопустимый аргумент» — это правильный тип для проверки входа. Подробно исключения разберём в модуле 6.</p>
+<h2>10. Что здесь важно для тестирования</h2>
+<ul>
+<li><strong>Строки сравниваются через <code>.equals()</code></strong> — иначе тест проходит или падает случайно.</li>
+<li><strong>Максимум нельзя начинать с нуля</strong>, если данные могут быть отрицательными.</li>
+<li><strong>Порядок «сначала проверить, потом изменить»</strong> защищает состояние при отказе.</li>
+<li><strong>Массивы фиксированной длины</strong> — причина ручного копирования; в модуле 6 это уйдёт.</li>
+<li><strong><code>void</code> и <code>return</code></strong> — если метод ничего не вернул, тест нечего проверять.</li>
+</ul>
+<h2>Документация и видео</h2>
+<p>Синтаксис нужно не зубрить, а сверять с tutorial. Если забыли, как работает <code>for</code> или <code>String</code> — откройте Oracle, а не Stack Overflow.</p>
+<table><thead><tr><th>Тип</th><th>Ресурс</th></tr></thead><tbody>
+<tr><td>Документация</td><td><a href="https://docs.oracle.com/javase/tutorial/java/nutsandbolts/" target="_blank" rel="noopener">Oracle: Language Basics</a></td></tr>
+<tr><td>Документация</td><td><a href="https://docs.oracle.com/javase/tutorial/java/data/strings.html" target="_blank" rel="noopener">Oracle: Strings</a></td></tr>
+<tr><td>Документация</td><td><a href="https://docs.oracle.com/javase/tutorial/java/nutsandbolts/arrays.html" target="_blank" rel="noopener">Oracle: Arrays</a></td></tr>
+<tr><td>Справочник</td><td><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" target="_blank" rel="noopener">Java SE 21 API: String</a></td></tr>
+<tr><td>Справочник</td><td><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/StringBuilder.html" target="_blank" rel="noopener">Java SE 21 API: StringBuilder</a></td></tr>
+</tbody></table>
+<figure class="video"><iframe src="https://www.youtube-nocookie.com/embed/ryR033ld_N0" title="Java для начинающих. Урок 6: условный оператор if — Наиль Алишев. Циклы и массивы — уроки 4, 5, 11–12 того же плейлиста. Классы оставьте на неделю 6." allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen loading="lazy" referrerpolicy="strict-origin-when-cross-origin"></iframe><figcaption>Java для начинающих. Урок 6: условный оператор if — Наиль Алишев. Циклы и массивы — уроки 4, 5, 11–12 того же плейлиста. Классы оставьте на неделю 6.</figcaption></figure>
+<h2>Чек-лист выхода из модуля</h2>
+<ul>
+<li>[ ] Объясняю разницу <code>int</code> и <code>String</code> и почему у первого нет методов.</li>
+<li>[ ] Сравниваю строки через <code>.equals()</code> и знаю, почему <code>==</code> не подходит.</li>
+<li>[ ] Пишу цикл <code>for</code>, <code>for-each</code> и <code>while</code> и выбираю подходящий.</li>
+<li>[ ] Знаю, что длина массива фиксирована, и умею расширить его вручную.</li>
+<li>[ ] Объясняю, что делает <code>static</code> у метода.</li>
+<li>[ ] Не начинаю поиск максимума с нуля и объясняю, почему.</li>
+<li>[ ] Собираю строку через <code>StringBuilder</code> с разделителем без лишнего символа в начале.</li>
+</ul></div>
+<h2>Задания модуля</h2><ul class="tasks"><li>Примитивы и ссылочные типы <span style="opacity:.7">(вопрос)</span></li><li>Длина массива <span style="opacity:.7">(вопрос)</span></li><li>Циклы <span style="opacity:.7">(вопрос)</span></li><li>Область видимости <span style="opacity:.7">(вопрос)</span></li><li>static <span style="opacity:.7">(вопрос)</span></li><li>Практика: сумма чётных в цикле <span style="opacity:.7">(практика)</span></li><li>Практика: максимум в массиве <span style="opacity:.7">(практика)</span></li><li>Практика: подсчёт символов в строке <span style="opacity:.7">(практика)</span></li><li>Практика: собрать строку из массива <span style="opacity:.7">(практика)</span></li><li>Большая задача: логика счёта с историей операций <span style="opacity:.7">(большая задача)</span></li></ul>
+<p style="color:var(--muted);font-size:14px">Условия, тесты и эталонные решения доступны
+в интерактивной версии курса: она запускается локально и проверяет код реальным прогоном.</p>
+<footer>
+Учебный проект. Материалы написаны самостоятельно по публичной документации.
+Интерактивная версия с исполняемыми задачами запускается локально.
+</footer>
+</div>
+</body>
+</html>

@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>9. Jackson, конфиги, работа с файлами</title>
+<style>
+:root{--bg:#0f1115;--panel:#161a22;--panel2:#1c212b;--border:#262c38;--text:#e6e9ef;--muted:#8b93a3;--accent:#4f8cff;--ok:#35c07a;--mono:ui-monospace,Menlo,monospace}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.7 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+.wrap{max-width:900px;margin:0 auto;padding:48px 24px 96px}
+a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}
+h1{font-size:34px;line-height:1.25;margin:0 0 10px}
+h2{font-size:23px;margin:40px 0 12px;padding-bottom:8px;border-bottom:1px solid var(--border)}
+h3{font-size:18px;margin:26px 0 8px}
+.lead{color:var(--muted);font-size:17px;margin:0 0 28px}
+.chip{display:inline-block;font-size:12px;padding:3px 10px;border-radius:99px;background:var(--panel2);border:1px solid var(--border);color:var(--muted);margin:0 6px 6px 0}
+.card{background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:22px;margin:16px 0}
+.card h3{margin-top:0}
+.tasks{font-size:14px;color:var(--muted);margin:10px 0 0}
+.tasks li{margin:3px 0}
+code{font-family:var(--mono);font-size:.9em;background:var(--panel2);padding:1px 5px;border-radius:4px;border:1px solid var(--border)}
+pre{background:#0b0e13;border:1px solid var(--border);border-radius:10px;padding:16px;overflow-x:auto}
+pre code{background:none;border:none;padding:0;font-size:13px;line-height:1.6}
+table{border-collapse:collapse;width:100%;margin:16px 0;font-size:14.5px}
+th,td{border:1px solid var(--border);padding:8px 12px;text-align:left;vertical-align:top}
+th{background:var(--panel2)}
+blockquote{margin:16px 0;padding:12px 18px;border-left:3px solid var(--accent);background:#1e2b45;border-radius:0 8px 8px 0}
+hr{border:none;border-top:1px solid var(--border);margin:28px 0}
+ul,ol{padding-left:24px}
+.video{margin:16px 0 20px;background:#0b0e13;border:1px solid var(--border);border-radius:8px;overflow:hidden}
+.video iframe{display:block;width:100%;aspect-ratio:16/9;border:0;background:#000}
+.video figcaption{padding:8px 12px;font-size:13px;color:var(--muted)}
+footer{margin-top:60px;padding-top:22px;border-top:1px solid var(--border);color:var(--muted);font-size:13.5px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<p style="margin:0 0 20px"><a href="../index.html">← К роадмапу</a></p>
+
+<h1>9. Jackson, конфиги, работа с файлами</h1>
+<p class="lead">Превращать JSON в объекты и обратно, управлять конфигурацией окружений, читать ресурсы и файлы.</p>
+<div>
+  <span class="chip">Java</span>
+  <span class="chip">Неделя 9</span>
+  <span class="chip">~6 ч</span>
+  <span class="chip">Junior+</span>
+</div>
+<div><h1>Модуль 9. Jackson, конфиги, работа с файлами</h1>
+<p><strong>Неделя 9 · ~6 часов · цель грейда: Junior+</strong></p>
+<h2>Зачем этот модуль</h2>
+<p>API отдаёт JSON. Тест должен превратить его в объект, проверить поля и при необходимости собрать тело запроса обратно. Хардкод URL и токенов в классе — дефект: стенд, логин и таймаут живут в конфиге.</p>
+<p>Jackson — де-факто стандарт JSON в Java. Его использует Spring, RestAssured (под капотом), почти каждый финтех-проект.</p>
+<h2>1. Сериализация и десериализация</h2>
+<ul>
+<li><strong>Сериализация</strong> — объект → JSON (отправка запроса).</li>
+<li><strong>Десериализация</strong> — JSON → объект (разбор ответа).</li>
+</ul>
+<pre><code>ObjectMapper mapper = new ObjectMapper();
+Account account = mapper.readValue(json, Account.class);
+String body = mapper.writeValueAsString(account);</code></pre>
+<p>Модель:</p>
+<pre><code>public class Account {
+    public String id;
+    public int balance;
+    public String currency;
+}</code></pre>
+<p>Поля <code>public</code> — для учебного кода нормально. В проекте чаще геттеры/<code>record</code> плюс аннотации.</p>
+<h2>2. Аннотации, без которых ломаются тесты</h2>
+<table><thead><tr><th>Аннотация</th><th>Зачем</th></tr></thead><tbody>
+<tr><td><code>@JsonProperty(&quot;account_id&quot;)</code></td><td>имя в JSON ≠ имя поля</td></tr>
+<tr><td><code>@JsonIgnore</code></td><td>не сериализовать (токен, внутренности)</td></tr>
+<tr><td><code>@JsonIgnoreProperties(ignoreUnknown = true)</code></td><td>сервер добавил поле — тест не падает</td></tr>
+<tr><td><code>@JsonFormat(pattern = &quot;yyyy-MM-dd&quot;)</code></td><td>даты</td></tr>
+<tr><td><code>@JsonInclude(Include.NON_NULL)</code></td><td>не слать <code>null</code> в запросе</td></tr>
+</tbody></table>
+<p><code>FAIL_ON_UNKNOWN_PROPERTIES</code> по умолчанию <code>true</code>. Для контрактных тестов это хорошо: лишнее поле — сигнал. Для e2e часто выключают, иначе каждый релиз бэкенда краснит UI-прогон.</p>
+<p>Вложенные объекты и списки Jackson мапит сам, если типы указаны:</p>
+<pre><code>public List&lt;Item&gt; items;
+public Details details;</code></pre>
+<p>Для <code>Map</code> и коллекций с дженериками нужен <code>TypeReference</code>:</p>
+<pre><code>List&lt;Account&gt; list = mapper.readValue(json, new TypeReference&lt;List&lt;Account&gt;&gt;() {});</code></pre>
+<h2>3. Конфигурация окружений</h2>
+<p>Три слоя, которые путают новички:</p>
+<ol>
+<li><strong>Код</strong> — логика теста.</li>
+<li><strong>Конфиг</strong> — URL, логин, таймаут, флаги.</li>
+<li><strong>Секреты</strong> — пароли и токены. Не в git.</li>
+</ol>
+<p>Форматы: <code>.properties</code>, YAML, JSON. Properties проще всего:</p>
+<pre><code>env=qa
+baseUri=http://127.0.0.1:4173
+timeoutMs=5000</code></pre>
+<p>Чтение:</p>
+<pre><code>Properties props = new Properties();
+try (InputStream in = Config.class.getResourceAsStream(&quot;/config.properties&quot;)) {
+    props.load(in);
+}
+String uri = props.getProperty(&quot;baseUri&quot;);</code></pre>
+<p>Ресурс кладётся в <code>src/test/resources</code>. Это classpath, не «файл рядом с ноутбуком»: в CI относительный путь <code>./config.properties</code> не найдётся.</p>
+<p>Профили: <code>config-qa.properties</code>, <code>config-prod.properties</code>, выбор через <code>-Denv=qa</code> или переменную окружения. Прод-секреты — в CI Variables, не в файле.</p>
+<h2>4. Файлы и ресурсы</h2>
+<pre><code>Path path = Path.of(&quot;src/test/resources/payload.json&quot;); // хрупко
+InputStream in = getClass().getResourceAsStream(&quot;/payload.json&quot;); // правильно
+String json = new String(in.readAllBytes(), StandardCharsets.UTF_8);</code></pre>
+<p><code>Files.readString</code>, <code>Files.writeString</code> — для временных артефактов (скачанный отчёт). Для фикстур теста — только classpath.</p>
+<p>Кодировка всегда UTF-8. Windows-1251 в JSON — источник «кракозябр» в Allure.</p>
+<h2>5. Практика в этом модуле</h2>
+<p>Платформа подключает Jackson как библиотеку задания (<code>libs: jackson</code>):</p>
+<ul>
+<li>разобрать JSON счёта в объект;</li>
+<li>сериализовать перевод и проверить ключи;</li>
+<li>прочитать properties и выбрать профиль;</li>
+<li>вытащить вложенное поле и список.</li>
+</ul>
+<p>Big-задача — конфиг нескольких окружений плюс модель ответа с игнором неизвестных полей и переименованием <code>account_id</code> → <code>id</code>.</p>
+<h2>6. Что проверяют на техническом собеседовании</h2>
+<ul>
+<li>Чем сериализация отличается от десериализации.</li>
+<li>Зачем <code>TypeReference</code> для списка.</li>
+<li>Куда класть тестовые JSON и почему не на диск рядом с классом.</li>
+<li>Как не закоммитить пароль.</li>
+</ul>
+<h2>Документация и видео</h2>
+<table><thead><tr><th>Тип</th><th>Ресурс</th></tr></thead><tbody>
+<tr><td>Документация</td><td><a href="https://github.com/FasterXML/jackson-databind" target="_blank" rel="noopener">Jackson Databind wiki</a></td></tr>
+<tr><td>Документация</td><td><a href="https://github.com/FasterXML/jackson-annotations/wiki/Jackson-Annotations" target="_blank" rel="noopener">Jackson annotations</a></td></tr>
+<tr><td>Документация</td><td><a href="https://docs.oracle.com/javase/tutorial/essential/environment/properties.html" target="_blank" rel="noopener">Oracle: Properties</a></td></tr>
+<tr><td>Документация</td><td><a href="https://docs.oracle.com/javase/tutorial/essential/io/file.html" target="_blank" rel="noopener">Oracle: File I/O</a></td></tr>
+</tbody></table>
+<figure class="video"><iframe src="https://www.youtube-nocookie.com/embed/TUy_THnSHAA" title="JSON в модель Java через Jackson — Vitaly Shalaev. Аннотации и вложенные объекты добирайте по Jackson wiki выше." allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen loading="lazy" referrerpolicy="strict-origin-when-cross-origin"></iframe><figcaption>JSON в модель Java через Jackson — Vitaly Shalaev. Аннотации и вложенные объекты добирайте по Jackson wiki выше.</figcaption></figure>
+<h2>Чек-лист выхода из модуля</h2>
+<ul>
+<li>[ ] Десериализую JSON в класс и обратно без ручного парсера.</li>
+<li>[ ] Использую <code>TypeReference</code> для <code>List&lt;T&gt;</code>.</li>
+<li>[ ] Кладу фикстуры в <code>src/test/resources</code> и читаю через classpath.</li>
+<li>[ ] Выношу URL и таймаут в properties, секреты — не в git.</li>
+<li>[ ] Понимаю, когда игнорировать неизвестные поля, а когда падать.</li>
+</ul></div>
+<h2>Задания модуля</h2><ul class="tasks"><li>Сериализация <span style="opacity:.7">(вопрос)</span></li><li>TypeReference <span style="opacity:.7">(вопрос)</span></li><li>Ресурсы <span style="opacity:.7">(вопрос)</span></li><li>Неизвестные поля <span style="opacity:.7">(вопрос)</span></li><li>Секреты в конфиге тестов <span style="opacity:.7">(вопрос)</span></li><li>Практика: JSON → объект <span style="opacity:.7">(практика)</span></li><li>Практика: объект → JSON <span style="opacity:.7">(практика)</span></li><li>Практика: профиль из properties <span style="opacity:.7">(практика)</span></li><li>Практика: account_id → id <span style="opacity:.7">(практика)</span></li><li>Большая задача: конфиг + модель ответа <span style="opacity:.7">(большая задача)</span></li></ul>
+<p style="color:var(--muted);font-size:14px">Условия, тесты и эталонные решения доступны
+в интерактивной версии курса: она запускается локально и проверяет код реальным прогоном.</p>
+<footer>
+Учебный проект. Материалы написаны самостоятельно по публичной документации.
+Интерактивная версия с исполняемыми задачами запускается локально.
+</footer>
+</div>
+</body>
+</html>

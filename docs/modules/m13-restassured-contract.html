@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>13. RestAssured: матчеры, JSON Schema, авторизация</title>
+<style>
+:root{--bg:#0f1115;--panel:#161a22;--panel2:#1c212b;--border:#262c38;--text:#e6e9ef;--muted:#8b93a3;--accent:#4f8cff;--ok:#35c07a;--mono:ui-monospace,Menlo,monospace}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.7 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+.wrap{max-width:900px;margin:0 auto;padding:48px 24px 96px}
+a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}
+h1{font-size:34px;line-height:1.25;margin:0 0 10px}
+h2{font-size:23px;margin:40px 0 12px;padding-bottom:8px;border-bottom:1px solid var(--border)}
+h3{font-size:18px;margin:26px 0 8px}
+.lead{color:var(--muted);font-size:17px;margin:0 0 28px}
+.chip{display:inline-block;font-size:12px;padding:3px 10px;border-radius:99px;background:var(--panel2);border:1px solid var(--border);color:var(--muted);margin:0 6px 6px 0}
+.card{background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:22px;margin:16px 0}
+.card h3{margin-top:0}
+.tasks{font-size:14px;color:var(--muted);margin:10px 0 0}
+.tasks li{margin:3px 0}
+code{font-family:var(--mono);font-size:.9em;background:var(--panel2);padding:1px 5px;border-radius:4px;border:1px solid var(--border)}
+pre{background:#0b0e13;border:1px solid var(--border);border-radius:10px;padding:16px;overflow-x:auto}
+pre code{background:none;border:none;padding:0;font-size:13px;line-height:1.6}
+table{border-collapse:collapse;width:100%;margin:16px 0;font-size:14.5px}
+th,td{border:1px solid var(--border);padding:8px 12px;text-align:left;vertical-align:top}
+th{background:var(--panel2)}
+blockquote{margin:16px 0;padding:12px 18px;border-left:3px solid var(--accent);background:#1e2b45;border-radius:0 8px 8px 0}
+hr{border:none;border-top:1px solid var(--border);margin:28px 0}
+ul,ol{padding-left:24px}
+.video{margin:16px 0 20px;background:#0b0e13;border:1px solid var(--border);border-radius:8px;overflow:hidden}
+.video iframe{display:block;width:100%;aspect-ratio:16/9;border:0;background:#000}
+.video figcaption{padding:8px 12px;font-size:13px;color:var(--muted)}
+footer{margin-top:60px;padding-top:22px;border-top:1px solid var(--border);color:var(--muted);font-size:13.5px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<p style="margin:0 0 20px"><a href="../index.html">← К роадмапу</a></p>
+
+<h1>13. RestAssured: матчеры, JSON Schema, авторизация</h1>
+<p class="lead">Проверять контракт API, а не только код ответа: матчеры, схемы, извлечение значений, токены.</p>
+<div>
+  <span class="chip">API</span>
+  <span class="chip">Неделя 13</span>
+  <span class="chip">~7 ч</span>
+  <span class="chip">Middle</span>
+</div>
+<div><h1>Модуль 13. RestAssured: матчеры, JSON Schema, авторизация</h1>
+<p><strong>Неделя 13 · ~7 часов · цель грейда: Middle</strong></p>
+<h2>Зачем этот модуль</h2>
+<p>Код 200 с телом <code>{&quot;status&quot;:&quot;COMPLITED&quot;}</code> (опечатка) — зелёный тест, если вы проверяете только статус. Контрактные проверки ловят изменение схемы раньше, чем бизнес это заметит.</p>
+<h2>1. Hamcrest-матчеры</h2>
+<pre><code>.then()
+    .body(&quot;amount&quot;, equalTo(1000))
+    .body(&quot;status&quot;, anyOf(equalTo(&quot;COMPLETED&quot;), equalTo(&quot;PENDING&quot;)))
+    .body(&quot;tags&quot;, hasItem(&quot;internal&quot;))
+    .body(&quot;items.size()&quot;, greaterThan(0))
+    .body(&quot;id&quot;, not(emptyOrNullString()));</code></pre>
+<p>Частые: <code>equalTo</code>, <code>notNullValue</code>, <code>hasItem</code>, <code>hasSize</code>, <code>everyItem</code>, <code>greaterThan</code>, <code>matchesRegex</code>.</p>
+<p><code>jsonPath</code> — язык путей:</p>
+<ul>
+<li><code>accounts[0].id</code></li>
+<li><code>accounts.find { it.currency == 'RUB' }.balance</code></li>
+<li><code>accounts.collect { it.id }</code></li>
+</ul>
+<pre><code>int balance = response.jsonPath().getInt(&quot;balance&quot;);
+List&lt;String&gt; ids = response.jsonPath().getList(&quot;accounts.id&quot;);</code></pre>
+<h2>2. JSON Schema</h2>
+<p>Схема — контракт: какие поля, какие типы, что обязательно.</p>
+<pre><code>{
+  &quot;$schema&quot;: &quot;https://json-schema.org/draft/2020-12/schema&quot;,
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;required&quot;: [&quot;id&quot;, &quot;balance&quot;, &quot;currency&quot;],
+  &quot;properties&quot;: {
+    &quot;id&quot;: { &quot;type&quot;: &quot;string&quot; },
+    &quot;balance&quot;: { &quot;type&quot;: &quot;integer&quot;, &quot;minimum&quot;: 0 },
+    &quot;currency&quot;: { &quot;type&quot;: &quot;string&quot;, &quot;enum&quot;: [&quot;RUB&quot;, &quot;USD&quot;, &quot;EUR&quot;] }
+  }
+}</code></pre>
+<pre><code>.then().body(matchesJsonSchemaInClasspath(&quot;schemas/account.json&quot;));</code></pre>
+<p>Падение по схеме означает: бэкенд сломал договор. Это ценнее падения по <code>equalTo(150000)</code> — конкретное значение на QA-стенде завтра другое.</p>
+<p>Храните схемы в <code>src/test/resources/schemas</code>. Версионируйте вместе с тестами. Когда бэкенд сознательно меняет контракт — меняется схема, и это видно в PR.</p>
+<h2>3. Авторизация в тестах</h2>
+<ul>
+<li><strong>Basic</strong>: <code>given().auth().basic(user, pass)</code> или заголовок.</li>
+<li><strong>Bearer / JWT</strong>: логин один раз в <code>@BeforeAll</code>, токен в спецификацию. Не логиньтесь в каждом тесте без нужды.</li>
+<li><strong>OAuth2 client credentials</strong>: служебный клиент для автотестов, не личный аккаунт сотрудника.</li>
+</ul>
+<p>Протухший токен → 401. Нет прав → 403. Оба сценария — обязательные негативные тесты, не «потом».</p>
+<p>Фильтры RestAssured: можно добавить <code>Filter</code>, который подставляет токен и ретраит 401 один раз. Это инфраструктура фреймворка, не копипаста в каждом классе.</p>
+<h2>4. Таймауты и ретраи</h2>
+<pre><code>given().config(RestAssured.config()
+    .httpClient(HttpClientConfig.httpClientConfig()
+        .setParam(&quot;http.connection.timeout&quot;, 5000)));</code></pre>
+<p>Ретраи имеют смысл на 429/503 и на сетевой обрыв. Ретраи на 400 — маскировка бага. Idempotency-Key на POST при ретрае обязателен, иначе двойное списание (модуль 3).</p>
+<h2>5. Практика в этом модуле</h2>
+<ul>
+<li>матчер по jsonPath;</li>
+<li>упрощённая проверка схемы (required + types);</li>
+<li>разбор JWT payload без проверки подписи (в тестах payload читается);</li>
+<li>решение «ретраить или нет» по коду ответа.</li>
+</ul>
+<p>Big-задача — цепочка: логин → токен в spec → создание ресурса → schema + бизнес-проверки → негатив без токена.</p>
+<h2>6. Что проверяют на техническом собеседовании</h2>
+<ul>
+<li>Зачем схема, если уже есть assert на поля.</li>
+<li>jsonPath для массива.</li>
+<li>Как храните токен и как обновляете.</li>
+<li>401 vs 403 на вашем проекте.</li>
+</ul>
+<h2>Документация и видео</h2>
+<table><thead><tr><th>Тип</th><th>Ресурс</th></tr></thead><tbody>
+<tr><td>Документация</td><td><a href="https://github.com/rest-assured/rest-assured/wiki/Usage#json-schema-validation" target="_blank" rel="noopener">Rest Assured: JSON Schema validation</a></td></tr>
+<tr><td>Стандарт</td><td><a href="https://json-schema.org/learn/getting-started-step-by-step" target="_blank" rel="noopener">JSON Schema</a></td></tr>
+<tr><td>Документация</td><td><a href="https://hamcrest.org/JavaHamcrest/javadoc/2.2/org/hamcrest/Matchers.html" target="_blank" rel="noopener">Hamcrest matchers</a></td></tr>
+<tr><td>JWT</td><td><a href="https://jwt.io/" target="_blank" rel="noopener">jwt.io</a> — разобрать payload</td></tr>
+</tbody></table>
+<figure class="video"><iframe src="https://www.youtube-nocookie.com/embed/mkpJIZWQlHY" title="Что такое REST API: HTTP, контракт, Swagger/OpenAPI — Максим Иглин. Затем Usage Guide RestAssured про schema и jsonPath." allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen loading="lazy" referrerpolicy="strict-origin-when-cross-origin"></iframe><figcaption>Что такое REST API: HTTP, контракт, Swagger/OpenAPI — Максим Иглин. Затем Usage Guide RestAssured про schema и jsonPath.</figcaption></figure>
+<h2>Чек-лист выхода из модуля</h2>
+<ul>
+<li>[ ] Падаю на изменении типа поля, не только на 500.</li>
+<li>[ ] Храню JSON Schema рядом с тестами.</li>
+<li>[ ] Выношу токен в спецификацию, не в каждый метод.</li>
+<li>[ ] Ретраю только идемпотентные и «временные» ошибки.</li>
+<li>[ ] Достаю вложенные поля через jsonPath.</li>
+</ul></div>
+<h2>Задания модуля</h2><ul class="tasks"><li>JSON Schema <span style="opacity:.7">(вопрос)</span></li><li>jsonPath <span style="opacity:.7">(вопрос)</span></li><li>401 и 403 в автотестах <span style="opacity:.7">(вопрос)</span></li><li>Токен <span style="opacity:.7">(вопрос)</span></li><li>Ретраи <span style="opacity:.7">(вопрос)</span></li><li>Практика: плоский jsonPath <span style="opacity:.7">(практика)</span></li><li>Практика: required поля <span style="opacity:.7">(практика)</span></li><li>Практика: прочитать payload JWT без подписи <span style="opacity:.7">(практика)</span></li><li>Практика: классификация 401/403/429 <span style="opacity:.7">(практика)</span></li><li>Большая задача: контракт ответа <span style="opacity:.7">(большая задача)</span></li></ul>
+<p style="color:var(--muted);font-size:14px">Условия, тесты и эталонные решения доступны
+в интерактивной версии курса: она запускается локально и проверяет код реальным прогоном.</p>
+<footer>
+Учебный проект. Материалы написаны самостоятельно по публичной документации.
+Интерактивная версия с исполняемыми задачами запускается локально.
+</footer>
+</div>
+</body>
+</html>

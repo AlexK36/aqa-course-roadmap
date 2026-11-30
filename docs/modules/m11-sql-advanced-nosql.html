@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>11. SQL продвинутый и NoSQL: VIEW, индексы, Redis</title>
+<style>
+:root{--bg:#0f1115;--panel:#161a22;--panel2:#1c212b;--border:#262c38;--text:#e6e9ef;--muted:#8b93a3;--accent:#4f8cff;--ok:#35c07a;--mono:ui-monospace,Menlo,monospace}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.7 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+.wrap{max-width:900px;margin:0 auto;padding:48px 24px 96px}
+a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}
+h1{font-size:34px;line-height:1.25;margin:0 0 10px}
+h2{font-size:23px;margin:40px 0 12px;padding-bottom:8px;border-bottom:1px solid var(--border)}
+h3{font-size:18px;margin:26px 0 8px}
+.lead{color:var(--muted);font-size:17px;margin:0 0 28px}
+.chip{display:inline-block;font-size:12px;padding:3px 10px;border-radius:99px;background:var(--panel2);border:1px solid var(--border);color:var(--muted);margin:0 6px 6px 0}
+.card{background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:22px;margin:16px 0}
+.card h3{margin-top:0}
+.tasks{font-size:14px;color:var(--muted);margin:10px 0 0}
+.tasks li{margin:3px 0}
+code{font-family:var(--mono);font-size:.9em;background:var(--panel2);padding:1px 5px;border-radius:4px;border:1px solid var(--border)}
+pre{background:#0b0e13;border:1px solid var(--border);border-radius:10px;padding:16px;overflow-x:auto}
+pre code{background:none;border:none;padding:0;font-size:13px;line-height:1.6}
+table{border-collapse:collapse;width:100%;margin:16px 0;font-size:14.5px}
+th,td{border:1px solid var(--border);padding:8px 12px;text-align:left;vertical-align:top}
+th{background:var(--panel2)}
+blockquote{margin:16px 0;padding:12px 18px;border-left:3px solid var(--accent);background:#1e2b45;border-radius:0 8px 8px 0}
+hr{border:none;border-top:1px solid var(--border);margin:28px 0}
+ul,ol{padding-left:24px}
+.video{margin:16px 0 20px;background:#0b0e13;border:1px solid var(--border);border-radius:8px;overflow:hidden}
+.video iframe{display:block;width:100%;aspect-ratio:16/9;border:0;background:#000}
+.video figcaption{padding:8px 12px;font-size:13px;color:var(--muted)}
+footer{margin-top:60px;padding-top:22px;border-top:1px solid var(--border);color:var(--muted);font-size:13.5px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<p style="margin:0 0 20px"><a href="../index.html">← К роадмапу</a></p>
+
+<h1>11. SQL продвинутый и NoSQL: VIEW, индексы, Redis</h1>
+<p class="lead">Читать схему банковской БД, работать с VIEW, индексами, транзакциями и кэшем.</p>
+<div>
+  <span class="chip">Data</span>
+  <span class="chip">Неделя 11</span>
+  <span class="chip">~7 ч</span>
+  <span class="chip">Middle</span>
+</div>
+<div><h1>Модуль 11. SQL продвинутый и NoSQL: VIEW, индексы, Redis</h1>
+<p><strong>Неделя 11 · ~7 часов · цель грейда: Middle</strong></p>
+<h2>Зачем этот модуль</h2>
+<p>В банке вы редко пишете в «сырые» таблицы. Есть VIEW, хранимые процедуры, транзакции, кэш. Тест, который читает БД, пока кэш ещё держит старое значение, «падает» или, хуже, зелёный на устаревших данных.</p>
+<h2>1. VIEW</h2>
+<p>VIEW — сохранённый SELECT под именем.</p>
+<pre><code>CREATE VIEW v_account_totals AS
+SELECT a.id, a.owner, COUNT(t.id) AS transfers
+FROM accounts a
+LEFT JOIN transfers t ON t.from_id = a.id
+GROUP BY a.id, a.owner;</code></pre>
+<p>Тест может ходить в VIEW как в таблицу: <code>SELECT * FROM v_account_totals WHERE id = 'ACC-1'</code>. Плюс — тот же запрос, что у отчётов бизнеса. Минус — VIEW может быть тяжёлым; не дёргайте его в каждом шаге e2e.</p>
+<h2>2. Индексы</h2>
+<p>Индекс — структура для быстрого поиска, обычно B-tree. <code>WHERE id = ?</code> по PRIMARY KEY уже индексирован. Без индекса <code>WHERE owner = 'IVANOV'</code> сканирует всю таблицу.</p>
+<pre><code>CREATE INDEX idx_transfers_status ON transfers(status);</code></pre>
+<p>Цена: ускоряет чтение, замедляет запись. На тесте с тысячей вставок лишний индекс заметен. План запроса (<code>EXPLAIN</code>) показывает, используется индекс или нет.</p>
+<p>Для автотестов: если проверка «найти перевод по id» внезапно стала секундной — смотрите план, не «флаки».</p>
+<h2>3. Транзакции и изоляция</h2>
+<pre><code>BEGIN;
+UPDATE accounts SET balance = balance - 100 WHERE id = 'ACC-1';
+UPDATE accounts SET balance = balance + 100 WHERE id = 'ACC-2';
+COMMIT;
+-- или ROLLBACK;</code></pre>
+<p>Если между двумя UPDATE процесс упал без транзакции — деньги «испарились». Тест должен проверять атомарность: либо обе строки, либо ни одной.</p>
+<p>Уровни изоляции (от слабого к строгому): Read Uncommitted → Read Committed → Repeatable Read → Serializable.</p>
+<p>Фантомы, dirty read, non-repeatable read — классика собеседований. Практический вывод для QA: параллельный перевод с одного счёта может дать 409 / одну успешную операцию. Это не баг раннера, это бизнес-инвариант. Проверяйте его.</p>
+<h2>4. Процедуры и функции</h2>
+<p>В Postgres функция может обновлять баланс и писать аудит. Тест вызывает <code>SELECT * FROM transfer_money(...)</code> или смотрит побочный эффект в таблицах. Не дублируйте логику процедуры в Java — проверяйте контракт: вход, выход, таблицы.</p>
+<h2>5. Redis и кэш</h2>
+<p>Redis — хранилище ключ-значение в памяти. Типичные сценарии:</p>
+<ul>
+<li>кэш профиля клиента: <code>user:42 → JSON</code>, TTL 60 секунд;</li>
+<li>кэш «достаточно средств» на шлюзе;</li>
+<li>distributed lock: <code>SET lock:transfer:ACC-1 NX EX 5</code>.</li>
+</ul>
+<p>Как тестировать:</p>
+<ol>
+<li><strong>Cold cache</strong> — ключа нет, сервис идёт в БД, кладёт в Redis.</li>
+<li><strong>Hit</strong> — повторный запрос не трогает БД (это видно по логам/метрикам или по тому, что вы поменяли БД напрямую, а API ещё отдаёт старое).</li>
+<li><strong>Invalidate</strong> — после UPDATE ключ удалили или обновили.</li>
+<li><strong>TTL</strong> — после истечения данные снова читаются из БД.</li>
+</ol>
+<p>Hazelcast в Java-проектах — тот же класс задач (карта в кластере), проверка та же: инвалидация после изменения.</p>
+<p>Ловушка: тест поправил баланс SQL-ом, API всё ещё отдаёт кэш. Либо сбрасывайте ключ в <code>@BeforeEach</code>, либо ходите в API, который инвалидирует.</p>
+<h2>6. Практика в этом модуле</h2>
+<ul>
+<li>отличить запрос, которому нужен индекс;</li>
+<li>смоделировать COMMIT/ROLLBACK;</li>
+<li>проверить VIEW-агрегат;</li>
+<li>смоделировать hit/miss/TTL кэша.</li>
+</ul>
+<p>Big-задача — согласованность «БД + кэш»: после перевода кэш баланса либо обновлён, либо промах, но не устаревший hit.</p>
+<h2>7. Что проверяют на техническом собеседовании</h2>
+<ul>
+<li>Зачем VIEW и чем он опасен в горячем тесте.</li>
+<li>Что такое транзакция и зачем изоляция.</li>
+<li>Как кэш врёт тестам и как вы это обходите.</li>
+<li><code>EXPLAIN</code> хотя бы на уровне «seq scan vs index».</li>
+</ul>
+<h2>Документация и видео</h2>
+<table><thead><tr><th>Тип</th><th>Ресурс</th></tr></thead><tbody>
+<tr><td>Документация</td><td><a href="https://www.postgresql.org/docs/current/tutorial-transactions.html" target="_blank" rel="noopener">PostgreSQL: Transactions</a></td></tr>
+<tr><td>Документация</td><td><a href="https://www.postgresql.org/docs/current/indexes.html" target="_blank" rel="noopener">PostgreSQL: Indexes</a></td></tr>
+<tr><td>Документация</td><td><a href="https://www.postgresql.org/docs/current/tutorial-views.html" target="_blank" rel="noopener">PostgreSQL: Views</a></td></tr>
+<tr><td>Документация</td><td><a href="https://redis.io/docs/latest/develop/clients/patterns/cache/" target="_blank" rel="noopener">Redis: Caching</a></td></tr>
+<tr><td>Документация</td><td><a href="https://redis.io/docs/latest/commands/set/" target="_blank" rel="noopener">Redis: SET NX EX (locks)</a></td></tr>
+</tbody></table>
+<figure class="video"><iframe src="https://www.youtube-nocookie.com/embed/LYL1HkUDFUc" title="SQL за полтора часа — полный базовый курс. Главы про JOIN, подзапросы и группировку. Redis читайте по официальным docs: API маленький, видео быстро устаревают." allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen loading="lazy" referrerpolicy="strict-origin-when-cross-origin"></iframe><figcaption>SQL за полтора часа — полный базовый курс. Главы про JOIN, подзапросы и группировку. Redis читайте по официальным docs: API маленький, видео быстро устаревают.</figcaption></figure>
+<h2>Чек-лист выхода из модуля</h2>
+<ul>
+<li>[ ] Читаю данные через VIEW и понимаю, откуда они считаются.</li>
+<li>[ ] Объясняю, зачем индекс и чем он платит.</li>
+<li>[ ] Описываю атомарный перевод транзакцией.</li>
+<li>[ ] Называю четыре сценария проверки кэша.</li>
+<li>[ ] Не оставляю «грязный» кэш между тестами.</li>
+</ul></div>
+<h2>Задания модуля</h2><ul class="tasks"><li>VIEW <span style="opacity:.7">(вопрос)</span></li><li>Транзакция <span style="opacity:.7">(вопрос)</span></li><li>Индекс <span style="opacity:.7">(вопрос)</span></li><li>Устаревший кэш <span style="opacity:.7">(вопрос)</span></li><li>TTL <span style="opacity:.7">(вопрос)</span></li><li>Практика: COMMIT и ROLLBACK <span style="opacity:.7">(практика)</span></li><li>Практика: hit / miss / TTL <span style="opacity:.7">(практика)</span></li><li>Практика: нужен ли индекс <span style="opacity:.7">(практика)</span></li><li>Практика: строка VIEW <span style="opacity:.7">(практика)</span></li><li>Большая задача: БД + кэш не расходятся <span style="opacity:.7">(большая задача)</span></li></ul>
+<p style="color:var(--muted);font-size:14px">Условия, тесты и эталонные решения доступны
+в интерактивной версии курса: она запускается локально и проверяет код реальным прогоном.</p>
+<footer>
+Учебный проект. Материалы написаны самостоятельно по публичной документации.
+Интерактивная версия с исполняемыми задачами запускается локально.
+</footer>
+</div>
+</body>
+</html>
