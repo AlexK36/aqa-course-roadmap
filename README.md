@@ -115,7 +115,19 @@ curl 'http://127.0.0.1:4173/bench/soap?wsdl' # WSDL
 
 ```bash
 npm run export-static     # -> dist-site/
+npm run site              # -> docs/  (это то, что отдаёт Cloudflare Pages)
 ```
+
+В Cloudflare проект npm-only: `yarn.lock` нет, `"packageManager": "npm@10.9.2"`. `yarn run build` падает. Витрина — статика из `docs/` (`wrangler.jsonc`). Настройки:
+
+| Поле | Значение |
+|---|---|
+| Build command | `npm run site` |
+| Deploy command | `npx wrangler deploy` |
+| Preview command | пусто, Preview builds выключить |
+| Path / переменные | `/`, ничего не добавлять |
+
+`npm run build` собирает React в `web/dist` для локальной платформы (`npm start`), не витрину.
 
 Получить публичный URL для локальной платформы без VPS:
 

@@ -20,7 +20,8 @@
     "lint:jdk": "node tools/lint-jdk.js",
     "export-static": "node --experimental-sqlite --no-warnings tools/export-static.js",
     "bench": "echo 'Bench starts with the app: npm start, then open /bench'",
-    "site": "SITE_OUT=docs node --experimental-sqlite --no-warnings tools/export-static.js"
+    "site": "SITE_OUT=docs node tools/export-static.js",
+    "site:local": "SITE_OUT=dist-site node --experimental-sqlite --no-warnings tools/export-static.js"
   },
   "keywords": [
     "qa",
@@ -55,5 +56,6 @@
     "sass": "^1.108.2",
     "typescript": "^7.0.2",
     "vite": "^6.4.6"
-  }
+  },
+  "packageManager": "npm@10.9.2"
 }

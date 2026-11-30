@@ -1,0 +1,10 @@
+{
+  "name": "aqa-course-roadmap",
+  "compatibility_date": "2026-11-30",
+  "preview_urls": true,
+  "previews": {},
+  "assets": {
+    "directory": "./docs",
+    "not_found_handling": "404-page"
+  }
+}

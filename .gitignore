@@ -29,3 +29,6 @@ Thumbs.db
 *.swp
 
 # static export used locally only; docs/ is the committed copy for Cloudflare Pages
+
+# yarn artifacts: this project uses npm only
+yarn.lock
