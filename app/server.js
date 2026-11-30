@@ -11,10 +11,17 @@ import registerLearnRoutes from './routes/learn.js';
 import registerAdminRoutes from './routes/admin.js';
 import { registerStatic } from './static.js';
 import { registerBench } from '../bench/routes.js';
+import { syncContentToDb } from './sync.js';
 
 export async function buildServer({ logger = false } = {}) {
   getDb();
   const content = loadContent();
+  // Keep the tasks table in step with content/ so a newly authored module is
+  // solvable immediately, without re-seeding and without touching student data.
+  const sync = syncContentToDb(content);
+  if (sync.addedModules > 0 || sync.addedTasks > 0) {
+    app0log(logger, `content sync: +${sync.addedModules} modules, +${sync.addedTasks} tasks`);
+  }
 
   const app = Fastify({
     logger,
@@ -87,6 +94,13 @@ function readBearer(request) {
 
 // A path with spaces must be URL-encoded before comparing against import.meta.url,
 // otherwise `node app/server.js` silently skips listen() and exits 0.
+function app0log(logger, message) {
+  if (logger) {
+    const level = typeof logger === 'object' ? logger.level : null;
+    if (level) console.log(message);
+  }
+}
+
 const isMain = process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href;
 if (isMain) {
   const app = await buildServer({ logger: { level: 'info' } });

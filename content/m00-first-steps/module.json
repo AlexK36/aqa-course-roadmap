@@ -1,0 +1,344 @@
+{
+  "id": "m00-first-steps",
+  "order": 0,
+  "block": "Start",
+  "title": "Первые шаги: что такое код и как его читать",
+  "goal": "Понять, что такое программа, переменная, тип и метод, и научиться читать незнакомый код, не умея его писать.",
+  "gradeTarget": "Старт с нуля",
+  "weekLabel": "Неделя 0",
+  "hours": 5,
+  "tasks": [
+    {
+      "id": "m00-q1-variable",
+      "kind": "question",
+      "title": "Что такое переменная",
+      "prompt": "Что делает строка `age = 25`?",
+      "options": [
+        {
+          "text": "Кладёт число 25 в «коробку» с именем age",
+          "correct": true
+        },
+        {
+          "text": "Проверяет, что age равно 25",
+          "correct": false
+        },
+        {
+          "text": "Навсегда связывает age с числом 25 и меняет его нельзя",
+          "correct": false
+        },
+        {
+          "text": "Сравнивает age и 25 между собой",
+          "correct": false
+        }
+      ],
+      "explanation": "Это присваивание: в именованную область памяти кладётся значение. Позже в ту же коробку можно положить другое значение — `age = 30` заменит 25."
+    },
+    {
+      "id": "m00-q2-number-vs-text",
+      "kind": "question",
+      "title": "Число и текст",
+      "prompt": "Чем `25` отличается от `\"25\"`?",
+      "options": [
+        {
+          "text": "Первое — число, с ним можно считать; второе — текст, он просто символы",
+          "correct": true
+        },
+        {
+          "text": "Это одно и то же, кавычки не важны",
+          "correct": false
+        },
+        {
+          "text": "`\"25\"` больше, чем `25`",
+          "correct": false
+        },
+        {
+          "text": "`25` — это текст, а `\"25\"` — число",
+          "correct": false
+        }
+      ],
+      "explanation": "Кавычки делают значение текстом. `25 + 5` даст 30, а `\"25\" + \"5\"` даст текст \"255\" — потому что плюс для текста означает склейку, а не сложение."
+    },
+    {
+      "id": "m00-q3-method-input-output",
+      "kind": "question",
+      "title": "Вход и выход метода",
+      "prompt": "У метода `public static int doubleIt(int x) { return x * 2; }` что является входом и что выходом?",
+      "options": [
+        {
+          "text": "Вход — целое число x, выход — целое число, равное x*2",
+          "correct": true
+        },
+        {
+          "text": "Вход — ничего, выход — int",
+          "correct": false
+        },
+        {
+          "text": "Вход — x*2, выход — x",
+          "correct": false
+        },
+        {
+          "text": "Вход и выход — это одно и то же",
+          "correct": false
+        }
+      ],
+      "explanation": "Вход описан в скобках после имени (`int x`), выход — перед именем метода (`int` перед doubleIt) и в команде return. Метод `doubleIt(10)` вернёт 20."
+    },
+    {
+      "id": "m00-q4-return-meaning",
+      "kind": "question",
+      "title": "Что делает return",
+      "prompt": "Что означает слово `return` в методе?",
+      "options": [
+        {
+          "text": "Отдаёт результат и завершает работу метода",
+          "correct": true
+        },
+        {
+          "text": "Возвращает программу в начало файла",
+          "correct": false
+        },
+        {
+          "text": "Просто печатает значение на экран",
+          "correct": false
+        },
+        {
+          "text": "Объявляет новую переменную",
+          "correct": false
+        }
+      ],
+      "explanation": "`return` — единственный способ отдать результат. Всё, что написано после него в этом методе, уже не выполнится: метод закончил работу."
+    },
+    {
+      "id": "m00-q5-compile-vs-logic",
+      "kind": "question",
+      "title": "Ошибки компиляции и логики",
+      "prompt": "Программа собралась без ошибок и запустилась, но посчитала неправильно. Что это за ошибка?",
+      "options": [
+        {
+          "text": "Ошибка логики: форма верная, смысл неверный",
+          "correct": true
+        },
+        {
+          "text": "Ошибка компиляции",
+          "correct": false
+        },
+        {
+          "text": "Такого не бывает: если собралось — значит правильно",
+          "correct": false
+        },
+        {
+          "text": "Ошибка запуска: программа должна была упасть",
+          "correct": false
+        }
+      ],
+      "explanation": "Компилятор проверяет только форму: опечатки, типы, скобки. Правильность формулы он не знает. Именно поэтому тестировщик проверяет результат, а не факт запуска."
+    },
+    {
+      "id": "m00-s1-fix-constant",
+      "kind": "small",
+      "title": "Практика: исправь одно число",
+      "statement": "Метод должен возвращать возраст совершеннолетия — 18. Сейчас он возвращает 21. Измените одно число в коде, чтобы метод стал правильным.",
+      "requirements": [
+        "Найдите в коде число 21 и замените его на 18",
+        "Больше ничего менять не нужно",
+        "Класс и имя метода оставьте прежними"
+      ],
+      "files": [
+        {
+          "name": "AdultAge.java",
+          "content": "public class AdultAge {\n\n    public static int adultAge() {\n        return 21;\n    }\n}\n"
+        }
+      ],
+      "visibleTests": [
+        {
+          "name": "AdultAgeVisibleTest.java",
+          "content": "import org.junit.jupiter.api.Test;\nimport static org.junit.jupiter.api.Assertions.*;\n\npublic class AdultAgeVisibleTest {\n\n    @Test\n    void returnsEighteen() {\n        assertEquals(18, AdultAge.adultAge());\n    }\n}\n"
+        }
+      ],
+      "tests": [
+        {
+          "filename": "AdultAgeHiddenTest.java",
+          "content": "import org.junit.jupiter.api.Test;\nimport static org.junit.jupiter.api.Assertions.*;\n\npublic class AdultAgeHiddenTest {\n\n    @Test\n    void adultAgeIsEighteen() {\n        assertEquals(18, AdultAge.adultAge());\n    }\n}\n"
+        }
+      ],
+      "solution": [
+        {
+          "name": "AdultAge.java",
+          "content": "public class AdultAge {\n\n    public static int adultAge() {\n        return 18;\n    }\n}\n"
+        }
+      ],
+      "hints": [
+        "Найдите строку со словом return — там лежит ответ",
+        "Замените только число, остальное не трогайте"
+      ],
+      "explanation": "Первое задание специально состоит из одного числа. Вы убеждаетесь, что цикл «изменил → запустил → увидел результат» работает, и что делает return."
+    },
+    {
+      "id": "m00-s2-two-numbers",
+      "kind": "small",
+      "title": "Практика: сложи два числа",
+      "statement": "Метод получает два числа и должен вернуть их сумму. Сейчас он возвращает первое число без изменений. Допишите выражение.",
+      "requirements": [
+        "Верните сумму a и b",
+        "Используйте знак +",
+        "Не меняйте имя метода и его параметры"
+      ],
+      "files": [
+        {
+          "name": "Sum.java",
+          "content": "public class Sum {\n\n    public static int add(int a, int b) {\n        return a;\n    }\n}\n"
+        }
+      ],
+      "visibleTests": [
+        {
+          "name": "SumVisibleTest.java",
+          "content": "import org.junit.jupiter.api.Test;\nimport static org.junit.jupiter.api.Assertions.*;\n\npublic class SumVisibleTest {\n\n    @Test\n    void addsTwoNumbers() {\n        assertEquals(5, Sum.add(2, 3));\n    }\n}\n"
+        }
+      ],
+      "tests": [
+        {
+          "filename": "SumHiddenTest.java",
+          "content": "import org.junit.jupiter.api.Test;\nimport static org.junit.jupiter.api.Assertions.*;\n\npublic class SumHiddenTest {\n\n    @Test\n    void addsPositive() {\n        assertEquals(5, Sum.add(2, 3));\n        assertEquals(100, Sum.add(40, 60));\n    }\n\n    @Test\n    void addsWithZero() {\n        assertEquals(7, Sum.add(7, 0));\n        assertEquals(0, Sum.add(0, 0));\n    }\n\n    @Test\n    void addsNegative() {\n        assertEquals(3, Sum.add(5, -2));\n        assertEquals(-8, Sum.add(-3, -5));\n    }\n}\n"
+        }
+      ],
+      "solution": [
+        {
+          "name": "Sum.java",
+          "content": "public class Sum {\n\n    public static int add(int a, int b) {\n        return a + b;\n    }\n}\n"
+        }
+      ],
+      "hints": [
+        "В скобках метода объявлены два числа: a и b",
+        "Верните a + b"
+      ],
+      "explanation": "Здесь вы впервые используете оба параметра. Обратите внимание на hidden-тест с нулём и отрицательными числами — сумма должна работать не только на удобных значениях."
+    },
+    {
+      "id": "m00-s3-greeting",
+      "kind": "small",
+      "title": "Практика: собери приветствие из текста",
+      "statement": "Метод получает имя и должен вернуть текст «Привет, ИМЯ». Сейчас он возвращает только имя. Добавьте приветствие.",
+      "requirements": [
+        "Верните текст \"Привет, \" плюс значение name",
+        "Обратите внимание на пробел после запятой",
+        "Используйте + для склейки текста"
+      ],
+      "files": [
+        {
+          "name": "Greeting.java",
+          "content": "public class Greeting {\n\n    public static String hello(String name) {\n        return name;\n    }\n}\n"
+        }
+      ],
+      "visibleTests": [
+        {
+          "name": "GreetingVisibleTest.java",
+          "content": "import org.junit.jupiter.api.Test;\nimport static org.junit.jupiter.api.Assertions.*;\n\npublic class GreetingVisibleTest {\n\n    @Test\n    void greetsByName() {\n        assertEquals(\"Привет, Иван\", Greeting.hello(\"Иван\"));\n    }\n}\n"
+        }
+      ],
+      "tests": [
+        {
+          "filename": "GreetingHiddenTest.java",
+          "content": "import org.junit.jupiter.api.Test;\nimport static org.junit.jupiter.api.Assertions.*;\n\npublic class GreetingHiddenTest {\n\n    @Test\n    void greetsSimpleName() {\n        assertEquals(\"Привет, Иван\", Greeting.hello(\"Иван\"));\n    }\n\n    @Test\n    void keepsSpacing() {\n        assertEquals(\"Привет, Анна\", Greeting.hello(\"Анна\"));\n    }\n\n    @Test\n    void worksWithShortName() {\n        assertEquals(\"Привет, Я\", Greeting.hello(\"Я\"));\n    }\n}\n"
+        }
+      ],
+      "solution": [
+        {
+          "name": "Greeting.java",
+          "content": "public class Greeting {\n\n    public static String hello(String name) {\n        return \"Привет, \" + name;\n    }\n}\n"
+        }
+      ],
+      "hints": [
+        "Текст в коде пишется в кавычках: \"Привет, \"",
+        "Пробел внутри кавычек важен — без него получится «Привет,Иван»"
+      ],
+      "explanation": "Плюс для текста означает склейку, а не сложение. Именно так в тестах собирают ожидаемые значения, и именно здесь новички забывают пробел."
+    },
+    {
+      "id": "m00-s4-is-even",
+      "kind": "small",
+      "title": "Практика: проверь условие",
+      "statement": "Метод должен возвращать true, если число чётное, и false, если нечётное. Сейчас он всегда возвращает false. Допишите условие.",
+      "requirements": [
+        "Чётное число делится на 2 без остатка",
+        "Оператор % даёт остаток от деления: 4 % 2 равно 0",
+        "Сравнение на равенство пишется как ==",
+        "Верните результат сравнения"
+      ],
+      "files": [
+        {
+          "name": "Even.java",
+          "content": "public class Even {\n\n    public static boolean isEven(int number) {\n        return false;\n    }\n}\n"
+        }
+      ],
+      "visibleTests": [
+        {
+          "name": "EvenVisibleTest.java",
+          "content": "import org.junit.jupiter.api.Test;\nimport static org.junit.jupiter.api.Assertions.*;\n\npublic class EvenVisibleTest {\n\n    @Test\n    void fourIsEven() {\n        assertTrue(Even.isEven(4));\n    }\n}\n"
+        }
+      ],
+      "tests": [
+        {
+          "filename": "EvenHiddenTest.java",
+          "content": "import org.junit.jupiter.api.Test;\nimport static org.junit.jupiter.api.Assertions.*;\n\npublic class EvenHiddenTest {\n\n    @Test\n    void evenNumbers() {\n        assertTrue(Even.isEven(0));\n        assertTrue(Even.isEven(2));\n        assertTrue(Even.isEven(100));\n    }\n\n    @Test\n    void oddNumbers() {\n        assertFalse(Even.isEven(1));\n        assertFalse(Even.isEven(7));\n        assertFalse(Even.isEven(99));\n    }\n\n    @Test\n    void negativeNumbers() {\n        assertTrue(Even.isEven(-4));\n        assertFalse(Even.isEven(-3));\n    }\n}\n"
+        }
+      ],
+      "solution": [
+        {
+          "name": "Even.java",
+          "content": "public class Even {\n\n    public static boolean isEven(int number) {\n        return number % 2 == 0;\n    }\n}\n"
+        }
+      ],
+      "hints": [
+        "Сначала посчитайте остаток: number % 2",
+        "Потом сравните его с нулём через =="
+      ],
+      "explanation": "Первый раз вы пишете условие, которое возвращает true или false. Двойное равно == — это сравнение, одиночное = — присваивание; путать их нельзя."
+    },
+    {
+      "id": "m00-b1-read-and-fix",
+      "kind": "big",
+      "title": "Большая задача: прочитай программу и почини расчёт",
+      "statement": "Перед вами небольшая программа из трёх методов. Она считает итоговую сумму покупки: цена умножается на количество, и к результату прибавляется доставка.\n\nСейчас в ней две ошибки:\n1. Метод total() умножает цену на количество, но забывает прибавить доставку.\n2. Метод withDiscount() вычитает скидку дважды.\n\nПрочитайте код, найдите оба места и исправьте их. Структуру классов и имена методов менять не нужно — только два выражения в return.",
+      "requirements": [
+        "В total(price, quantity, delivery) верните price * quantity + delivery",
+        "В withDiscount(amount, discount) верните amount - discount (один раз)",
+        "Метод lineTotal оставьте без изменений",
+        "Не меняйте имена методов и параметры"
+      ],
+      "files": [
+        {
+          "name": "Order.java",
+          "content": "public class Order {\n\n    public static int lineTotal(int price, int quantity) {\n        return price * quantity;\n    }\n\n    public static int total(int price, int quantity, int delivery) {\n        return price * quantity;\n    }\n\n    public static int withDiscount(int amount, int discount) {\n        return amount - discount - discount;\n    }\n}\n"
+        },
+        {
+          "name": "OrderTest.java",
+          "content": "import org.junit.jupiter.api.Test;\nimport static org.junit.jupiter.api.Assertions.*;\n\npublic class OrderTest {\n\n    @Test\n    void lineTotalMultiplies() {\n        assertEquals(300, Order.lineTotal(100, 3));\n    }\n}\n"
+        }
+      ],
+      "visibleTests": [
+        {
+          "name": "OrderVisibleTest.java",
+          "content": "import org.junit.jupiter.api.Test;\nimport static org.junit.jupiter.api.Assertions.*;\n\npublic class OrderVisibleTest {\n\n    @Test\n    void lineTotalWorks() {\n        assertEquals(300, Order.lineTotal(100, 3));\n    }\n\n    @Test\n    void totalIncludesDelivery() {\n        assertEquals(350, Order.total(100, 3, 50));\n    }\n}\n"
+        }
+      ],
+      "tests": [
+        {
+          "filename": "OrderHiddenTest.java",
+          "content": "import org.junit.jupiter.api.Test;\nimport static org.junit.jupiter.api.Assertions.*;\n\npublic class OrderHiddenTest {\n\n    @Test\n    void lineTotalIsPriceTimesQuantity() {\n        assertEquals(300, Order.lineTotal(100, 3));\n        assertEquals(0, Order.lineTotal(0, 5));\n    }\n\n    @Test\n    void totalAddsDelivery() {\n        assertEquals(350, Order.total(100, 3, 50));\n        assertEquals(300, Order.total(100, 3, 0));\n        assertEquals(55, Order.total(10, 5, 5));\n    }\n\n    @Test\n    void discountAppliedOnce() {\n        assertEquals(90, Order.withDiscount(100, 10));\n        assertEquals(100, Order.withDiscount(100, 0));\n        assertEquals(0, Order.withDiscount(50, 50));\n    }\n}\n"
+        }
+      ],
+      "solution": [
+        {
+          "name": "Order.java",
+          "content": "public class Order {\n\n    public static int lineTotal(int price, int quantity) {\n        return price * quantity;\n    }\n\n    public static int total(int price, int quantity, int delivery) {\n        return price * quantity + delivery;\n    }\n\n    public static int withDiscount(int amount, int discount) {\n        return amount - discount;\n    }\n}\n"
+        }
+      ],
+      "hints": [
+        "Сравните total и lineTotal: чего не хватает в total?",
+        "В withDiscount посчитайте на бумаге: amount=100, discount=10 — сколько должно быть?",
+        "Меняйте только то, что возвращается, остальное оставьте"
+      ],
+      "explanation": "Это первая задача, где вы читаете код целиком и ищете ошибку — ровно то, чем занимается тестировщик. Обратите внимание: код компилируется в обоих случаях, ошибка только в логике. Именно такие дефекты ловят тесты."
+    }
+  ]
+}

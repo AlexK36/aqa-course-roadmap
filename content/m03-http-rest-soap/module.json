@@ -137,43 +137,43 @@
       "id": "m03-s1-request-validator",
       "kind": "small",
       "title": "Практика: валидатор HTTP-запроса",
-      "statement": "Реализуйте валидатор параметров HTTP-запроса: проверка метода, наличия обязательных заголовков и корректности тела для POST/PUT.",
+      "statement": "Реализуйте проверку параметров HTTP-запроса.\n\nКоллекции вы ещё не проходили, поэтому заголовки передаются двумя значениями: есть ли Content-Type и есть ли Authorization.\n\nПравила: неизвестный метод → \"UNKNOWN_METHOD\". Для POST/PUT/PATCH без Content-Type → \"MISSING_CONTENT_TYPE\". Для POST/PUT/PATCH с пустым телом → \"EMPTY_BODY\".\n\nМетод возвращает ОДНУ проблему — первую найденную в порядке: метод, content-type, тело. Если проблем нет — вернуть \"OK\".",
       "requirements": [
         "Класс HttpRequestValidator",
-        "Метод public List<String> validate(String method, Map<String, String> headers, String body)",
-        "Допустимые методы: GET, POST, PUT, PATCH, DELETE. Неизвестный метод — запись \"UNKNOWN_METHOD\"",
-        "Обязательный заголовок Content-Type для POST/PUT/PATCH: если отсутствует — \"MISSING_CONTENT_TYPE\"",
-        "Для POST/PUT/PATCH пустое или null тело — \"EMPTY_BODY\"",
-        "Результат — список проблем в порядке: метод, content-type, тело. Пустой список означает валидный запрос",
-        "Имена заголовков сравнивайте без учёта регистра"
+        "Метод check(String method, boolean hasContentType, String body) возвращает строку",
+        "Допустимые методы: GET, POST, PUT, PATCH, DELETE (без учёта регистра)",
+        "Порядок проверок: UNKNOWN_METHOD, затем MISSING_CONTENT_TYPE, затем EMPTY_BODY",
+        "Для GET и DELETE тело не требуется",
+        "Если всё в порядке — вернуть OK"
       ],
       "files": [
         {
           "name": "HttpRequestValidator.java",
-          "content": "import java.util.ArrayList;\nimport java.util.List;\nimport java.util.Map;\n\npublic class HttpRequestValidator {\n\n    public List<String> validate(String method, Map<String, String> headers, String body) {\n        // TODO: реализуйте проверки\n        return new ArrayList<>();\n    }\n}\n"
+          "content": "public class HttpRequestValidator {\n\n    public static String check(String method, boolean hasContentType, String body) {\n        // TODO\n        return \"OK\";\n    }\n}\n"
         }
       ],
       "visibleTests": [
         {
           "name": "HttpRequestValidatorVisibleTest.java",
-          "content": "import org.junit.jupiter.api.Test;\nimport java.util.List;\nimport java.util.Map;\nimport static org.junit.jupiter.api.Assertions.*;\n\npublic class HttpRequestValidatorVisibleTest {\n\n    @Test\n    void getNeedsNoBody() {\n        HttpRequestValidator validator = new HttpRequestValidator();\n        assertTrue(validator.validate(\"GET\", Map.of(), null).isEmpty());\n    }\n}\n"
+          "content": "import org.junit.jupiter.api.Test;\nimport static org.junit.jupiter.api.Assertions.*;\n\npublic class HttpRequestValidatorVisibleTest {\n\n    @Test\n    void getNeedsNoBody() {\n        assertEquals(\"OK\", HttpRequestValidator.check(\"GET\", false, null));\n    }\n}\n"
         }
       ],
       "tests": [
         {
           "filename": "HttpRequestValidatorHiddenTest.java",
-          "content": "import org.junit.jupiter.api.Test;\nimport java.util.List;\nimport java.util.Map;\nimport static org.junit.jupiter.api.Assertions.*;\n\npublic class HttpRequestValidatorHiddenTest {\n\n    private HttpRequestValidator validator = new HttpRequestValidator();\n\n    @Test\n    void unknownMethodRejected() {\n        assertEquals(List.of(\"UNKNOWN_METHOD\"), validator.validate(\"TRACE\", Map.of(), null));\n    }\n\n    @Test\n    void postNeedsContentTypeAndBody() {\n        List<String> problems = validator.validate(\"POST\", Map.of(), null);\n        assertEquals(2, problems.size());\n        assertEquals(\"MISSING_CONTENT_TYPE\", problems.get(0));\n        assertEquals(\"EMPTY_BODY\", problems.get(1));\n    }\n\n    @Test\n    void headerCaseInsensitive() {\n        assertTrue(validator.validate(\"POST\", Map.of(\"content-type\", \"application/json\"), \"{}\").isEmpty());\n    }\n\n    @Test\n    void blankBodyRejected() {\n        assertEquals(List.of(\"EMPTY_BODY\"), validator.validate(\"PUT\", Map.of(\"Content-Type\", \"application/json\"), \"   \"));\n    }\n\n    @Test\n    void deleteNeedsNoBody() {\n        assertTrue(validator.validate(\"DELETE\", Map.of(), null).isEmpty());\n    }\n}\n"
+          "content": "import org.junit.jupiter.api.Test;\nimport static org.junit.jupiter.api.Assertions.*;\n\npublic class HttpRequestValidatorHiddenTest {\n\n    @Test\n    void unknownMethod() {\n        assertEquals(\"UNKNOWN_METHOD\", HttpRequestValidator.check(\"TRACE\", true, \"{}\"));\n    }\n\n    @Test\n    void methodCaseInsensitive() {\n        assertEquals(\"OK\", HttpRequestValidator.check(\"post\", true, \"{}\"));\n    }\n\n    @Test\n    void postWithoutContentType() {\n        assertEquals(\"MISSING_CONTENT_TYPE\", HttpRequestValidator.check(\"POST\", false, \"{}\"));\n    }\n\n    @Test\n    void postWithoutBody() {\n        assertEquals(\"EMPTY_BODY\", HttpRequestValidator.check(\"POST\", true, \"   \"));\n        assertEquals(\"EMPTY_BODY\", HttpRequestValidator.check(\"PUT\", true, null));\n    }\n\n    @Test\n    void contentTypeCheckedBeforeBody() {\n        assertEquals(\"MISSING_CONTENT_TYPE\", HttpRequestValidator.check(\"PATCH\", false, null));\n    }\n\n    @Test\n    void deleteNeedsNoBody() {\n        assertEquals(\"OK\", HttpRequestValidator.check(\"DELETE\", false, null));\n    }\n}\n"
         }
       ],
       "solution": [
         {
           "name": "HttpRequestValidator.java",
-          "content": "import java.util.ArrayList;\nimport java.util.List;\nimport java.util.Map;\nimport java.util.Set;\n\npublic class HttpRequestValidator {\n\n    private static final Set<String> METHODS = Set.of(\"GET\", \"POST\", \"PUT\", \"PATCH\", \"DELETE\");\n    private static final Set<String> WITH_BODY = Set.of(\"POST\", \"PUT\", \"PATCH\");\n\n    public List<String> validate(String method, Map<String, String> headers, String body) {\n        List<String> problems = new ArrayList<>();\n        String verb = method == null ? \"\" : method.toUpperCase();\n\n        if (!METHODS.contains(verb)) {\n            problems.add(\"UNKNOWN_METHOD\");\n        }\n\n        if (WITH_BODY.contains(verb)) {\n            if (!hasHeader(headers, \"Content-Type\")) {\n                problems.add(\"MISSING_CONTENT_TYPE\");\n            }\n            if (body == null || body.trim().isEmpty()) {\n                problems.add(\"EMPTY_BODY\");\n            }\n        }\n        return problems;\n    }\n\n    private boolean hasHeader(Map<String, String> headers, String name) {\n        if (headers == null) {\n            return false;\n        }\n        for (String key : headers.keySet()) {\n            if (key != null && key.equalsIgnoreCase(name)) {\n                return true;\n            }\n        }\n        return false;\n    }\n}\n"
+          "content": "public class HttpRequestValidator {\n\n    public static String check(String method, boolean hasContentType, String body) {\n        if (method == null) {\n            return \"UNKNOWN_METHOD\";\n        }\n        String verb = method.toUpperCase();\n        boolean known = verb.equals(\"GET\") || verb.equals(\"POST\") || verb.equals(\"PUT\")\n                || verb.equals(\"PATCH\") || verb.equals(\"DELETE\");\n        if (!known) {\n            return \"UNKNOWN_METHOD\";\n        }\n        boolean withBody = verb.equals(\"POST\") || verb.equals(\"PUT\") || verb.equals(\"PATCH\");\n        if (!withBody) {\n            return \"OK\";\n        }\n        if (!hasContentType) {\n            return \"MISSING_CONTENT_TYPE\";\n        }\n        if (body == null || body.trim().isEmpty()) {\n            return \"EMPTY_BODY\";\n        }\n        return \"OK\";\n    }\n}\n"
         }
       ],
       "hints": [
-        "Заголовки в HTTP регистронезависимы — equalsIgnoreCase, а не equals",
-        "Проверка тела применяется только к методам с телом"
+        "Сначала проверьте метод: он может быть null или неизвестным",
+        "Затем определите, требует ли метод тело",
+        "Сравнивайте строки через equals: == сравнивает не значения, а ссылки"
       ],
       "explanation": "Валидатор — уменьшенная копия того, что делает реальный HTTP-клиент до отправки запроса. Регистронезависимость заголовков — частая причина ложных падений тестов."
     },
@@ -205,18 +205,19 @@
       "tests": [
         {
           "filename": "StatusClassifierHiddenTest.java",
-          "content": "import org.junit.jupiter.api.Test;\nimport static org.junit.jupiter.api.Assertions.*;\n\npublic class StatusClassifierHiddenTest {\n\n    @Test\n    void successRange() {\n        assertEquals(\"SUCCESS\", StatusClassifier.classify(200));\n        assertEquals(\"SUCCESS\", StatusClassifier.classify(201));\n        assertEquals(\"SUCCESS\", StatusClassifier.classify(204));\n    }\n\n    @Test\n    void rateLimit() {\n        assertEquals(\"RETRY_AFTER_DELAY\", StatusClassifier.classify(429));\n    }\n\n    @Test\n    void clientErrors() {\n        assertEquals(\"CLIENT_ERROR\", StatusClassifier.classify(400));\n        assertEquals(\"CLIENT_ERROR\", StatusClassifier.classify(401));\n        assertEquals(\"CLIENT_ERROR\", StatusClassifier.classify(403));\n        assertEquals(\"CLIENT_ERROR\", StatusClassifier.classify(404));\n        assertEquals(\"CLIENT_ERROR\", StatusClassifier.classify(409));\n        assertEquals(\"CLIENT_ERROR\", StatusClassifier.classify(422));\n    }\n\n    @Test\n    void serverErrors() {\n        assertEquals(\"SERVER_ERROR\", StatusClassifier.classify(500));\n        assertEquals(\"SERVER_ERROR\", StatusClassifier.classify(503));\n        assertEquals(\"SERVER_ERROR\", StatusClassifier.classify(504));\n    }\n\n    @Test\n    void unknown() {\n        assertEquals(\"UNKNOWN\", StatusClassifier.classify(302));\n        assertEquals(\"UNKNOWN\", StatusClassifier.classify(418));\n    }\n}\n"
+          "content": "import org.junit.jupiter.api.Test;\nimport static org.junit.jupiter.api.Assertions.*;\n\npublic class StatusClassifierHiddenTest {\n\n    @Test\n    void successRange() {\n        assertEquals(\"SUCCESS\", StatusClassifier.classify(200));\n        assertEquals(\"SUCCESS\", StatusClassifier.classify(201));\n        assertEquals(\"SUCCESS\", StatusClassifier.classify(204));\n    }\n\n    @Test\n    void rateLimitBeforeClientError() {\n        assertEquals(\"RETRY_AFTER_DELAY\", StatusClassifier.classify(429));\n    }\n\n    @Test\n    void clientAndServerErrors() {\n        assertEquals(\"CLIENT_ERROR\", StatusClassifier.classify(400));\n        assertEquals(\"CLIENT_ERROR\", StatusClassifier.classify(404));\n        assertEquals(\"CLIENT_ERROR\", StatusClassifier.classify(422));\n        assertEquals(\"SERVER_ERROR\", StatusClassifier.classify(500));\n        assertEquals(\"SERVER_ERROR\", StatusClassifier.classify(503));\n    }\n\n    @Test\n    void otherCodesAreUnknown() {\n        assertEquals(\"UNKNOWN\", StatusClassifier.classify(302));\n        assertEquals(\"UNKNOWN\", StatusClassifier.classify(100));\n    }\n}\n"
         }
       ],
       "solution": [
         {
           "name": "StatusClassifier.java",
-          "content": "import java.util.Set;\n\npublic class StatusClassifier {\n\n    private static final Set<Integer> CLIENT_ERRORS = Set.of(400, 401, 403, 404, 409, 422);\n    private static final Set<Integer> SERVER_ERRORS = Set.of(500, 502, 503, 504);\n\n    public static String classify(int statusCode) {\n        if (statusCode >= 200 && statusCode < 300) {\n            return \"SUCCESS\";\n        }\n        if (statusCode == 429) {\n            return \"RETRY_AFTER_DELAY\";\n        }\n        if (CLIENT_ERRORS.contains(statusCode)) {\n            return \"CLIENT_ERROR\";\n        }\n        if (SERVER_ERRORS.contains(statusCode)) {\n            return \"SERVER_ERROR\";\n        }\n        return \"UNKNOWN\";\n    }\n}\n"
+          "content": "public class StatusClassifier {\n\n    public static String classify(int statusCode) {\n        if (statusCode >= 200 && statusCode < 300) {\n            return \"SUCCESS\";\n        }\n        if (statusCode == 429) {\n            return \"RETRY_AFTER_DELAY\";\n        }\n        if (statusCode >= 400 && statusCode < 500) {\n            return \"CLIENT_ERROR\";\n        }\n        if (statusCode >= 500 && statusCode < 600) {\n            return \"SERVER_ERROR\";\n        }\n        return \"UNKNOWN\";\n    }\n}\n"
         }
       ],
       "hints": [
-        "429 проверяется раньше общей группы 4xx, иначе он попадёт в CLIENT_ERROR",
-        "Для 2xx используйте диапазон, а не перечисление"
+        "Диапазон 2xx проверяется как >= 200 и < 300",
+        "429 нужно проверить ДО общей группы 4xx, иначе он попадёт в CLIENT_ERROR",
+        "Порядок проверок — часть задания"
       ],
       "explanation": "Классификация кода — основа стратегии ретраев. Перепутать 429 с обычной клиентской ошибкой значит не повторить запрос там, где это нужно, и получить flaky-тест."
     },
@@ -309,63 +310,64 @@
       "id": "m03-b1-api-client",
       "kind": "big",
       "title": "Большая задача: мини-клиент API",
-      "statement": "Реализуйте ядро HTTP-клиента, которое собирает запрос, разбирает ответ и решает, повторять ли вызов. Это модель того, что делает RestAssured внутри, и заготовка для модуля 12.\n\nСоставные части:\n- ApiRequest с методом, путём, заголовками и телом; метод toWireFormat() возвращает текстовое представление запроса (первая строка, заголовки, пустая строка, тело).\n- ApiResponse с кодом, заголовками и телом; методы isSuccess(), isClientError(), isServerError().\n- RetryDecider, который по ответу и номеру попытки говорит, повторять ли вызов (максимум 3 попытки; повторяем на 429, 500, 502, 503, 504).",
+      "statement": "Реализуйте ядро HTTP-клиента: проверку ответа и решение о повторе.\n\nКласс ApiResponse хранит код ответа. Его методы isSuccess, isClientError, isServerError — диапазоны 2xx, 4xx, 5xx.\n\nКласс RetryDecider решает, повторять ли вызов: только при коде 429, 500, 502, 503 или 504, и только если номер попытки меньше 3.\n\nТретий метод — delayMillis — считает паузу перед повтором: если сервер прислал retryAfterSeconds, берём его, иначе 500 мс, умноженные на 2^(attempt-1), но не больше 30000 мс.",
       "requirements": [
-        "Класс ApiRequest: конструктор (String method, String path, Map<String,String> headers, String body)",
-        "toWireFormat() -> String: первая строка \"METHOD PATH HTTP/1.1\", затем заголовки в формате \"Name: Value\" (в порядке вставки), затем пустая строка и тело, если оно есть",
-        "Класс ApiResponse: конструктор (int statusCode, Map<String,String> headers, String body)",
-        "isSuccess() -> код 200..299; isClientError() -> 400..499; isServerError() -> 500..599",
-        "header(String name) -> значение заголовка без учёта регистра, null если нет",
-        "Класс RetryDecider: shouldRetry(ApiResponse response, int attempt) -> boolean",
-        "Повтор разрешён только при attempt < 3 и коде из {429, 500, 502, 503, 504}",
+        "Класс ApiResponse с методом statusCode(), а также isSuccess/isClientError/isServerError",
+        "Класс RetryDecider с методом shouldRetry(int statusCode, int attempt)",
+        "Повтор при statusCode из {429, 500, 502, 503, 504} и attempt < 3",
+        "Класс RetryPolicy с методом delayMillis(int attempt, Integer retryAfterSeconds)",
+        "Если retryAfterSeconds задан и >= 0 — вернуть его в миллисекундах",
+        "Иначе 500 * 2^(attempt-1), ограничение сверху 30000 мс",
+        "attempt меньше 1 считается как 1",
         "Запрещены System.out, wildcard-импорты"
       ],
       "files": [
         {
-          "name": "ApiRequest.java",
-          "content": "import java.util.LinkedHashMap;\nimport java.util.Map;\n\npublic class ApiRequest {\n\n    private final String method;\n    private final String path;\n    private final Map<String, String> headers;\n    private final String body;\n\n    public ApiRequest(String method, String path, Map<String, String> headers, String body) {\n        this.method = method;\n        this.path = path;\n        this.headers = new LinkedHashMap<>(headers == null ? Map.of() : headers);\n        this.body = body;\n    }\n\n    public String toWireFormat() {\n        // TODO: соберите текстовое представление запроса\n        return \"\";\n    }\n}\n"
-        },
-        {
           "name": "ApiResponse.java",
-          "content": "import java.util.LinkedHashMap;\nimport java.util.Map;\n\npublic class ApiResponse {\n\n    private final int statusCode;\n    private final Map<String, String> headers;\n    private final String body;\n\n    public ApiResponse(int statusCode, Map<String, String> headers, String body) {\n        this.statusCode = statusCode;\n        this.headers = new LinkedHashMap<>(headers == null ? Map.of() : headers);\n        this.body = body;\n    }\n\n    public int getStatusCode() {\n        return statusCode;\n    }\n\n    public String getBody() {\n        return body;\n    }\n\n    public boolean isSuccess() {\n        // TODO\n        return false;\n    }\n\n    public boolean isClientError() {\n        // TODO\n        return false;\n    }\n\n    public boolean isServerError() {\n        // TODO\n        return false;\n    }\n\n    public String header(String name) {\n        // TODO\n        return null;\n    }\n}\n"
+          "content": "public class ApiResponse {\n\n    private final int statusCode;\n\n    public ApiResponse(int statusCode) {\n        this.statusCode = statusCode;\n    }\n\n    public int statusCode() {\n        return statusCode;\n    }\n\n    public boolean isSuccess() {\n        // TODO\n        return false;\n    }\n\n    public boolean isClientError() {\n        // TODO\n        return false;\n    }\n\n    public boolean isServerError() {\n        // TODO\n        return false;\n    }\n}\n"
         },
         {
           "name": "RetryDecider.java",
-          "content": "public class RetryDecider {\n\n    public boolean shouldRetry(ApiResponse response, int attempt) {\n        // TODO\n        return false;\n    }\n}\n"
+          "content": "public class RetryDecider {\n\n    public static boolean shouldRetry(int statusCode, int attempt) {\n        // TODO\n        return false;\n    }\n}\n"
+        },
+        {
+          "name": "RetryPolicy.java",
+          "content": "public class RetryPolicy {\n\n    public static long delayMillis(int attempt, Integer retryAfterSeconds) {\n        // TODO\n        return 0L;\n    }\n}\n"
         }
       ],
       "visibleTests": [
         {
           "name": "ApiClientVisibleTest.java",
-          "content": "import org.junit.jupiter.api.Test;\nimport java.util.Map;\nimport static org.junit.jupiter.api.Assertions.*;\n\npublic class ApiClientVisibleTest {\n\n    @Test\n    void successRange() {\n        assertTrue(new ApiResponse(200, Map.of(), \"{}\").isSuccess());\n    }\n\n    @Test\n    void doesNotRetryOnClientError() {\n        assertFalse(new RetryDecider().shouldRetry(new ApiResponse(400, Map.of(), \"\"), 1));\n    }\n}\n"
+          "content": "import org.junit.jupiter.api.Test;\nimport static org.junit.jupiter.api.Assertions.*;\n\npublic class ApiClientVisibleTest {\n\n    @Test\n    void successRange() {\n        assertTrue(new ApiResponse(200).isSuccess());\n    }\n\n    @Test\n    void noRetryOnClientError() {\n        assertFalse(RetryDecider.shouldRetry(400, 1));\n    }\n}\n"
         }
       ],
       "tests": [
         {
           "filename": "ApiClientHiddenTest.java",
-          "content": "import org.junit.jupiter.api.Test;\nimport java.util.LinkedHashMap;\nimport java.util.Map;\nimport static org.junit.jupiter.api.Assertions.*;\n\npublic class ApiClientHiddenTest {\n\n    @Test\n    void wireFormatWithBody() {\n        Map<String, String> headers = new LinkedHashMap<>();\n        headers.put(\"Content-Type\", \"application/json\");\n        headers.put(\"Accept\", \"application/json\");\n        ApiRequest request = new ApiRequest(\"POST\", \"/api/v1/transfers\", headers, \"{\\\"amount\\\":1000}\");\n        String wire = request.toWireFormat();\n        assertTrue(wire.startsWith(\"POST /api/v1/transfers HTTP/1.1\"), wire);\n        assertTrue(wire.contains(\"Content-Type: application/json\"), wire);\n        assertTrue(wire.contains(\"Accept: application/json\"), wire);\n        assertTrue(wire.contains(\"\\n\\n{\\\"amount\\\":1000}\"), wire);\n    }\n\n    @Test\n    void wireFormatWithoutBody() {\n        ApiRequest request = new ApiRequest(\"GET\", \"/api/v1/accounts\", Map.of(), null);\n        String wire = request.toWireFormat();\n        assertTrue(wire.startsWith(\"GET /api/v1/accounts HTTP/1.1\"), wire);\n        assertFalse(wire.endsWith(\"\\n\\n\"), wire);\n    }\n\n    @Test\n    void statusRanges() {\n        assertTrue(new ApiResponse(204, Map.of(), \"\").isSuccess());\n        assertTrue(new ApiResponse(422, Map.of(), \"\").isClientError());\n        assertTrue(new ApiResponse(503, Map.of(), \"\").isServerError());\n        assertFalse(new ApiResponse(302, Map.of(), \"\").isSuccess());\n    }\n\n    @Test\n    void headerLookupIgnoringCase() {\n        Map<String, String> headers = new LinkedHashMap<>();\n        headers.put(\"Retry-After\", \"5\");\n        ApiResponse response = new ApiResponse(429, headers, \"\");\n        assertEquals(\"5\", response.header(\"retry-after\"));\n        assertNull(response.header(\"X-Missing\"));\n    }\n\n    @Test\n    void retriesOnlyTransientErrors() {\n        RetryDecider decider = new RetryDecider();\n        assertTrue(decider.shouldRetry(new ApiResponse(429, Map.of(), \"\"), 1));\n        assertTrue(decider.shouldRetry(new ApiResponse(503, Map.of(), \"\"), 2));\n        assertFalse(decider.shouldRetry(new ApiResponse(503, Map.of(), \"\"), 3));\n        assertFalse(decider.shouldRetry(new ApiResponse(500, Map.of(), \"\"), 4));\n        assertFalse(decider.shouldRetry(new ApiResponse(404, Map.of(), \"\"), 1));\n        assertFalse(decider.shouldRetry(new ApiResponse(200, Map.of(), \"\"), 1));\n    }\n}\n"
+          "content": "import org.junit.jupiter.api.Test;\nimport static org.junit.jupiter.api.Assertions.*;\n\npublic class ApiClientHiddenTest {\n\n    @Test\n    void statusRanges() {\n        assertTrue(new ApiResponse(204).isSuccess());\n        assertTrue(new ApiResponse(422).isClientError());\n        assertTrue(new ApiResponse(503).isServerError());\n        assertFalse(new ApiResponse(302).isSuccess());\n    }\n\n    @Test\n    void retriesOnlyTransient() {\n        assertTrue(RetryDecider.shouldRetry(429, 1));\n        assertTrue(RetryDecider.shouldRetry(503, 2));\n        assertFalse(RetryDecider.shouldRetry(503, 3));\n        assertFalse(RetryDecider.shouldRetry(500, 4));\n        assertFalse(RetryDecider.shouldRetry(404, 1));\n        assertFalse(RetryDecider.shouldRetry(200, 1));\n    }\n\n    @Test\n    void retryAfterHeaderWins() {\n        assertEquals(5000L, RetryPolicy.delayMillis(1, 5));\n        assertEquals(0L, RetryPolicy.delayMillis(3, 0));\n    }\n\n    @Test\n    void exponentialBackoff() {\n        assertEquals(500L, RetryPolicy.delayMillis(1, null));\n        assertEquals(1000L, RetryPolicy.delayMillis(2, null));\n        assertEquals(2000L, RetryPolicy.delayMillis(3, null));\n        assertEquals(4000L, RetryPolicy.delayMillis(4, null));\n    }\n\n    @Test\n    void cappedAndGuarded() {\n        assertEquals(30000L, RetryPolicy.delayMillis(20, null));\n        assertEquals(500L, RetryPolicy.delayMillis(0, null));\n    }\n}\n"
         }
       ],
       "solution": [
         {
-          "name": "ApiRequest.java",
-          "content": "import java.util.LinkedHashMap;\nimport java.util.Map;\n\npublic class ApiRequest {\n\n    private final String method;\n    private final String path;\n    private final Map<String, String> headers;\n    private final String body;\n\n    public ApiRequest(String method, String path, Map<String, String> headers, String body) {\n        this.method = method;\n        this.path = path;\n        this.headers = new LinkedHashMap<>(headers == null ? Map.of() : headers);\n        this.body = body;\n    }\n\n    public String toWireFormat() {\n        StringBuilder builder = new StringBuilder();\n        builder.append(method).append(' ').append(path).append(\" HTTP/1.1\");\n        for (Map.Entry<String, String> entry : headers.entrySet()) {\n            builder.append('\\n').append(entry.getKey()).append(\": \").append(entry.getValue());\n        }\n        if (body != null && !body.isEmpty()) {\n            builder.append(\"\\n\\n\").append(body);\n        }\n        return builder.toString();\n    }\n}\n"
-        },
-        {
           "name": "ApiResponse.java",
-          "content": "import java.util.LinkedHashMap;\nimport java.util.Map;\n\npublic class ApiResponse {\n\n    private final int statusCode;\n    private final Map<String, String> headers;\n    private final String body;\n\n    public ApiResponse(int statusCode, Map<String, String> headers, String body) {\n        this.statusCode = statusCode;\n        this.headers = new LinkedHashMap<>(headers == null ? Map.of() : headers);\n        this.body = body;\n    }\n\n    public int getStatusCode() {\n        return statusCode;\n    }\n\n    public String getBody() {\n        return body;\n    }\n\n    public boolean isSuccess() {\n        return statusCode >= 200 && statusCode < 300;\n    }\n\n    public boolean isClientError() {\n        return statusCode >= 400 && statusCode < 500;\n    }\n\n    public boolean isServerError() {\n        return statusCode >= 500 && statusCode < 600;\n    }\n\n    public String header(String name) {\n        for (Map.Entry<String, String> entry : headers.entrySet()) {\n            if (entry.getKey().equalsIgnoreCase(name)) {\n                return entry.getValue();\n            }\n        }\n        return null;\n    }\n}\n"
+          "content": "public class ApiResponse {\n\n    private final int statusCode;\n\n    public ApiResponse(int statusCode) {\n        this.statusCode = statusCode;\n    }\n\n    public int statusCode() {\n        return statusCode;\n    }\n\n    public boolean isSuccess() {\n        return statusCode >= 200 && statusCode < 300;\n    }\n\n    public boolean isClientError() {\n        return statusCode >= 400 && statusCode < 500;\n    }\n\n    public boolean isServerError() {\n        return statusCode >= 500 && statusCode < 600;\n    }\n}\n"
         },
         {
           "name": "RetryDecider.java",
-          "content": "import java.util.Set;\n\npublic class RetryDecider {\n\n    private static final Set<Integer> RETRYABLE = Set.of(429, 500, 502, 503, 504);\n    private static final int MAX_ATTEMPTS = 3;\n\n    public boolean shouldRetry(ApiResponse response, int attempt) {\n        if (attempt >= MAX_ATTEMPTS) {\n            return false;\n        }\n        return RETRYABLE.contains(response.getStatusCode());\n    }\n}\n"
+          "content": "public class RetryDecider {\n\n    private static final int MAX_ATTEMPTS = 3;\n\n    public static boolean shouldRetry(int statusCode, int attempt) {\n        if (attempt >= MAX_ATTEMPTS) {\n            return false;\n        }\n        return statusCode == 429\n                || statusCode == 500\n                || statusCode == 502\n                || statusCode == 503\n                || statusCode == 504;\n    }\n}\n"
+        },
+        {
+          "name": "RetryPolicy.java",
+          "content": "public class RetryPolicy {\n\n    private static final long BASE_MS = 500L;\n    private static final long MAX_MS = 30_000L;\n\n    public static long delayMillis(int attempt, Integer retryAfterSeconds) {\n        if (retryAfterSeconds != null && retryAfterSeconds >= 0) {\n            return retryAfterSeconds * 1000L;\n        }\n        int safeAttempt = attempt < 1 ? 1 : attempt;\n        long delay = BASE_MS << (safeAttempt - 1);\n        if (delay <= 0) {\n            return MAX_MS;\n        }\n        return delay > MAX_MS ? MAX_MS : delay;\n    }\n}\n"
         }
       ],
       "hints": [
-        "В wire-формате заголовки идут в порядке вставки — поэтому LinkedHashMap, а не HashMap",
-        "Пустая строка между заголовками и телом — это '\\n\\n', а при отсутствии тела её быть не должно",
-        "RetryDecider проверяет и код, и номер попытки: attempt >= 3 уже не повторяем"
+        "Начните с ApiResponse: три диапазона, каждый — два сравнения",
+        "429 проверяется отдельно от остальных 4xx",
+        "2^(attempt-1) можно посчитать сдвигом: 500L << (attempt - 1)",
+        "При больших attempt сдвиг переполнится — результат станет отрицательным, это надо обработать"
       ],
-      "explanation": "Это уменьшенная модель HTTP-клиента: сборка запроса, разбор ответа, решение о ретрае. Именно эти три части вы будете конфигурировать в RestAssured, и понимание того, что происходит внутри, отличает осознанную автоматизацию от копирования примеров."
+      "explanation": "Три класса, каждый делает одно. ApiResponse отвечает на вопрос «что пришло», RetryDecider — «стоит ли повторять», RetryPolicy — «сколько ждать». Ровно эту логику вы будете настраивать в RestAssured в модуле 12, и понимание того, что внутри, отличает осознанную автоматизацию от копирования примеров."
     }
   ]
 }

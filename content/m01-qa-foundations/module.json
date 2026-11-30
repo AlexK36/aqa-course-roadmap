@@ -14,10 +14,22 @@
       "title": "Тестирование и отладка",
       "prompt": "Чем тестирование принципиально отличается от отладки (debugging)? Выберите все верные утверждения.",
       "options": [
-        { "text": "Тестирование устанавливает наличие дефектов, отладка ищет их причину и устраняет", "correct": true },
-        { "text": "Тестирование может доказать, что дефектов нет", "correct": false },
-        { "text": "Отладка — это деятельность разработчика, тестирование — деятельность по оценке качества", "correct": true },
-        { "text": "Тестирование и отладка — синонимы, разница только в названии команды", "correct": false }
+        {
+          "text": "Тестирование устанавливает наличие дефектов, отладка ищет их причину и устраняет",
+          "correct": true
+        },
+        {
+          "text": "Тестирование может доказать, что дефектов нет",
+          "correct": false
+        },
+        {
+          "text": "Отладка — это деятельность разработчика, тестирование — деятельность по оценке качества",
+          "correct": true
+        },
+        {
+          "text": "Тестирование и отладка — синонимы, разница только в названии команды",
+          "correct": false
+        }
       ],
       "explanation": "Тестирование показывает расхождение фактического поведения с ожидаемым, но не доказывает отсутствие дефектов (принцип «тестирование показывает наличие, а не отсутствие дефектов»). Поиск и устранение причины — задача отладки, которой обычно занимается разработчик."
     },
@@ -27,10 +39,22 @@
       "title": "Классы эквивалентности",
       "prompt": "Поле «возраст» принимает целые числа от 18 до 65 включительно. Какие наборы значений корректно покрывают классы эквивалентности?",
       "options": [
-        { "text": "17, 30, 66", "correct": true },
-        { "text": "18, 65", "correct": false },
-        { "text": "10, 17, 18, 40, 65, 66, 100", "correct": false },
-        { "text": "0, 1, 2, 3", "correct": false }
+        {
+          "text": "17, 30, 66",
+          "correct": true
+        },
+        {
+          "text": "18, 65",
+          "correct": false
+        },
+        {
+          "text": "10, 17, 18, 40, 65, 66, 100",
+          "correct": false
+        },
+        {
+          "text": "0, 1, 2, 3",
+          "correct": false
+        }
       ],
       "explanation": "Классов три: невалидный снизу (<18), валидный (18–65), невалидный сверху (>65). Достаточно одного представителя от каждого класса: 17, 30, 66. Набор «18, 65» проверяет только границы валидного класса и пропускает невалидные. Набор «10, 17, ...» избыточен — несколько значений из одного класса. «0,1,2,3» целиком внутри одного невалидного класса."
     },
@@ -40,10 +64,22 @@
       "title": "Граничные значения",
       "prompt": "Для того же поля (18–65 включительно) выбрана техника анализа граничных значений. Какие значения обязательны?",
       "options": [
-        { "text": "17, 18, 65, 66", "correct": true },
-        { "text": "18, 65", "correct": false },
-        { "text": "1, 100", "correct": false },
-        { "text": "18, 30, 65", "correct": false }
+        {
+          "text": "17, 18, 65, 66",
+          "correct": true
+        },
+        {
+          "text": "18, 65",
+          "correct": false
+        },
+        {
+          "text": "1, 100",
+          "correct": false
+        },
+        {
+          "text": "18, 30, 65",
+          "correct": false
+        }
       ],
       "explanation": "Граничные значения — это сами границы и ближайшие к ним значения снаружи: 17 (граница−1), 18 (нижняя граница), 65 (верхняя граница), 66 (граница+1). Проверка только 18 и 65 не поймает ошибку вида «>= вместо >» на краю."
     },
@@ -53,10 +89,22 @@
       "title": "Таблица принятия решений",
       "prompt": "Когда таблица принятия решений (decision table) эффективнее, чем классы эквивалентности?",
       "options": [
-        { "text": "Когда результат зависит от комбинации нескольких условий", "correct": true },
-        { "text": "Когда нужно проверить одно числовое поле на диапазон", "correct": false },
-        { "text": "Когда условий много и важны их сочетания, а не отдельные значения", "correct": true },
-        { "text": "Когда требуется проверить только положительные сценарии", "correct": false }
+        {
+          "text": "Когда результат зависит от комбинации нескольких условий",
+          "correct": true
+        },
+        {
+          "text": "Когда нужно проверить одно числовое поле на диапазон",
+          "correct": false
+        },
+        {
+          "text": "Когда условий много и важны их сочетания, а не отдельные значения",
+          "correct": true
+        },
+        {
+          "text": "Когда требуется проверить только положительные сценарии",
+          "correct": false
+        }
       ],
       "explanation": "Таблица принятия решений моделирует бизнес-правила как комбинации условий и соответствующих действий. Она нужна там, где важны сочетания (например, скидка зависит от статуса клиента И суммы заказа И промокода), и избыточна для проверки одного диапазона."
     },
@@ -66,10 +114,22 @@
       "title": "Диаграмма состояний",
       "prompt": "Заявка на кредит имеет статусы: Новая → На рассмотрении → Одобрена / Отклонена, из «Одобрена» можно перейти в «Выдана». Что проверяет тестирование на основе диаграммы состояний?",
       "options": [
-        { "text": "Все допустимые переходы между статусами", "correct": true },
-        { "text": "Недопустимые переходы, например «Новая» → «Выдана»", "correct": true },
-        { "text": "Только конечные состояния «Выдана» и «Отклонена»", "correct": false },
-        { "text": "Скорость выполнения запроса при каждом переходе", "correct": false }
+        {
+          "text": "Все допустимые переходы между статусами",
+          "correct": true
+        },
+        {
+          "text": "Недопустимые переходы, например «Новая» → «Выдана»",
+          "correct": true
+        },
+        {
+          "text": "Только конечные состояния «Выдана» и «Отклонена»",
+          "correct": false
+        },
+        {
+          "text": "Скорость выполнения запроса при каждом переходе",
+          "correct": false
+        }
       ],
       "explanation": "Модель состояний проверяет и валидные переходы, и их отсутствие там, где переход запрещён. Проверка только финальных состояний пропускает дефекты промежуточной логики, а производительность — предмет отдельного вида тестирования."
     },
@@ -77,7 +137,7 @@
       "id": "m01-s1-partition-calculator",
       "kind": "small",
       "title": "Практика: классы эквивалентности в коде",
-      "statement": "Реализуйте валидатор возраста для банковской формы: допустимый возраст — целое число от 18 до 65 включительно. Метод должен вернуть true для допустимого возраста и false иначе. Не бросайте исключений.",
+      "statement": "Поле «возраст» принимает числа от 18 до 65 включительно. Метод должен вернуть true, если возраст допустим, и false, если нет.\n\nСейчас он всегда возвращает false. Допишите одно выражение. Базовая Java здесь не нужна: вы уже делали такие условия в модуле 0.",
       "requirements": [
         "Класс AgeValidator в пакете по умолчанию, метод public static boolean isValid(int age)",
         "Границы включительно: 18 и 65 валидны, 17 и 66 — нет",
@@ -109,8 +169,9 @@
         }
       ],
       "hints": [
-        "Сравнение должно быть нестрогим с обеих сторон: >= и <=",
-        "Вынесите границы в константы — так их видно в одном месте и легко переиспользовать в тестах"
+        "Нужны два сравнения и логическое «и» между ними",
+        "Границы включительно: используйте >= и <=",
+        "Верните результат сравнения: age >= 18 && age <= 65"
       ],
       "explanation": "Задача проверяет, что вы умеете превращать границы из тест-дизайна в явные константы и нестрогие сравнения. Типичная ошибка, которую ловят hidden-тесты, — строгое сравнение на одной из границ."
     },
@@ -118,7 +179,7 @@
       "id": "m01-s2-boundary-in-test",
       "kind": "small",
       "title": "Практика: тест на граничные значения",
-      "statement": "Дан класс TransferLimit с методом isAllowed(long amount), который возвращает true, если сумма перевода от 1 до 100000 включительно. Напишите JUnit-тесты, которые покрывают граничные значения этой функции.",
+      "statement": "Дан класс TransferLimit с методом isAllowed(amount): true, если сумма от 1 до 100000 включительно.\n\nНапишите тесты на граничные значения: 0, 1, 100000, 100001. Тест — это метод с аннотацией @Test, внутри которого вызывается assertEquals или assertTrue.\n\nАннотация — это строка, начинающаяся с @, которая говорит JUnit «запусти этот метод как тест». В модуле 0 вы уже видели готовые тесты — теперь пишете свои.",
       "requirements": [
         "Класс TransferLimitTest, тесты на JUnit 5",
         "Покройте значения 0, 1, 99999, 100000, 100001",
@@ -128,11 +189,11 @@
       "files": [
         {
           "name": "TransferLimit.java",
-          "content": "public class TransferLimit {\n\n    public static final long MIN = 1L;\n    public static final long MAX = 100_000L;\n\n    public static boolean isAllowed(long amount) {\n        return amount >= MIN && amount <= MAX;\n    }\n}\n"
+          "content": "public class TransferLimit {\n\n    public static boolean isAllowed(long amount) {\n        return amount >= 1 && amount <= 100_000;\n    }\n}\n"
         },
         {
           "name": "TransferLimitTest.java",
-          "content": "import org.junit.jupiter.api.Test;\nimport static org.junit.jupiter.api.Assertions.*;\n\npublic class TransferLimitTest {\n\n    // TODO: замените этот тест набором граничных значений\n    @Test\n    void placeholder() {\n        assertTrue(true);\n    }\n}\n"
+          "content": "import org.junit.jupiter.api.Test;\nimport static org.junit.jupiter.api.Assertions.*;\n\npublic class TransferLimitTest {\n\n    // TODO: напишите тесты на 0, 1, 100000, 100001\n    // образец:\n    // @Test\n    // void oneIsAllowed() {\n    //     assertTrue(TransferLimit.isAllowed(1));\n    // }\n}\n"
         }
       ],
       "visibleTests": [
@@ -160,12 +221,13 @@
       "solution": [
         {
           "name": "TransferLimitTest.java",
-          "content": "import org.junit.jupiter.api.Test;\nimport org.junit.jupiter.params.ParameterizedTest;\nimport org.junit.jupiter.params.provider.ValueSource;\nimport static org.junit.jupiter.api.Assertions.*;\n\npublic class TransferLimitTest {\n\n    @ParameterizedTest\n    @ValueSource(longs = {1L, 50_000L, 100_000L})\n    void allowedValues(long amount) {\n        assertTrue(TransferLimit.isAllowed(amount), \"amount \" + amount);\n    }\n\n    @ParameterizedTest\n    @ValueSource(longs = {0L, -1L, 100_001L, 999_999L})\n    void rejectedValues(long amount) {\n        assertFalse(TransferLimit.isAllowed(amount), \"amount \" + amount);\n    }\n\n    @Test\n    void lowerBoundaryIsInclusive() {\n        assertTrue(TransferLimit.isAllowed(1L));\n        assertFalse(TransferLimit.isAllowed(0L));\n    }\n}\n"
+          "content": "import org.junit.jupiter.api.Test;\nimport static org.junit.jupiter.api.Assertions.*;\n\npublic class TransferLimitTest {\n\n    @Test\n    void zeroIsNotAllowed() {\n        assertFalse(TransferLimit.isAllowed(0L));\n    }\n\n    @Test\n    void oneIsAllowed() {\n        assertTrue(TransferLimit.isAllowed(1L));\n    }\n\n    @Test\n    void maxIsAllowed() {\n        assertTrue(TransferLimit.isAllowed(100_000L));\n    }\n\n    @Test\n    void aboveMaxIsNotAllowed() {\n        assertFalse(TransferLimit.isAllowed(100_001L));\n    }\n}\n"
         }
       ],
       "hints": [
-        "Границы включительно — значит 1 и 100000 допустимы",
-        "Отдельный тест на пару (1, 0) делает ошибку «строго больше» очевидной"
+        "Один тест — один метод с @Test",
+        "Для true используйте assertTrue, для false — assertFalse",
+        "Числа типа long пишутся с L на конце: 100_000L"
       ],
       "explanation": "Здесь вы пишете не продакшн-код, а тесты — то есть делаете ровно то, чем занимается автотестировщик. Обратите внимание: тесты должны падать при мутации границы, иначе они бесполезны."
     },
@@ -173,7 +235,7 @@
       "id": "m01-s3-decision-table-code",
       "kind": "small",
       "title": "Практика: таблица принятия решений",
-      "statement": "Реализуйте расчёт скидки по таблице принятия решений. Скидка зависит от двух условий: клиент VIP (boolean) и сумма заказа (long). Правила: VIP и сумма >= 1000 — скидка 15%; VIP и сумма < 1000 — 10%; не VIP и сумма >= 1000 — 5%; не VIP и сумма < 1000 — 0%.",
+      "statement": "Скидка зависит от двух условий: клиент VIP и сумма заказа.\n\nПравила: VIP и сумма >= 1000 → 15%; VIP и меньше 1000 → 10%; не VIP и сумма >= 1000 → 5%; иначе 0%.\n\nСейчас метод всегда возвращает 0. Допишите условия. Это та же таблица принятия решений, которую вы разбирали в теории, только записанная кодом.",
       "requirements": [
         "Класс DiscountCalculator, метод public static int discountPercent(boolean vip, long orderTotal)",
         "Возвращайте целое число процентов: 15, 10, 5 или 0",
@@ -205,30 +267,27 @@
         }
       ],
       "hints": [
-        "Сначала обработайте отрицательную сумму — это отдельное правило",
-        "Вычислите boolean big один раз и дальше читайте правила как таблицу"
+        "Начните с самой сильной комбинации: VIP и большая сумма",
+        "Порядок проверок важен: первым идёт то, что даёт больше скидки",
+        "Отрицательная сумма — отдельный случай, верните 0"
       ],
       "explanation": "Таблица принятия решений — это про полноту: четыре комбинации условий должны дать четыре разных результата. Hidden-тесты проверяют именно все четыре ветки, а не только «удобную»."
     },
     {
       "id": "m01-s4-pairwise-flags",
       "kind": "small",
-      "title": "Практика: попарное тестирование флагов",
-      "statement": "Функция доступа к счёту принимает три флага: verified (клиент верифицирован), hasPin (установлен ПИН), blocked (счёт заблокирован). Доступ разрешён, только если клиент верифицирован, ПИН установлен и счёт не заблокирован. Реализуйте метод и напишите тесты, покрывающие все 8 комбинаций флагов (полный перебор для трёх булевых условий).",
+      "title": "Практика: три условия одновременно",
+      "statement": "Доступ к счёту разрешён, только если клиент верифицирован, ПИН установлен и счёт не заблокирован.\n\nМетод получает три значения true/false и должен вернуть true только в одном случае из восьми — когда все три условия выполнены. Это и есть полный перебор комбинаций: 2 × 2 × 2 = 8 вариантов.\n\nСейчас метод всегда возвращает true — это опасно, доступ получают все.",
       "requirements": [
-        "Класс AccountAccess, метод public static boolean canWithdraw(boolean verified, boolean hasPin, boolean blocked)",
-        "Класс AccountAccessTest с тестами на все 8 комбинаций",
-        "Тесты должны быть параметризованными или явными, но покрывать все комбинации",
-        "Ожидаемый результат: true только для verified=true, hasPin=true, blocked=false"
+        "Класс AccountAccess, метод canWithdraw(boolean verified, boolean hasPin, boolean blocked)",
+        "Верните true только если verified и hasPin истинны, а blocked ложен",
+        "Используйте && и ! (отрицание)",
+        "Не меняйте параметры метода"
       ],
       "files": [
         {
           "name": "AccountAccess.java",
-          "content": "public class AccountAccess {\n\n    public static boolean canWithdraw(boolean verified, boolean hasPin, boolean blocked) {\n        // TODO: реализуйте правило доступа\n        return false;\n    }\n}\n"
-        },
-        {
-          "name": "AccountAccessTest.java",
-          "content": "import org.junit.jupiter.api.Test;\nimport static org.junit.jupiter.api.Assertions.*;\n\npublic class AccountAccessTest {\n\n    // TODO: покройте все 8 комбинаций флагов\n    @Test\n    void placeholder() {\n        assertTrue(true);\n    }\n}\n"
+          "content": "public class AccountAccess {\n\n    public static boolean canWithdraw(boolean verified, boolean hasPin, boolean blocked) {\n        return true;\n    }\n}\n"
         }
       ],
       "visibleTests": [
@@ -240,85 +299,73 @@
       "tests": [
         {
           "filename": "AccountAccessHiddenTest.java",
-          "content": "import org.junit.jupiter.api.Test;\nimport static org.junit.jupiter.api.Assertions.*;\n\npublic class AccountAccessHiddenTest {\n\n    @Test\n    void onlyFullyValidClientPasses() {\n        assertTrue(AccountAccess.canWithdraw(true, true, false));\n    }\n\n    @Test\n    void eachFlagAloneBlocks() {\n        assertFalse(AccountAccess.canWithdraw(false, true, false));\n        assertFalse(AccountAccess.canWithdraw(true, false, false));\n        assertFalse(AccountAccess.canWithdraw(true, true, true));\n    }\n\n    @Test\n    void allBlockedCombinations() {\n        assertFalse(AccountAccess.canWithdraw(false, false, true));\n        assertFalse(AccountAccess.canWithdraw(false, true, true));\n        assertFalse(AccountAccess.canWithdraw(true, false, true));\n        assertFalse(AccountAccess.canWithdraw(false, false, false));\n    }\n}\n"
+          "content": "import org.junit.jupiter.api.Test;\nimport static org.junit.jupiter.api.Assertions.*;\n\npublic class AccountAccessHiddenTest {\n\n    @Test\n    void onlyFullyValidClientPasses() {\n        assertTrue(AccountAccess.canWithdraw(true, true, false));\n    }\n\n    @Test\n    void eachConditionAloneBlocks() {\n        assertFalse(AccountAccess.canWithdraw(false, true, false));\n        assertFalse(AccountAccess.canWithdraw(true, false, false));\n        assertFalse(AccountAccess.canWithdraw(true, true, true));\n    }\n\n    @Test\n    void combinationsBlocked() {\n        assertFalse(AccountAccess.canWithdraw(false, false, false));\n        assertFalse(AccountAccess.canWithdraw(false, true, true));\n        assertFalse(AccountAccess.canWithdraw(true, false, true));\n        assertFalse(AccountAccess.canWithdraw(false, false, true));\n    }\n}\n"
         }
       ],
       "solution": [
         {
           "name": "AccountAccess.java",
           "content": "public class AccountAccess {\n\n    public static boolean canWithdraw(boolean verified, boolean hasPin, boolean blocked) {\n        return verified && hasPin && !blocked;\n    }\n}\n"
-        },
-        {
-          "name": "AccountAccessTest.java",
-          "content": "import org.junit.jupiter.params.ParameterizedTest;\nimport org.junit.jupiter.params.provider.CsvSource;\nimport static org.junit.jupiter.api.Assertions.*;\n\npublic class AccountAccessTest {\n\n    @ParameterizedTest\n    @CsvSource({\n        \"true,  true,  false, true\",\n        \"false, true,  false, false\",\n        \"true,  false, false, false\",\n        \"true,  true,  true,  false\",\n        \"false, false, false, false\",\n        \"false, true,  true,  false\",\n        \"true,  false, true,  false\",\n        \"false, false, true,  false\"\n    })\n    void allCombinations(boolean verified, boolean hasPin, boolean blocked, boolean expected) {\n        assertEquals(expected, AccountAccess.canWithdraw(verified, hasPin, blocked));\n    }\n}\n"
         }
       ],
       "hints": [
-        "8 комбинаций трёх булевых флагов — это 2^3, полный перебор здесь дешевле попарного",
-        "@CsvSource позволяет описать таблицу истинности в одном месте"
+        "Три условия соединяются через &&",
+        "«Не заблокирован» — это !blocked",
+        "Все три должны быть выполнены одновременно"
       ],
       "explanation": "Для трёх булевых условий полный перебор (8 строк) дешевле, чем попарное тестирование, и даёт полную гарантию. Попарное тестирование выигрывает на большом числе параметров, где полный перебор невозможен."
     },
     {
       "id": "m01-b1-checkout-scenario-model",
       "kind": "big",
-      "title": "Большая задача: тест-модель сценария оформления перевода",
-      "statement": "Спроектируйте и реализуйте тестовую модель для сценария «оформление перевода между счетами» и напишите исполняемые тесты, которые её подтверждают.\n\nСценарий: клиент вводит сумму, выбирает счёт списания и счёт зачисления. Система проверяет: сумма > 0, сумма <= доступный остаток, счета разные, счёт списания не заблокирован. При успехе перевод выполняется и остатки уменьшаются/увеличиваются; при ошибке возвращается код причины.\n\nВам нужно: реализовать модель перевода, реализовать валидацию, написать набор тестов, покрывающих классы эквивалентности, границы и таблицу принятия решений для всех условий.",
+      "title": "Большая задача: правила перевода и их проверка",
+      "statement": "Реализуйте проверку перевода между счетами и напишите к ней тесты.\n\nМетод transferCheck(fromBalance, amount, sameAccount, blocked) возвращает текст с результатом проверки:\n  \"OK\" — если проверки пройдены\n  \"NEGATIVE_OR_ZERO_AMOUNT\" — если amount <= 0\n  \"SAME_ACCOUNT\" — если счета совпадают\n  \"ACCOUNT_BLOCKED\" — если счёт заблокирован\n  \"INSUFFICIENT_FUNDS\" — если сумма больше остатка\n\nПорядок проверок важен и является частью условия: сначала сумма, потом блокировка, потом одинаковые счета, потом остаток.\n\nВо втором файле напишите тесты: по одному на каждое правило и на границу (перевод ровно на весь остаток).",
       "requirements": [
-        "Класс TransferService с методом public static TransferResult transfer(Account from, Account to, long amount)",
-        "Класс Account с полями id (String), balance (long), blocked (boolean) и геттерами",
-        "Класс TransferResult с полями success (boolean), reason (String) и новыми остатками",
-        "Коды причин отказа: NEGATIVE_OR_ZERO_AMOUNT, INSUFFICIENT_FUNDS, SAME_ACCOUNT, ACCOUNT_BLOCKED",
-        "При успехе создаётся НОВЫЙ TransferResult с обновлёнными остатками; исходные Account не мутируются",
-        "Класс TransferServiceTest покрывает: 0, -1, 1, границу остатка, остаток+1, одинаковые счета, заблокированный счёт, успешный перевод",
-        "Запрещены Thread.sleep, System.out, wildcard-импорты"
+        "Класс TransferRules с методом transferCheck(int fromBalance, int amount, boolean sameAccount, boolean blocked)",
+        "Возвращайте одну из строк: OK, NEGATIVE_OR_ZERO_AMOUNT, ACCOUNT_BLOCKED, SAME_ACCOUNT, INSUFFICIENT_FUNDS",
+        "Соблюдайте порядок проверок: сумма → блокировка → одинаковые счета → остаток",
+        "В классе TransferRulesTest напишите тесты с @Test на каждое правило и на границу",
+        "Запрещены System.out и Thread.sleep"
       ],
       "files": [
         {
-          "name": "Account.java",
-          "content": "public class Account {\n\n    private final String id;\n    private final long balance;\n    private final boolean blocked;\n\n    public Account(String id, long balance, boolean blocked) {\n        this.id = id;\n        this.balance = balance;\n        this.blocked = blocked;\n    }\n\n    public String getId() {\n        return id;\n    }\n\n    public long getBalance() {\n        return balance;\n    }\n\n    public boolean isBlocked() {\n        return blocked;\n    }\n}\n"
+          "name": "TransferRules.java",
+          "content": "public class TransferRules {\n\n    public static String transferCheck(int fromBalance, int amount, boolean sameAccount, boolean blocked) {\n        // TODO: реализуйте проверки в нужном порядке\n        return \"OK\";\n    }\n}\n"
         },
         {
-          "name": "TransferResult.java",
-          "content": "public class TransferResult {\n\n    private final boolean success;\n    private final String reason;\n    private final long fromBalance;\n    private final long toBalance;\n\n    public TransferResult(boolean success, String reason, long fromBalance, long toBalance) {\n        this.success = success;\n        this.reason = reason;\n        this.fromBalance = fromBalance;\n        this.toBalance = toBalance;\n    }\n\n    public boolean isSuccess() {\n        return success;\n    }\n\n    public String getReason() {\n        return reason;\n    }\n\n    public long getFromBalance() {\n        return fromBalance;\n    }\n\n    public long getToBalance() {\n        return toBalance;\n    }\n}\n"
-        },
-        {
-          "name": "TransferService.java",
-          "content": "public class TransferService {\n\n    public static TransferResult transfer(Account from, Account to, long amount) {\n        // TODO: реализуйте правила из условия\n        return new TransferResult(false, \"NOT_IMPLEMENTED\", from.getBalance(), to.getBalance());\n    }\n}\n"
-        },
-        {
-          "name": "TransferServiceTest.java",
-          "content": "import org.junit.jupiter.api.Test;\nimport static org.junit.jupiter.api.Assertions.*;\n\npublic class TransferServiceTest {\n\n    // TODO: напишите тесты по всем правилам и границам\n    @Test\n    void placeholder() {\n        assertTrue(true);\n    }\n}\n"
+          "name": "TransferRulesTest.java",
+          "content": "import org.junit.jupiter.api.Test;\nimport static org.junit.jupiter.api.Assertions.*;\n\npublic class TransferRulesTest {\n\n    // TODO: напишите тесты на каждое правило и на границу\n    // образец:\n    // @Test\n    // void zeroAmountRejected() {\n    //     assertEquals(\"NEGATIVE_OR_ZERO_AMOUNT\", TransferRules.transferCheck(1000, 0, false, false));\n    // }\n}\n"
         }
       ],
       "visibleTests": [
         {
-          "name": "TransferServiceVisibleTest.java",
-          "content": "import org.junit.jupiter.api.Test;\nimport static org.junit.jupiter.api.Assertions.*;\n\npublic class TransferServiceVisibleTest {\n\n    @Test\n    void successfulTransferMovesMoney() {\n        Account from = new Account(\"A\", 1000L, false);\n        Account to = new Account(\"B\", 0L, false);\n        TransferResult result = TransferService.transfer(from, to, 300L);\n        assertTrue(result.isSuccess());\n        assertEquals(700L, result.getFromBalance());\n        assertEquals(300L, result.getToBalance());\n    }\n\n    @Test\n    void zeroAmountRejected() {\n        Account from = new Account(\"A\", 1000L, false);\n        Account to = new Account(\"B\", 0L, false);\n        TransferResult result = TransferService.transfer(from, to, 0L);\n        assertFalse(result.isSuccess());\n        assertEquals(\"NEGATIVE_OR_ZERO_AMOUNT\", result.getReason());\n    }\n}\n"
+          "name": "TransferRulesVisibleTest.java",
+          "content": "import org.junit.jupiter.api.Test;\nimport static org.junit.jupiter.api.Assertions.*;\n\npublic class TransferRulesVisibleTest {\n\n    @Test\n    void validTransferPasses() {\n        assertEquals(\"OK\", TransferRules.transferCheck(1000, 300, false, false));\n    }\n}\n"
         }
       ],
       "tests": [
         {
-          "filename": "TransferServiceHiddenTest.java",
-          "content": "import org.junit.jupiter.api.Test;\nimport static org.junit.jupiter.api.Assertions.*;\n\npublic class TransferServiceHiddenTest {\n\n    private Account account(String id, long balance, boolean blocked) {\n        return new Account(id, balance, blocked);\n    }\n\n    @Test\n    void negativeAmountRejected() {\n        TransferResult result = TransferService.transfer(account(\"A\", 100L, false), account(\"B\", 0L, false), -5L);\n        assertFalse(result.isSuccess());\n        assertEquals(\"NEGATIVE_OR_ZERO_AMOUNT\", result.getReason());\n    }\n\n    @Test\n    void insufficientFundsRejected() {\n        TransferResult result = TransferService.transfer(account(\"A\", 100L, false), account(\"B\", 0L, false), 101L);\n        assertFalse(result.isSuccess());\n        assertEquals(\"INSUFFICIENT_FUNDS\", result.getReason());\n    }\n\n    @Test\n    void exactBalanceAllowed() {\n        TransferResult result = TransferService.transfer(account(\"A\", 100L, false), account(\"B\", 0L, false), 100L);\n        assertTrue(result.isSuccess());\n        assertEquals(0L, result.getFromBalance());\n        assertEquals(100L, result.getToBalance());\n    }\n\n    @Test\n    void sameAccountRejected() {\n        Account same = account(\"A\", 500L, false);\n        TransferResult result = TransferService.transfer(same, same, 10L);\n        assertFalse(result.isSuccess());\n        assertEquals(\"SAME_ACCOUNT\", result.getReason());\n    }\n\n    @Test\n    void blockedSourceRejected() {\n        TransferResult result = TransferService.transfer(account(\"A\", 500L, true), account(\"B\", 0L, false), 10L);\n        assertFalse(result.isSuccess());\n        assertEquals(\"ACCOUNT_BLOCKED\", result.getReason());\n    }\n\n    @Test\n    void sourceAccountIsNotMutated() {\n        Account from = account(\"A\", 500L, false);\n        TransferService.transfer(from, account(\"B\", 0L, false), 100L);\n        assertEquals(500L, from.getBalance());\n    }\n\n    @Test\n    void blockedTakesPriorityOverSameAccount() {\n        Account sameBlocked = account(\"A\", 500L, true);\n        TransferResult result = TransferService.transfer(sameBlocked, sameBlocked, 10L);\n        assertFalse(result.isSuccess());\n        assertTrue(\"ACCOUNT_BLOCKED\".equals(result.getReason()) || \"SAME_ACCOUNT\".equals(result.getReason()));\n    }\n}\n"
+          "filename": "TransferRulesHiddenTest.java",
+          "content": "import org.junit.jupiter.api.Test;\nimport static org.junit.jupiter.api.Assertions.*;\n\npublic class TransferRulesHiddenTest {\n\n    @Test\n    void amountRulesFirst() {\n        assertEquals(\"NEGATIVE_OR_ZERO_AMOUNT\", TransferRules.transferCheck(1000, 0, false, false));\n        assertEquals(\"NEGATIVE_OR_ZERO_AMOUNT\", TransferRules.transferCheck(1000, -5, false, false));\n    }\n\n    @Test\n    void blockedBeatsSameAccount() {\n        assertEquals(\"ACCOUNT_BLOCKED\", TransferRules.transferCheck(1000, 100, true, true));\n        assertEquals(\"ACCOUNT_BLOCKED\", TransferRules.transferCheck(1000, 100, false, true));\n    }\n\n    @Test\n    void sameAccountChecked() {\n        assertEquals(\"SAME_ACCOUNT\", TransferRules.transferCheck(1000, 100, true, false));\n    }\n\n    @Test\n    void insufficientFunds() {\n        assertEquals(\"INSUFFICIENT_FUNDS\", TransferRules.transferCheck(100, 101, false, false));\n    }\n\n    @Test\n    void exactBalanceAllowed() {\n        assertEquals(\"OK\", TransferRules.transferCheck(100, 100, false, false));\n    }\n}\n"
         }
       ],
       "solution": [
         {
-          "name": "TransferService.java",
-          "content": "public class TransferService {\n\n    public static TransferResult transfer(Account from, Account to, long amount) {\n        if (amount <= 0) {\n            return reject(\"NEGATIVE_OR_ZERO_AMOUNT\", from, to);\n        }\n        if (from.isBlocked() || to.isBlocked()) {\n            return reject(\"ACCOUNT_BLOCKED\", from, to);\n        }\n        if (from.getId().equals(to.getId())) {\n            return reject(\"SAME_ACCOUNT\", from, to);\n        }\n        if (amount > from.getBalance()) {\n            return reject(\"INSUFFICIENT_FUNDS\", from, to);\n        }\n        return new TransferResult(\n                true,\n                \"OK\",\n                from.getBalance() - amount,\n                to.getBalance() + amount);\n    }\n\n    private static TransferResult reject(String reason, Account from, Account to) {\n        return new TransferResult(false, reason, from.getBalance(), to.getBalance());\n    }\n}\n"
+          "name": "TransferRules.java",
+          "content": "public class TransferRules {\n\n    public static String transferCheck(int fromBalance, int amount, boolean sameAccount, boolean blocked) {\n        if (amount <= 0) {\n            return \"NEGATIVE_OR_ZERO_AMOUNT\";\n        }\n        if (blocked) {\n            return \"ACCOUNT_BLOCKED\";\n        }\n        if (sameAccount) {\n            return \"SAME_ACCOUNT\";\n        }\n        if (amount > fromBalance) {\n            return \"INSUFFICIENT_FUNDS\";\n        }\n        return \"OK\";\n    }\n}\n"
         },
         {
-          "name": "TransferServiceTest.java",
-          "content": "import org.junit.jupiter.api.Test;\nimport org.junit.jupiter.params.ParameterizedTest;\nimport org.junit.jupiter.params.provider.CsvSource;\nimport static org.junit.jupiter.api.Assertions.*;\n\npublic class TransferServiceTest {\n\n    private Account account(String id, long balance, boolean blocked) {\n        return new Account(id, balance, blocked);\n    }\n\n    @ParameterizedTest\n    @CsvSource({\n        \"0,   NEGATIVE_OR_ZERO_AMOUNT\",\n        \"-1,  NEGATIVE_OR_ZERO_AMOUNT\",\n        \"100, OK\",\n        \"101, INSUFFICIENT_FUNDS\"\n    })\n    void amountRules(long amount, String expectedReason) {\n        TransferResult result = TransferService.transfer(account(\"A\", 100L, false), account(\"B\", 0L, false), amount);\n        assertEquals(expectedReason, result.getReason());\n        assertEquals(\"OK\".equals(expectedReason), result.isSuccess());\n    }\n\n    @Test\n    void sameAccountIsRejected() {\n        Account same = account(\"A\", 100L, false);\n        assertEquals(\"SAME_ACCOUNT\", TransferService.transfer(same, same, 10L).getReason());\n    }\n\n    @Test\n    void blockedAccountIsRejected() {\n        assertEquals(\n                \"ACCOUNT_BLOCKED\",\n                TransferService.transfer(account(\"A\", 100L, true), account(\"B\", 0L, false), 10L).getReason());\n    }\n\n    @Test\n    void balancesMoveOnSuccess() {\n        TransferResult result = TransferService.transfer(account(\"A\", 500L, false), account(\"B\", 100L, false), 100L);\n        assertTrue(result.isSuccess());\n        assertEquals(400L, result.getFromBalance());\n        assertEquals(200L, result.getToBalance());\n    }\n}\n"
+          "name": "TransferRulesTest.java",
+          "content": "import org.junit.jupiter.api.Test;\nimport static org.junit.jupiter.api.Assertions.*;\n\npublic class TransferRulesTest {\n\n    @Test\n    void zeroAmountRejected() {\n        assertEquals(\"NEGATIVE_OR_ZERO_AMOUNT\", TransferRules.transferCheck(1000, 0, false, false));\n    }\n\n    @Test\n    void blockedRejected() {\n        assertEquals(\"ACCOUNT_BLOCKED\", TransferRules.transferCheck(1000, 100, false, true));\n    }\n\n    @Test\n    void sameAccountRejected() {\n        assertEquals(\"SAME_ACCOUNT\", TransferRules.transferCheck(1000, 100, true, false));\n    }\n\n    @Test\n    void insufficientFundsRejected() {\n        assertEquals(\"INSUFFICIENT_FUNDS\", TransferRules.transferCheck(100, 101, false, false));\n    }\n\n    @Test\n    void exactBalanceIsOk() {\n        assertEquals(\"OK\", TransferRules.transferCheck(100, 100, false, false));\n    }\n}\n"
         }
       ],
       "hints": [
-        "Сначала выпишите таблицу правил на бумаге, потом кодируйте — порядок проверок определяет, какой код вернётся при конфликте",
-        "Проверка amount <= 0 идёт первой: отрицательный перевод не должен доходить до проверки остатка",
-        "Иммутабельность Account проверяется hidden-тестом — не мутируйте переданные объекты"
+        "Порядок проверок — часть контракта: hidden-тесты проверяют, что вернётся при конфликте правил",
+        "Сначала проверьте сумму, она самая простая",
+        "Граница — это перевод ровно на весь остаток: он должен пройти",
+        "В тестах используйте assertEquals: сравниваете текст, который вернул метод, с ожидаемым"
       ],
-      "explanation": "Это задача уровня Junior-собеседования: показать, что вы умеете превращать словесные правила в модель, покрывать её тестами по техникам и не ломать контракт. Обратите внимание на порядок проверок — он часть контракта и зафиксирован hidden-тестами."
+      "explanation": "Здесь вы делаете полный цикл: реализуете правила, зная порядок проверок, и покрываете их тестами. Обратите внимание на hidden-тест «blockedBeatsSameAccount» — он проверяет именно приоритет правил, то есть то, что нельзя увидеть, просто прочитав условие."
     }
   ]
 }

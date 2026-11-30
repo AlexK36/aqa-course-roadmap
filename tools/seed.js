@@ -11,6 +11,7 @@ import { config, ensureDirs } from '../app/config.js';
 import { getDb, get, run } from '../app/db.js';
 import { createUser, setPassword } from '../app/auth.js';
 import { loadContent } from '../app/content.js';
+import { syncContentToDb } from '../app/sync.js';
 
 ensureDirs();
 getDb();
@@ -44,26 +45,7 @@ for (const account of accounts) {
 
 // Bring module metadata in line with the content files.
 const content = loadContent({ force: true });
-run('DELETE FROM modules');
-for (const module of content.modules) {
-  run(
-    'INSERT INTO modules(id, ord, block, title, goal, grade_target, week_label, content_ready) VALUES(?,?,?,?,?,?,?,?)',
-    [module.id, module.order, module.block, module.title, module.goal, module.gradeTarget, module.weekLabel, module.contentReady],
-  );
-}
-run('DELETE FROM tasks');
-for (const module of content.modules) {
-  for (const [index, task] of module.tasks.entries()) {
-    run('INSERT INTO tasks(id, module_id, ord, kind, weight, title) VALUES(?,?,?,?,?,?)', [
-      task.id,
-      module.id,
-      index,
-      task.kind,
-      task.weight,
-      task.title,
-    ]);
-  }
-}
+syncContentToDb(content);
 
 console.log('Accounts:');
 for (const account of created) {

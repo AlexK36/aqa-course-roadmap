@@ -48,7 +48,7 @@ async function toolchainChecks() {
 function contentChecks() {
   console.log('\n== Content ==');
   const content = loadContent({ force: true });
-  check('24 modules found', content.modules.length === 24, `${content.modules.length} modules`);
+  check('roadmap defines 25 modules (0..24)', content.modules.length === 25, `${content.modules.length} modules`);
   check('no content warnings', content.warnings.length === 0, content.warnings.join('; ') || 'none');
   check('every module has an id, order and title',
     content.modules.every((module) => module.id && Number.isFinite(module.order) && module.title));
@@ -63,6 +63,43 @@ function contentChecks() {
     check(`module ${module.id}: theory written`, module.theory.trim().length > 500, `${module.theory.length} chars`);
   }
   return ready;
+}
+
+/**
+ * The course starts from zero, so a module must never require a language feature
+ * the student has not been taught yet. This check encodes the teaching order and
+ * fails the build when practice code runs ahead of the theory.
+ */
+const LANGUAGE_PREREQUISITES = [
+  { pattern: /\bList<|\bMap<|\bSet</, label: 'коллекции (List/Map/Set)', taughtInModule: 6 },
+  { pattern: /ArrayList|HashMap|HashSet|LinkedHashSet/, label: 'конкретные коллекции', taughtInModule: 6 },
+  { pattern: /\.stream\s*\(|Collectors\./, label: 'Stream API', taughtInModule: 8 },
+  { pattern: /Optional</, label: 'Optional', taughtInModule: 8 },
+  { pattern: /interface\s+\w+/, label: 'свои интерфейсы', taughtInModule: 6 },
+  { pattern: /\bextends\s+\w+/, label: 'наследование', taughtInModule: 6 },
+  { pattern: /catch\s*\(/, label: 'try/catch', taughtInModule: 6 },
+  { pattern: /@ParameterizedTest|@CsvSource|@ValueSource/, label: 'параметризованные тесты', taughtInModule: 7 },
+  { pattern: /\brecord\s+\w+\s*\(/, label: 'records', taughtInModule: 8 },
+];
+
+function progressionChecks(ready) {
+  console.log('\n== Progression (start from zero) ==');
+  check('first module assumes no prior code', ready.some((module) => module.order === 0),
+    'module 0 exists');
+
+  for (const module of ready) {
+    const practiceCode = module.tasks
+      .filter((task) => task.kind !== 'question')
+      .flatMap((task) => (task.files ?? []).map((file) => file.content))
+      .join('\n');
+    const aheadOfTheory = LANGUAGE_PREREQUISITES
+      .filter((rule) => rule.taughtInModule > module.order && rule.pattern.test(practiceCode))
+      .map((rule) => `${rule.label} (учится в модуле ${rule.taughtInModule})`);
+
+    check(`module ${module.id}: practice stays within taught Java`,
+      aheadOfTheory.length === 0,
+      aheadOfTheory.join('; ') || 'ok');
+  }
 }
 
 async function gradingChecks(ready) {
@@ -203,8 +240,9 @@ async function apiChecks() {
 
     response = await call('GET', '/api/roadmap', { cookie });
     const roadmap = response.json;
-    check('roadmap lists all 24 modules', response.status === 200 && roadmap.modules.length === 24,
-      `${roadmap?.modules?.length} modules`);
+    const modCount = loadContent().modules.length;
+    check('roadmap lists every module', response.status === 200 && roadmap.modules.length === modCount,
+      `${roadmap?.modules?.length}/${modCount} modules`);
     const beforePercent = roadmap.overall.percent;
 
     const firstModule = loadContent().modules.find((module) => module.contentReady);
@@ -305,6 +343,7 @@ async function main() {
 
   const hasToolchain = await toolchainChecks();
   const ready = contentChecks();
+  progressionChecks(ready);
   if (hasToolchain) {
     await gradingChecks(ready);
     cleanupChecks();
