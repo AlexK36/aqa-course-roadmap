@@ -488,7 +488,9 @@ function mountPractice(host, task, status) {
     mountEditor(host, task);
     toast('Файлы сброшены к исходным');
   });
-  host.querySelector('[data-action=solution]').addEventListener('click', () => revealSolution(host, task));
+  host.querySelector('[data-action=solution]').addEventListener('click', (event) => {
+    revealSolution(host, task, event.currentTarget);
+  });
 }
 
 function renderTabs(host, task) {
@@ -628,7 +630,22 @@ function renderRunResult(host, result) {
   host.innerHTML = parts.join('');
 }
 
-async function revealSolution(host, task) {
+async function revealSolution(host, task, button) {
+  // Toggle: clicking again hides the solution instead of stacking another copy.
+  const existing = host.querySelector('.solution-box');
+  if (existing) {
+    existing.remove();
+    button.dataset.open = '';
+    button.textContent = 'Показать решение';
+    return;
+  }
+
+  // Guard against double-clicks firing two requests before the first resolves:
+  // without this the user gets one box per click that landed inside the request.
+  if (button.dataset.busy === '1') return;
+  button.dataset.busy = '1';
+  button.disabled = true;
+
   try {
     const data = await api(`/api/tasks/${task.id}/solution`);
     const solution = data.solution;
@@ -646,9 +663,14 @@ async function revealSolution(host, task) {
       ${solution.explanation ? `<p style="font-size:13px;color:#c3cbd9">${escapeHtml(solution.explanation)}</p>` : ''}
       ${data.penalised ? '<p style="font-size:12.5px;color:var(--warn);margin-bottom:0">Задание помечено «с подсказкой»: при повторном решении вес составит 50%.</p>' : ''}`;
     host.appendChild(box);
+    button.dataset.open = '1';
+    button.textContent = 'Скрыть решение';
     await refreshProgress();
   } catch (error) {
     toast(error.message, 'err');
+  } finally {
+    button.dataset.busy = '';
+    button.disabled = false;
   }
 }
 

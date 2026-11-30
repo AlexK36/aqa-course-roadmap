@@ -11,6 +11,7 @@
     "start": "node --experimental-sqlite --no-warnings app/server.js",
     "dev": "node --experimental-sqlite --no-warnings --watch app/server.js",
     "seed": "node --experimental-sqlite --no-warnings tools/seed.js",
+    "reset": "node --experimental-sqlite --no-warnings tools/reset-progress.js",
     "bootstrap": "node tools/bootstrap.js",
     "share": "node tools/share.js",
     "verify": "node --experimental-sqlite --no-warnings tools/verify.js",
