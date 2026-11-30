@@ -45,6 +45,7 @@ npm start            # http://127.0.0.1:4173
 | `npm run lint:leaks` | блокирует коммит при упоминании внутреннего контекста |
 | `npm run export-static` | собирает статическую витрину роадмапа в `dist-site/` |
 | `npm run share` | открывает локальный сервер наружу через Cloudflare Quick Tunnel |
+| `GET /bench` | описание стенда для практики (REST, SOAP, UI, очередь) |
 
 ## Структура
 
@@ -60,6 +61,7 @@ app/                сервер
   routes/           HTTP API: auth, обучение, админка
 web/                фронтенд без сборки, CodeMirror в vendor/
 content/            24 модуля: module.json + theory.md
+bench/              стенд для практики: REST, SOAP, UI, очередь, сброс
 tools/              bootstrap, seed, verify, линтеры, экспорт, туннель
 data/               SQLite и credentials.txt (не коммитится)
 .tools/             JDK и JUnit (не коммитится)
@@ -78,6 +80,28 @@ data/               SQLite и credentials.txt (не коммитится)
 
 Шкала: 0 — не компилируется, 20 — не совпало API, до 60 — часть тестов падает,
 80 — всё зелёное, но есть замечания по стилю, 100 — закрыто.
+
+## Стенд для практики
+
+Упражнения нужно на чём-то отрабатывать: публичные демо-API недетерминированы и не
+умеют сбрасываться. Поэтому в поставку входит свой маленький банковский стенд:
+
+- **REST** — счета, карты, переводы с `Idempotency-Key`
+- **SOAP** — `GetAccountBalance` с настоящим WSDL
+- **UI** — страница входа и перевода для Selenium/Selenide
+- **БД** — SQLite, к которой можно подключаться и писать запросы
+- **Очередь** — события `transfer.completed` с подтверждением обработки
+- **Управление** — `POST /bench/__reset` для сброса и `POST /bench/__fault` для
+  инъекции кода ошибки
+
+Полное описание: `GET /bench` (markdown). После запуска сервера:
+
+```bash
+curl http://127.0.0.1:4173/bench/__health
+curl -X POST http://127.0.0.1:4173/bench/__reset
+curl http://127.0.0.1:4173/bench/ui          # UI-стенд
+curl 'http://127.0.0.1:4173/bench/soap?wsdl' # WSDL
+```
 
 ## Публикация
 

@@ -10,6 +10,7 @@ import registerAuthRoutes from './routes/auth.js';
 import registerLearnRoutes from './routes/learn.js';
 import registerAdminRoutes from './routes/admin.js';
 import { registerStatic } from './static.js';
+import { registerBench } from '../bench/routes.js';
 
 export async function buildServer({ logger = false } = {}) {
   getDb();
@@ -36,6 +37,15 @@ export async function buildServer({ logger = false } = {}) {
 
   for (const warning of content.warnings) app.log.warn(`content: ${warning}`);
 
+  // SOAP carries text/xml, which Fastify does not parse by default. Registering a
+  // pass-through parser keeps the raw envelope available to the bench handler.
+  app.addContentTypeParser(
+    ['text/xml', 'application/soap+xml'],
+    { parseAs: 'string' },
+    (request, body, done) => done(null, body),
+  );
+
+  registerBench(app);
   registerStatic(app, config.webDir);
 
   registerAuthRoutes(app);

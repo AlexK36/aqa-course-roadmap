@@ -16,7 +16,8 @@
     "verify": "node --experimental-sqlite --no-warnings tools/verify.js",
     "lint:leaks": "node tools/lint-leaks.js",
     "lint:jdk": "node tools/lint-jdk.js",
-    "export-static": "node --experimental-sqlite --no-warnings tools/export-static.js"
+    "export-static": "node --experimental-sqlite --no-warnings tools/export-static.js",
+    "bench": "echo 'Bench starts with the app: npm start, then open /bench'"
   },
   "keywords": [
     "qa",

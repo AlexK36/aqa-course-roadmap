@@ -113,6 +113,46 @@ function cleanupChecks() {
   check('temporary run directories removed', leftover.length === 0, `${leftover.length} left`);
 }
 
+async function benchChecks() {
+  console.log('\n== Practice bench ==');
+  const { createBench } = await import('../bench/service.js');
+  const bench = createBench({ dbFile: ':memory:' });
+
+  bench.reset();
+  const seeded = bench.accounts();
+  check('bench seeds 4 accounts', seeded.length === 4, `${seeded.length} accounts`);
+  check('bench seed is deterministic', seeded.find((a) => a.id === 'ACC-1').balance === 150000);
+  check('bench marks a blocked account', seeded.find((a) => a.id === 'ACC-3').blocked === 1);
+
+  const ok = bench.transferMoney({ from: 'ACC-1', to: 'ACC-2', amount: 1000 });
+  check('bench: valid transfer returns 201', ok.status === 201, `got ${ok.status}`);
+  check('bench: balances move', bench.account('ACC-1').balance === 149000
+    && bench.account('ACC-2').balance === 43000);
+  check('bench: transfer publishes an event', bench.events('transfer.completed').length === 1);
+
+  const replay = bench.transferMoney({ from: 'ACC-1', to: 'ACC-2', amount: 1000, idempotencyKey: 'k-1' });
+  const replayAgain = bench.transferMoney({ from: 'ACC-1', to: 'ACC-2', amount: 1000, idempotencyKey: 'k-1' });
+  check('bench: first keyed call creates', replay.status === 201, `got ${replay.status}`);
+  check('bench: replay returns 200 without double charge', replayAgain.status === 200
+    && bench.account('ACC-1').balance === 148000, `balance ${bench.account('ACC-1').balance}`);
+
+  check('bench: zero amount rejected', bench.transferMoney({ from: 'ACC-1', to: 'ACC-2', amount: 0 }).status === 422);
+  check('bench: same account rejected', bench.transferMoney({ from: 'ACC-1', to: 'ACC-1', amount: 10 }).status === 422);
+  check('bench: blocked account rejected', bench.transferMoney({ from: 'ACC-3', to: 'ACC-1', amount: 10 }).status === 409);
+  check('bench: insufficient funds rejected', bench.transferMoney({ from: 'ACC-1', to: 'ACC-2', amount: 999999 }).status === 422);
+  check('bench: currency mismatch rejected', bench.transferMoney({ from: 'ACC-1', to: 'ACC-4', amount: 10 }).status === 422);
+
+  bench.setFault('/api/accounts', 503);
+  check('bench: fault injection is recorded', bench.faultFor('/api/accounts') === 503);
+  bench.setFault('/api/accounts', null);
+  check('bench: fault can be cleared', bench.faultFor('/api/accounts') === null);
+
+  bench.reset();
+  check('bench: reset restores seed balances', bench.account('ACC-1').balance === 150000
+    && bench.transfers().length === 0 && bench.events().length === 0);
+  bench.db.close();
+}
+
 async function apiChecks() {
   console.log('\n== HTTP API ==');
   const username = `verify_${Date.now().toString(36)}`;
@@ -271,6 +311,7 @@ async function main() {
   } else {
     check('grading skipped: toolchain missing', false, 'run npm run bootstrap');
   }
+  await benchChecks();
   await apiChecks();
   report();
 }
