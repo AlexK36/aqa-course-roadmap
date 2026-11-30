@@ -7,5 +7,321 @@
   "gradeTarget": "Middle",
   "weekLabel": "Неделя 16",
   "hours": 6,
-  "tasks": []
+  "tasks": [
+    {
+      "id": "m16-q1-stub-mock",
+      "kind": "question",
+      "title": "Stub vs mock",
+      "prompt": "Чем stub отличается от mock?",
+      "options": [
+        {
+          "text": "Stub задаёт ответ; mock дополнительно проверяет, что вызов был (verify)",
+          "correct": true
+        },
+        {
+          "text": "Синонимы",
+          "correct": false
+        },
+        {
+          "text": "Mock нельзя поднять в JUnit",
+          "correct": false
+        },
+        {
+          "text": "Stub умеет только 200",
+          "correct": false
+        }
+      ],
+      "explanation": "В разговоре «мок» часто = stub. На собеседовании лучше точно."
+    },
+    {
+      "id": "m16-q2-delay",
+      "kind": "question",
+      "title": "Задержка",
+      "prompt": "Зачем stаb с delay больше таймаута клиента?",
+      "options": [
+        {
+          "text": "Проверить, что клиент корректно падает по таймауту, а не висит",
+          "correct": true
+        },
+        {
+          "text": "Чтобы тесты были медленнее",
+          "correct": false
+        },
+        {
+          "text": "Delay запрещён",
+          "correct": false
+        },
+        {
+          "text": "Только для UI",
+          "correct": false
+        }
+      ],
+      "explanation": "Негатив соседа: 5xx, delay, битое тело — обязательный набор."
+    },
+    {
+      "id": "m16-q3-reset",
+      "kind": "question",
+      "title": "Изоляция",
+      "prompt": "Почему сбрасывают стабы в @BeforeEach?",
+      "options": [
+        {
+          "text": "Иначе следующий тест получит чужой ответ и станет флаки",
+          "correct": true
+        },
+        {
+          "text": "WireMock сам всегда чистый",
+          "correct": false
+        },
+        {
+          "text": "Стабы нельзя сбрасывать",
+          "correct": false
+        },
+        {
+          "text": "Только в @AfterAll",
+          "correct": false
+        }
+      ],
+      "explanation": "reset() — изоляция, как unique id в модуле 15."
+    },
+    {
+      "id": "m16-q4-verify",
+      "kind": "question",
+      "title": "Verify",
+      "prompt": "Что даёт verify(1, postRequestedFor(...))?",
+      "options": [
+        {
+          "text": "Уверенность, что сосед вызван ровно один раз — идемпотентность и «не забыли сходить»",
+          "correct": true
+        },
+        {
+          "text": "Меняет ответ",
+          "correct": false
+        },
+        {
+          "text": "Это лог CI",
+          "correct": false
+        },
+        {
+          "text": "Verify заменяет stub",
+          "correct": false
+        }
+      ],
+      "explanation": "Без verify вы проверяете только свой разбор ответа, не факт вызова."
+    },
+    {
+      "id": "m16-q5-record",
+      "kind": "question",
+      "title": "Proxy/record",
+      "prompt": "Когда record/proxy уместен?",
+      "options": [
+        {
+          "text": "Снять реальные ответы один раз и зафиксировать как стабы, не бить прод в каждом PR",
+          "correct": true
+        },
+        {
+          "text": "Всегда проксировать прод из CI",
+          "correct": false
+        },
+        {
+          "text": "Никогда",
+          "correct": false
+        },
+        {
+          "text": "Только для SOAP",
+          "correct": false
+        }
+      ],
+      "explanation": "Record — старт. Регресс держится на явных mapping."
+    },
+    {
+      "id": "m16-s1-match",
+      "kind": "small",
+      "title": "Практика: матчер запроса",
+      "statement": "matches(method, path, stubMethod, stubPath) — метод без регистра, path точное равенство.",
+      "requirements": [
+        "boolean matches(String method, String path, String stubMethod, String stubPath)"
+      ],
+      "hints": [
+        "equalsIgnoreCase только для метода"
+      ],
+      "explanation": "Точный urlPath — меньше «не тот стаб».",
+      "files": [
+        {
+          "name": "StubMatch.java",
+          "content": "public class StubMatch {\n\n    public static boolean matches(String method, String path, String stubMethod, String stubPath) {\n        return false;\n    }\n}\n"
+        }
+      ],
+      "visibleTests": [
+        {
+          "name": "StubMatchVisibleTest.java",
+          "content": "import org.junit.jupiter.api.Test;\nimport static org.junit.jupiter.api.Assertions.*;\n\npublic class StubMatchVisibleTest {\n\n    @Test\n    void ok() {\n        assertTrue(StubMatch.matches(\"GET\", \"/s/1\", \"get\", \"/s/1\"));\n    }\n}\n"
+        }
+      ],
+      "tests": [
+        {
+          "filename": "StubMatchHiddenTest.java",
+          "content": "import org.junit.jupiter.api.Test;\nimport static org.junit.jupiter.api.Assertions.*;\n\npublic class StubMatchHiddenTest {\n\n    @Test\n    void no() {\n        assertFalse(StubMatch.matches(\"GET\", \"/s/1\", \"GET\", \"/s/2\"));\n        assertFalse(StubMatch.matches(\"POST\", \"/s/1\", \"GET\", \"/s/1\"));\n        assertFalse(StubMatch.matches(null, \"/\", \"GET\", \"/\"));\n    }\n\n    @Test\n    void matchesIgnoreMethodCase() {\n        assertTrue(StubMatch.matches(\"GET\", \"/s/1\", \"get\", \"/s/1\"));\n    }\n}\n"
+        }
+      ],
+      "solution": [
+        {
+          "name": "StubMatch.java",
+          "content": "public class StubMatch {\n\n    public static boolean matches(String method, String path, String stubMethod, String stubPath) {\n        if (method == null || path == null || stubMethod == null || stubPath == null) {\n            return false;\n        }\n        return method.equalsIgnoreCase(stubMethod) && path.equals(stubPath);\n    }\n}\n"
+        }
+      ]
+    },
+    {
+      "id": "m16-s2-delay",
+      "kind": "small",
+      "title": "Практика: delay vs timeout",
+      "statement": "timedOut(delayMs, clientTimeoutMs) true если delay >= timeout. Оба должны быть > 0, иначе false.",
+      "requirements": [
+        "boolean timedOut(int delayMs, int clientTimeoutMs)"
+      ],
+      "hints": [
+        ">= потому что клиент обычно рвёт на равенстве таймаута"
+      ],
+      "explanation": "withFixedDelay(2000) при timeout 1s — ожидаемый fail клиента, не флаки.",
+      "files": [
+        {
+          "name": "Timeout.java",
+          "content": "public class Timeout {\n\n    public static boolean timedOut(int delayMs, int clientTimeoutMs) {\n        return false;\n    }\n}\n"
+        }
+      ],
+      "visibleTests": [
+        {
+          "name": "TimeoutVisibleTest.java",
+          "content": "import org.junit.jupiter.api.Test;\nimport static org.junit.jupiter.api.Assertions.*;\n\npublic class TimeoutVisibleTest {\n\n    @Test\n    void yes() {\n        assertTrue(Timeout.timedOut(2000, 1000));\n    }\n}\n"
+        }
+      ],
+      "tests": [
+        {
+          "filename": "TimeoutHiddenTest.java",
+          "content": "import org.junit.jupiter.api.Test;\nimport static org.junit.jupiter.api.Assertions.*;\n\npublic class TimeoutHiddenTest {\n\n    @Test\n    void edges() {\n        assertTrue(Timeout.timedOut(1000, 1000));\n        assertFalse(Timeout.timedOut(999, 1000));\n        assertFalse(Timeout.timedOut(0, 1000));\n    }\n}\n"
+        }
+      ],
+      "solution": [
+        {
+          "name": "Timeout.java",
+          "content": "public class Timeout {\n\n    public static boolean timedOut(int delayMs, int clientTimeoutMs) {\n        if (delayMs <= 0 || clientTimeoutMs <= 0) {\n            return false;\n        }\n        return delayMs >= clientTimeoutMs;\n    }\n}\n"
+        }
+      ]
+    },
+    {
+      "id": "m16-s3-verify",
+      "kind": "small",
+      "title": "Практика: счётчик вызовов",
+      "statement": "record() увеличивает. count() — число. reset обнуляет. verify(expected) true если count == expected.",
+      "requirements": [
+        "void record()",
+        "int count()",
+        "void reset()",
+        "boolean verify(int expected)"
+      ],
+      "hints": [
+        "verify — строгое равенство, не >="
+      ],
+      "explanation": "verify(1) ловит двойной вызов при ретрае без ключа.",
+      "files": [
+        {
+          "name": "CallCount.java",
+          "content": "public class CallCount {\n\n    public void record() {}\n    public int count() { return 0; }\n    public void reset() {}\n    public boolean verify(int expected) { return false; }\n}\n"
+        }
+      ],
+      "visibleTests": [
+        {
+          "name": "CallCountVisibleTest.java",
+          "content": "import org.junit.jupiter.api.Test;\nimport static org.junit.jupiter.api.Assertions.*;\n\npublic class CallCountVisibleTest {\n\n    @Test\n    void one() {\n        CallCount c = new CallCount();\n        c.record();\n        assertTrue(c.verify(1));\n    }\n}\n"
+        }
+      ],
+      "tests": [
+        {
+          "filename": "CallCountHiddenTest.java",
+          "content": "import org.junit.jupiter.api.Test;\nimport static org.junit.jupiter.api.Assertions.*;\n\npublic class CallCountHiddenTest {\n\n    @Test\n    void reset() {\n        CallCount c = new CallCount();\n        c.record();\n        c.record();\n        c.reset();\n        assertEquals(0, c.count());\n        assertTrue(c.verify(0));\n        assertFalse(c.verify(2));\n    }\n}\n"
+        }
+      ],
+      "solution": [
+        {
+          "name": "CallCount.java",
+          "content": "public class CallCount {\n\n    private int n;\n\n    public void record() { n++; }\n    public int count() { return n; }\n    public void reset() { n = 0; }\n    public boolean verify(int expected) { return n == expected; }\n}\n"
+        }
+      ]
+    },
+    {
+      "id": "m16-s4-template",
+      "kind": "small",
+      "title": "Практика: шаблон тела",
+      "statement": "template(\"{\\\"id\\\":\\\"{{id}}\\\"}\", \"ACC-1\") заменяет {{id}} на значение. Других плейсхолдеров нет. null tpl → \"\".",
+      "requirements": [
+        "String template(String tpl, String id)"
+      ],
+      "hints": [
+        "String.replace {{id}}"
+      ],
+      "explanation": "Response templating: id в ответе совпадает с запросом без десятка mapping.",
+      "files": [
+        {
+          "name": "RespTpl.java",
+          "content": "public class RespTpl {\n\n    public static String template(String tpl, String id) {\n        return \"\";\n    }\n}\n"
+        }
+      ],
+      "visibleTests": [
+        {
+          "name": "RespTplVisibleTest.java",
+          "content": "import org.junit.jupiter.api.Test;\nimport static org.junit.jupiter.api.Assertions.*;\n\npublic class RespTplVisibleTest {\n\n    @Test\n    void fills() {\n        assertEquals(\"{\\\"id\\\":\\\"A\\\"}\", RespTpl.template(\"{\\\"id\\\":\\\"{{id}}\\\"}\", \"A\"));\n    }\n}\n"
+        }
+      ],
+      "tests": [
+        {
+          "filename": "RespTplHiddenTest.java",
+          "content": "import org.junit.jupiter.api.Test;\nimport static org.junit.jupiter.api.Assertions.*;\n\npublic class RespTplHiddenTest {\n\n    @Test\n    void nulls() {\n        assertEquals(\"\", RespTpl.template(null, \"A\"));\n        assertEquals(\"{\\\"id\\\":\\\"\\\"}\", RespTpl.template(\"{\\\"id\\\":\\\"{{id}}\\\"}\", null));\n    }\n}\n"
+        }
+      ],
+      "solution": [
+        {
+          "name": "RespTpl.java",
+          "content": "public class RespTpl {\n\n    public static String template(String tpl, String id) {\n        if (tpl == null) {\n            return \"\";\n        }\n        String value = id == null ? \"\" : id;\n        return tpl.replace(\"{{id}}\", value);\n    }\n}\n"
+        }
+      ]
+    },
+    {
+      "id": "m16-b1-double",
+      "kind": "big",
+      "title": "Большая задача: двойник скоринга",
+      "statement": "Правила: path /scoring/{id}. id ACC-1 → 200 score=750. ACC-2 → 200 score=100. unknown → 404. delayMs>=timeout → статус TIMEOUT (строка), иначе код.\nrespond(path, timeoutMs, delayMs) → \"200:750\" / \"200:100\" / \"404\" / \"TIMEOUT\".\nВызовы считаются, count().",
+      "requirements": [
+        "String respond(String path, int timeoutMs, int delayMs)",
+        "int count()"
+      ],
+      "hints": [
+        "TIMEOUT проверяйте раньше счёта",
+        "count++ на каждый respond, включая timeout и 404"
+      ],
+      "explanation": "Один двойник: разные счета, 404, delay, verify числа вызовов.",
+      "files": [
+        {
+          "name": "ScoringDouble.java",
+          "content": "public class ScoringDouble {\n\n    public String respond(String path, int timeoutMs, int delayMs) { return \"\"; }\n    public int count() { return 0; }\n}\n"
+        }
+      ],
+      "visibleTests": [
+        {
+          "name": "ScoringDoubleVisibleTest.java",
+          "content": "import org.junit.jupiter.api.Test;\nimport static org.junit.jupiter.api.Assertions.*;\n\npublic class ScoringDoubleVisibleTest {\n\n    @Test\n    void acc1() {\n        assertEquals(\"200:750\", new ScoringDouble().respond(\"/scoring/ACC-1\", 1000, 0));\n    }\n}\n"
+        }
+      ],
+      "tests": [
+        {
+          "filename": "ScoringDoubleHiddenTest.java",
+          "content": "import org.junit.jupiter.api.Test;\nimport static org.junit.jupiter.api.Assertions.*;\n\npublic class ScoringDoubleHiddenTest {\n\n    @Test\n    void rules() {\n        ScoringDouble d = new ScoringDouble();\n        assertEquals(\"200:100\", d.respond(\"/scoring/ACC-2\", 1000, 0));\n        assertEquals(\"404\", d.respond(\"/scoring/X\", 1000, 0));\n        assertEquals(\"TIMEOUT\", d.respond(\"/scoring/ACC-1\", 100, 100));\n        assertEquals(3, d.count());\n    }\n}\n"
+        }
+      ],
+      "solution": [
+        {
+          "name": "ScoringDouble.java",
+          "content": "public class ScoringDouble {\n\n    private int n;\n\n    public String respond(String path, int timeoutMs, int delayMs) {\n        n++;\n        if (delayMs > 0 && timeoutMs > 0 && delayMs >= timeoutMs) {\n            return \"TIMEOUT\";\n        }\n        if (\"/scoring/ACC-1\".equals(path)) {\n            return \"200:750\";\n        }\n        if (\"/scoring/ACC-2\".equals(path)) {\n            return \"200:100\";\n        }\n        return \"404\";\n    }\n\n    public int count() {\n        return n;\n    }\n}\n"
+        }
+      ]
+    }
+  ]
 }

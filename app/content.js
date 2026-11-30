@@ -115,6 +115,17 @@ function validateTask(task, dir, seenIds) {
     if (correct.size === 0) return 'question needs at least one correct option';
   }
 
+  if (Array.isArray(task.libs)) {
+    for (const lib of task.libs) {
+      if (typeof lib !== 'string' || !/^[a-z0-9_-]+$/.test(lib)) {
+        return `libs entry "${lib}" must be a lowercase name`;
+      }
+    }
+  }
+  if (task.initialSql !== undefined && typeof task.initialSql !== 'string') {
+    return 'initialSql must be a string of SQL statements';
+  }
+
   if (task.kind === 'small' || task.kind === 'big') {
     if (!Array.isArray(task.files) || task.files.length === 0) return 'practice task needs starter files';
     for (const file of task.files) {

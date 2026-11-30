@@ -7,5 +7,322 @@
   "gradeTarget": "Middle",
   "weekLabel": "Неделя 15",
   "hours": 8,
-  "tasks": []
+  "tasks": [
+    {
+      "id": "m15-q1-what",
+      "kind": "question",
+      "title": "Определение",
+      "prompt": "Когда тест интеграционный?",
+      "options": [
+        {
+          "text": "Он пересекает границу процесса: HTTP+БД, сервис+брокер, два HTTP-сервиса",
+          "correct": true
+        },
+        {
+          "text": "Любой тест с @Test",
+          "correct": false
+        },
+        {
+          "text": "Только UI",
+          "correct": false
+        },
+        {
+          "text": "Только моки",
+          "correct": false
+        }
+      ],
+      "explanation": "Юнит с моками — не интеграция. Путать в отчёте портит пирамиду."
+    },
+    {
+      "id": "m15-q2-data",
+      "kind": "question",
+      "title": "Данные",
+      "prompt": "Как не мешать чужому прогону на общем QA?",
+      "options": [
+        {
+          "text": "Уникальный префикс/UUID в тестовых данных, без глобального DELETE *",
+          "correct": true
+        },
+        {
+          "text": "Всегда POST /__reset на бою",
+          "correct": false
+        },
+        {
+          "text": "Общий пользователь admin",
+          "correct": false
+        },
+        {
+          "text": "Надеяться на seed Ивана",
+          "correct": false
+        }
+      ],
+      "explanation": "Сброс стенда — для учебного bench. На общем QA — изоляция имён."
+    },
+    {
+      "id": "m15-q3-sleep",
+      "kind": "question",
+      "title": "Ожидание",
+      "prompt": "Как ждать асинхронный статус COMPLETED?",
+      "options": [
+        {
+          "text": "Поллинг с таймаутом (Awaitility), не Thread.sleep",
+          "correct": true
+        },
+        {
+          "text": "sleep(5000) всегда хватает",
+          "correct": false
+        },
+        {
+          "text": "Не ждать: 201 достаточно",
+          "correct": false
+        },
+        {
+          "text": "Бесконечный цикл",
+          "correct": false
+        }
+      ],
+      "explanation": "Sleep мало или всегда медленный. Сообщение падения должно содержать фактический статус."
+    },
+    {
+      "id": "m15-q4-idem",
+      "kind": "question",
+      "title": "Проверка Idempotency-Key при повторах",
+      "prompt": "Как проверить Idempotency-Key?",
+      "options": [
+        {
+          "text": "Два POST с одним ключом: одна проводка, второй ответ 200 с тем же телом",
+          "correct": true
+        },
+        {
+          "text": "Два POST без ключа обязаны слить деньги дважды — и это ок не проверять",
+          "correct": false
+        },
+        {
+          "text": "Ключ проверяет только UI",
+          "correct": false
+        },
+        {
+          "text": "Идемпотентность есть только у GET",
+          "correct": false
+        }
+      ],
+      "explanation": "Модуль 3 + 15: ключ — контракт перевода."
+    },
+    {
+      "id": "m15-q5-mock",
+      "kind": "question",
+      "title": "Мок соседа",
+      "prompt": "Когда мок, когда реальный сосед?",
+      "options": [
+        {
+          "text": "Мок — PR/быстрый набор на контракте; реальный сосед — nightly/staging",
+          "correct": true
+        },
+        {
+          "text": "Всегда только мок",
+          "correct": false
+        },
+        {
+          "text": "Всегда только прод",
+          "correct": false
+        },
+        {
+          "text": "Моки запрещены",
+          "correct": false
+        }
+      ],
+      "explanation": "Два набора. Иначе либо медленно и хрупко, либо не проверяете шов."
+    },
+    {
+      "id": "m15-s1-ids",
+      "kind": "small",
+      "title": "Практика: изолированный id",
+      "statement": "id(prefix, run) → prefix + \"-\" + run, run не пустой. prefix null → \"t\". Запрещены пробелы: замените на \"-\".",
+      "requirements": [
+        "String id(String prefix, String run)"
+      ],
+      "hints": [
+        "Пустой run — исключение",
+        "Пробелы в результате замените"
+      ],
+      "explanation": "Уникальные данные — первый закон интеграционных тестов.",
+      "files": [
+        {
+          "name": "TestIds.java",
+          "content": "public class TestIds {\n\n    public static String id(String prefix, String run) {\n        return \"\";\n    }\n}\n"
+        }
+      ],
+      "visibleTests": [
+        {
+          "name": "TestIdsVisibleTest.java",
+          "content": "import org.junit.jupiter.api.Test;\nimport static org.junit.jupiter.api.Assertions.*;\n\npublic class TestIdsVisibleTest {\n\n    @Test\n    void builds() {\n        assertEquals(\"acc-42\", TestIds.id(\"acc\", \"42\"));\n    }\n}\n"
+        }
+      ],
+      "tests": [
+        {
+          "filename": "TestIdsHiddenTest.java",
+          "content": "import org.junit.jupiter.api.Test;\nimport static org.junit.jupiter.api.Assertions.*;\n\npublic class TestIdsHiddenTest {\n\n    @Test\n    void rules() {\n        assertEquals(\"t-run1\", TestIds.id(null, \"run1\"));\n        assertEquals(\"a-b-c\", TestIds.id(\"a\", \"b c\"));\n        assertThrows(IllegalArgumentException.class, () -> TestIds.id(\"a\", \" \"));\n    }\n}\n"
+        }
+      ],
+      "solution": [
+        {
+          "name": "TestIds.java",
+          "content": "public class TestIds {\n\n    public static String id(String prefix, String run) {\n        if (run == null || run.isBlank()) {\n            throw new IllegalArgumentException(\"run\");\n        }\n        String p = prefix == null || prefix.isBlank() ? \"t\" : prefix.trim();\n        return (p + \"-\" + run.trim()).replace(' ', '-');\n    }\n}\n"
+        }
+      ]
+    },
+    {
+      "id": "m15-s2-poll",
+      "kind": "small",
+      "title": "Практика: поллинг",
+      "statement": "poll(String[] statuses, String want, int maxSteps) идёт слева направо, возвращает индекс, где статусы[i].equals(want), если i < maxSteps. Не дождались → -1. maxSteps — сколько элементов смотрим (не больше длины).",
+      "requirements": [
+        "int poll(String[] statuses, String want, int maxSteps)",
+        "null → -1"
+      ],
+      "hints": [
+        "Смотрите только первые maxSteps",
+        "Это модель Awaitility.until"
+      ],
+      "explanation": "maxSteps — бюджет времени. На шаге 2 статус ещё PENDING — таймаут, даже если потом COMPLETED.",
+      "files": [
+        {
+          "name": "StatusPoll.java",
+          "content": "public class StatusPoll {\n\n    public static int poll(String[] statuses, String want, int maxSteps) {\n        return -1;\n    }\n}\n"
+        }
+      ],
+      "visibleTests": [
+        {
+          "name": "StatusPollVisibleTest.java",
+          "content": "import org.junit.jupiter.api.Test;\nimport static org.junit.jupiter.api.Assertions.*;\n\npublic class StatusPollVisibleTest {\n\n    @Test\n    void finds() {\n        assertEquals(2, StatusPoll.poll(new String[] {\"P\", \"P\", \"C\"}, \"C\", 5));\n    }\n}\n"
+        }
+      ],
+      "tests": [
+        {
+          "filename": "StatusPollHiddenTest.java",
+          "content": "import org.junit.jupiter.api.Test;\nimport static org.junit.jupiter.api.Assertions.*;\n\npublic class StatusPollHiddenTest {\n\n    @Test\n    void timeout() {\n        assertEquals(-1, StatusPoll.poll(new String[] {\"P\", \"P\", \"C\"}, \"C\", 2));\n        assertEquals(-1, StatusPoll.poll(null, \"C\", 3));\n        assertEquals(0, StatusPoll.poll(new String[] {\"C\"}, \"C\", 1));\n    }\n}\n"
+        }
+      ],
+      "solution": [
+        {
+          "name": "StatusPoll.java",
+          "content": "public class StatusPoll {\n\n    public static int poll(String[] statuses, String want, int maxSteps) {\n        if (statuses == null || want == null || maxSteps <= 0) {\n            return -1;\n        }\n        int limit = Math.min(maxSteps, statuses.length);\n        for (int i = 0; i < limit; i++) {\n            if (want.equals(statuses[i])) {\n                return i;\n            }\n        }\n        return -1;\n    }\n}\n"
+        }
+      ]
+    },
+    {
+      "id": "m15-s3-idem",
+      "kind": "small",
+      "title": "Практика: повтор ключа",
+      "statement": "store.remember(key, body). replay(key) если ключ был — возвращает тело и isReplay true. Первый вызов — isReplay false. null key → как новый каждый раз (не хранить).",
+      "requirements": [
+        "Класс Idempotency с record Result(String body, boolean replay)",
+        "Result call(String key, String body)"
+      ],
+      "hints": [
+        "Повтор возвращает ПЕРВОЕ тело",
+        "null key не кэшируется"
+      ],
+      "explanation": "Идемпотентность: ключ помнит первый ответ. Второй POST с другим телом всё равно отдаёт первый.",
+      "files": [
+        {
+          "name": "Idempotency.java",
+          "content": "public class Idempotency {\n\n    public static final class Result {\n        public final String body;\n        public final boolean replay;\n        public Result(String body, boolean replay) { this.body = body; this.replay = replay; }\n    }\n\n    public Result call(String key, String body) {\n        return new Result(body, false);\n    }\n}\n"
+        }
+      ],
+      "visibleTests": [
+        {
+          "name": "IdempotencyVisibleTest.java",
+          "content": "import org.junit.jupiter.api.Test;\nimport static org.junit.jupiter.api.Assertions.*;\n\npublic class IdempotencyVisibleTest {\n\n    @Test\n    void first() {\n        assertFalse(new Idempotency().call(\"k\", \"A\").replay);\n    }\n}\n"
+        }
+      ],
+      "tests": [
+        {
+          "filename": "IdempotencyHiddenTest.java",
+          "content": "import org.junit.jupiter.api.Test;\nimport static org.junit.jupiter.api.Assertions.*;\n\npublic class IdempotencyHiddenTest {\n\n    @Test\n    void secondSameBody() {\n        Idempotency store = new Idempotency();\n        store.call(\"k\", \"A\");\n        Idempotency.Result second = store.call(\"k\", \"B\");\n        assertTrue(second.replay);\n        assertEquals(\"A\", second.body);\n        assertFalse(store.call(null, \"X\").replay);\n        assertFalse(store.call(null, \"Y\").replay);\n    }\n}\n"
+        }
+      ],
+      "solution": [
+        {
+          "name": "Idempotency.java",
+          "content": "import java.util.HashMap;\nimport java.util.Map;\n\npublic class Idempotency {\n\n    public static final class Result {\n        public final String body;\n        public final boolean replay;\n        public Result(String body, boolean replay) { this.body = body; this.replay = replay; }\n    }\n\n    private final Map<String, String> seen = new HashMap<>();\n\n    public Result call(String key, String body) {\n        if (key == null) {\n            return new Result(body, false);\n        }\n        String old = seen.get(key);\n        if (old != null) {\n            return new Result(old, true);\n        }\n        seen.put(key, body);\n        return new Result(body, false);\n    }\n}\n"
+        }
+      ]
+    },
+    {
+      "id": "m15-s4-steps",
+      "kind": "small",
+      "title": "Практика: все шаги зелёные",
+      "statement": "Массив boolean шагов. ready если длина > 0 и все true. null/пустой → false.",
+      "requirements": [
+        "boolean ready(boolean[] steps)"
+      ],
+      "hints": [
+        "Пустой сценарий не готов"
+      ],
+      "explanation": "API 201 + БД + событие — три булева. Один false — сценарий не закрыт.",
+      "files": [
+        {
+          "name": "ScenarioReady.java",
+          "content": "public class ScenarioReady {\n\n    public static boolean ready(boolean[] steps) {\n        return false;\n    }\n}\n"
+        }
+      ],
+      "visibleTests": [
+        {
+          "name": "ScenarioReadyVisibleTest.java",
+          "content": "import org.junit.jupiter.api.Test;\nimport static org.junit.jupiter.api.Assertions.*;\n\npublic class ScenarioReadyVisibleTest {\n\n    @Test\n    void all() {\n        assertTrue(ScenarioReady.ready(new boolean[] {true, true}));\n    }\n}\n"
+        }
+      ],
+      "tests": [
+        {
+          "filename": "ScenarioReadyHiddenTest.java",
+          "content": "import org.junit.jupiter.api.Test;\nimport static org.junit.jupiter.api.Assertions.*;\n\npublic class ScenarioReadyHiddenTest {\n\n    @Test\n    void anyFalse() {\n        assertFalse(ScenarioReady.ready(new boolean[] {true, false}));\n        assertFalse(ScenarioReady.ready(new boolean[] {}));\n        assertFalse(ScenarioReady.ready(null));\n    }\n\n    @Test\n    void allGreen() {\n        assertTrue(ScenarioReady.ready(new boolean[] { true, true, true }));\n    }\n}\n"
+        }
+      ],
+      "solution": [
+        {
+          "name": "ScenarioReady.java",
+          "content": "public class ScenarioReady {\n\n    public static boolean ready(boolean[] steps) {\n        if (steps == null || steps.length == 0) {\n            return false;\n        }\n        for (boolean step : steps) {\n            if (!step) {\n                return false;\n            }\n        }\n        return true;\n    }\n}\n"
+        }
+      ]
+    },
+    {
+      "id": "m15-b1-flow",
+      "kind": "big",
+      "title": "Большая задача: оркестратор перевода",
+      "statement": "run(apiStatus, dbOk, eventOk, replay): если apiStatus не 2xx → \"API\". Если !dbOk → \"DB\". Если !eventOk → \"EVENT\". Если replay — не требуем повторной проверки события (уже было). Иначе \"OK\".\nreplay=true означает второй вызов с ключом: тогда EVENT не проверяем, DB должен быть ok (инвариант не сломан).",
+      "requirements": [
+        "String run(int apiStatus, boolean dbOk, boolean eventOk, boolean replay)"
+      ],
+      "hints": [
+        "replay пропускает EVENT",
+        "Порядок API → DB → EVENT"
+      ],
+      "explanation": "Сквозной перевод: HTTP, инвариант БД, событие. Повтор ключа не требует второго события.",
+      "files": [
+        {
+          "name": "TransferFlow.java",
+          "content": "public class TransferFlow {\n\n    public static String run(int apiStatus, boolean dbOk, boolean eventOk, boolean replay) {\n        return \"\";\n    }\n}\n"
+        }
+      ],
+      "visibleTests": [
+        {
+          "name": "TransferFlowVisibleTest.java",
+          "content": "import org.junit.jupiter.api.Test;\nimport static org.junit.jupiter.api.Assertions.*;\n\npublic class TransferFlowVisibleTest {\n\n    @Test\n    void ok() {\n        assertEquals(\"OK\", TransferFlow.run(201, true, true, false));\n    }\n}\n"
+        }
+      ],
+      "tests": [
+        {
+          "filename": "TransferFlowHiddenTest.java",
+          "content": "import org.junit.jupiter.api.Test;\nimport static org.junit.jupiter.api.Assertions.*;\n\npublic class TransferFlowHiddenTest {\n\n    @Test\n    void branches() {\n        assertEquals(\"API\", TransferFlow.run(500, true, true, false));\n        assertEquals(\"DB\", TransferFlow.run(201, false, true, false));\n        assertEquals(\"EVENT\", TransferFlow.run(201, true, false, false));\n        assertEquals(\"OK\", TransferFlow.run(200, true, false, true));\n    }\n}\n"
+        }
+      ],
+      "solution": [
+        {
+          "name": "TransferFlow.java",
+          "content": "public class TransferFlow {\n\n    public static String run(int apiStatus, boolean dbOk, boolean eventOk, boolean replay) {\n        if (apiStatus < 200 || apiStatus >= 300) {\n            return \"API\";\n        }\n        if (!dbOk) {\n            return \"DB\";\n        }\n        if (!replay && !eventOk) {\n            return \"EVENT\";\n        }\n        return \"OK\";\n    }\n}\n"
+        }
+      ]
+    }
+  ]
 }

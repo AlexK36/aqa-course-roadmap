@@ -7,5 +7,322 @@
   "gradeTarget": "Middle",
   "weekLabel": "Неделя 13",
   "hours": 7,
-  "tasks": []
+  "tasks": [
+    {
+      "id": "m13-q1-schema",
+      "kind": "question",
+      "title": "JSON Schema",
+      "prompt": "Зачем проверять ответ схемой, если уже есть assert на поля?",
+      "options": [
+        {
+          "text": "Схема ловит смену типа, пропажу required и лишние нарушения контракта, а не одно значение на стенде",
+          "correct": true
+        },
+        {
+          "text": "Схема заменяет все бизнес-проверки",
+          "correct": false
+        },
+        {
+          "text": "Схема нужна только SOAP",
+          "correct": false
+        },
+        {
+          "text": "RestAssured не умеет схемы",
+          "correct": false
+        }
+      ],
+      "explanation": "equalTo(150000) завтра другое. required+types падают, когда бэкенд ломает договор."
+    },
+    {
+      "id": "m13-q2-jsonpath",
+      "kind": "question",
+      "title": "jsonPath",
+      "prompt": "Как достать все id из массива accounts?",
+      "options": [
+        {
+          "text": "path/getList вроде accounts.id или accounts.findAll",
+          "correct": true
+        },
+        {
+          "text": "Только accounts[0] всегда",
+          "correct": false
+        },
+        {
+          "text": "XPath обязателен",
+          "correct": false
+        },
+        {
+          "text": "Нельзя: JSON плоский",
+          "correct": false
+        }
+      ],
+      "explanation": "jsonPath коллекция полей: accounts.id → список. Это база цепочек и матчеров hasItems."
+    },
+    {
+      "id": "m13-q3-401-403",
+      "kind": "question",
+      "title": "401 и 403 в автотестах",
+      "prompt": "Чем 401 отличается от 403 в автотестах?",
+      "options": [
+        {
+          "text": "401 — нет/протух токен, 403 — токен есть, прав нет. Оба негатива обязательны",
+          "correct": true
+        },
+        {
+          "text": "Это одно и то же",
+          "correct": false
+        },
+        {
+          "text": "403 — всегда баг шлюза",
+          "correct": false
+        },
+        {
+          "text": "401 бывает только на GET",
+          "correct": false
+        }
+      ],
+      "explanation": "Путать их в ассертах — красный тест при правильном поведении security."
+    },
+    {
+      "id": "m13-q4-token",
+      "kind": "question",
+      "title": "Токен",
+      "prompt": "Где хранить Bearer-токен в наборе?",
+      "options": [
+        {
+          "text": "Выписать в RequestSpecification после логина в @BeforeAll / фильтре, не копировать в каждый тест",
+          "correct": true
+        },
+        {
+          "text": "В git в открытом виде",
+          "correct": false
+        },
+        {
+          "text": "В имени тестового метода",
+          "correct": false
+        },
+        {
+          "text": "Токен не нужен, если есть HTTPS",
+          "correct": false
+        }
+      ],
+      "explanation": "Фильтр с ретраем 401 — инфраструктура фреймворка."
+    },
+    {
+      "id": "m13-q5-retry",
+      "kind": "question",
+      "title": "Ретраи",
+      "prompt": "Какие ответы нельзя ретраить слепо?",
+      "options": [
+        {
+          "text": "400 и бизнес-409: это стабильная ошибка клиента, не сеть",
+          "correct": true
+        },
+        {
+          "text": "Только 200 нельзя",
+          "correct": false
+        },
+        {
+          "text": "Все 5xx нельзя никогда, даже 503",
+          "correct": false
+        },
+        {
+          "text": "Ретраи запрещены HTTP",
+          "correct": false
+        }
+      ],
+      "explanation": "Ретрай 400 маскирует баг. 503/429 — да, с идемпотентностью."
+    },
+    {
+      "id": "m13-s1-jsonpath",
+      "kind": "small",
+      "title": "Практика: плоский jsonPath",
+      "statement": "Объект как пары a.b=value через запятую. get(data, \"a.b\") вернёт value. Нет ключа → \"\".",
+      "requirements": [
+        "String get(String data, String path)",
+        "null → \"\""
+      ],
+      "hints": [
+        "Ключ — всё до \"=\"",
+        "path может содержать точки — это просто имя ключа"
+      ],
+      "explanation": "Модель jsonPath для плоского ответа. В RestAssured будет body(\"account.currency\", equalTo(\"RUB\")).",
+      "files": [
+        {
+          "name": "MiniPath.java",
+          "content": "public class MiniPath {\n\n    public static String get(String data, String path) {\n        return \"\";\n    }\n}\n"
+        }
+      ],
+      "visibleTests": [
+        {
+          "name": "MiniPathVisibleTest.java",
+          "content": "import org.junit.jupiter.api.Test;\nimport static org.junit.jupiter.api.Assertions.*;\n\npublic class MiniPathVisibleTest {\n\n    @Test\n    void reads() {\n        assertEquals(\"1\", MiniPath.get(\"id=1,status=OK\", \"id\"));\n    }\n}\n"
+        }
+      ],
+      "tests": [
+        {
+          "filename": "MiniPathHiddenTest.java",
+          "content": "import org.junit.jupiter.api.Test;\nimport static org.junit.jupiter.api.Assertions.*;\n\npublic class MiniPathHiddenTest {\n\n    @Test\n    void nestedKey() {\n        assertEquals(\"RUB\", MiniPath.get(\"account.currency=RUB,account.id=A\", \"account.currency\"));\n        assertEquals(\"\", MiniPath.get(\"a=1\", \"b\"));\n        assertEquals(\"\", MiniPath.get(null, \"a\"));\n    }\n}\n"
+        }
+      ],
+      "solution": [
+        {
+          "name": "MiniPath.java",
+          "content": "public class MiniPath {\n\n    public static String get(String data, String path) {\n        if (data == null || path == null || path.isEmpty()) {\n            return \"\";\n        }\n        String needle = path + \"=\";\n        for (String part : data.split(\",\")) {\n            String item = part.trim();\n            if (item.startsWith(needle)) {\n                return item.substring(needle.length());\n            }\n        }\n        return \"\";\n    }\n}\n"
+        }
+      ]
+    },
+    {
+      "id": "m13-s2-schema",
+      "kind": "small",
+      "title": "Практика: required поля",
+      "statement": "Схема — список required через запятую. JSON-модель — ключи через запятую. valid если все required присутствуют.",
+      "requirements": [
+        "boolean valid(String required, String keys)",
+        "пустая required → true",
+        "null keys при непустой required → false"
+      ],
+      "hints": [
+        "Оберните keys в запятые, чтобы не поймать id внутри idx"
+      ],
+      "explanation": "Самая частая контрактная проверка: required на месте. Типы — следующий шаг JSON Schema.",
+      "files": [
+        {
+          "name": "MiniSchema.java",
+          "content": "public class MiniSchema {\n\n    public static boolean valid(String required, String keys) {\n        return false;\n    }\n}\n"
+        }
+      ],
+      "visibleTests": [
+        {
+          "name": "MiniSchemaVisibleTest.java",
+          "content": "import org.junit.jupiter.api.Test;\nimport static org.junit.jupiter.api.Assertions.*;\n\npublic class MiniSchemaVisibleTest {\n\n    @Test\n    void ok() {\n        assertTrue(MiniSchema.valid(\"id,balance\", \"id,balance,extra\"));\n    }\n}\n"
+        }
+      ],
+      "tests": [
+        {
+          "filename": "MiniSchemaHiddenTest.java",
+          "content": "import org.junit.jupiter.api.Test;\nimport static org.junit.jupiter.api.Assertions.*;\n\npublic class MiniSchemaHiddenTest {\n\n    @Test\n    void missing() {\n        assertFalse(MiniSchema.valid(\"id,currency\", \"id,balance\"));\n        assertTrue(MiniSchema.valid(\"\", \"id\"));\n        assertFalse(MiniSchema.valid(\"id\", null));\n    }\n}\n"
+        }
+      ],
+      "solution": [
+        {
+          "name": "MiniSchema.java",
+          "content": "public class MiniSchema {\n\n    public static boolean valid(String required, String keys) {\n        if (required == null || required.isBlank()) {\n            return true;\n        }\n        if (keys == null) {\n            return false;\n        }\n        String bag = \",\" + keys + \",\";\n        for (String field : required.split(\",\")) {\n            String name = field.trim();\n            if (name.isEmpty()) {\n                continue;\n            }\n            if (!bag.contains(\",\" + name + \",\")) {\n                return false;\n            }\n        }\n        return true;\n    }\n}\n"
+        }
+      ]
+    },
+    {
+      "id": "m13-s3-jwt",
+      "kind": "small",
+      "title": "Практика: прочитать payload JWT без подписи",
+      "statement": "JWT — header.payload.signature, payload в Base64 URL без паддинга. Упростим: токен вида hdr.role=admin.sig — средняя часть key=value. roleOf(token) вернёт значение role. Битый токен (не 3 куска) → \"\".",
+      "requirements": [
+        "String roleOf(String token)"
+      ],
+      "hints": [
+        "split по точке на 3 части",
+        "В payload пары через запятую"
+      ],
+      "explanation": "Настоящий JWT — Base64url JSON. Здесь контракт тот же: payload читается без секрета, подпись в тестах часто не проверяют.",
+      "files": [
+        {
+          "name": "JwtPayload.java",
+          "content": "public class JwtPayload {\n\n    public static String roleOf(String token) {\n        return \"\";\n    }\n}\n"
+        }
+      ],
+      "visibleTests": [
+        {
+          "name": "JwtPayloadVisibleTest.java",
+          "content": "import org.junit.jupiter.api.Test;\nimport static org.junit.jupiter.api.Assertions.*;\n\npublic class JwtPayloadVisibleTest {\n\n    @Test\n    void readsRole() {\n        assertEquals(\"admin\", JwtPayload.roleOf(\"h.role=admin.s\"));\n    }\n}\n"
+        }
+      ],
+      "tests": [
+        {
+          "filename": "JwtPayloadHiddenTest.java",
+          "content": "import org.junit.jupiter.api.Test;\nimport static org.junit.jupiter.api.Assertions.*;\n\npublic class JwtPayloadHiddenTest {\n\n    @Test\n    void bad() {\n        assertEquals(\"\", JwtPayload.roleOf(\"only.two\"));\n        assertEquals(\"\", JwtPayload.roleOf(null));\n        assertEquals(\"qa\", JwtPayload.roleOf(\"h.sub=1,role=qa.sig\"));\n    }\n}\n"
+        }
+      ],
+      "solution": [
+        {
+          "name": "JwtPayload.java",
+          "content": "public class JwtPayload {\n\n    public static String roleOf(String token) {\n        if (token == null) {\n            return \"\";\n        }\n        String[] parts = token.split(\"\\\\.\", -1);\n        if (parts.length != 3) {\n            return \"\";\n        }\n        String payload = parts[1];\n        for (String pair : payload.split(\",\")) {\n            int eq = pair.indexOf('=');\n            if (eq < 0) {\n                continue;\n            }\n            if (pair.substring(0, eq).trim().equals(\"role\")) {\n                return pair.substring(eq + 1).trim();\n            }\n        }\n        return \"\";\n    }\n}\n"
+        }
+      ]
+    },
+    {
+      "id": "m13-s4-codes",
+      "kind": "small",
+      "title": "Практика: классификация 401/403/429",
+      "statement": "kind(status): 401 → UNAUTH, 403 → FORBIDDEN, 429 → RATE, 2xx → OK, иначе OTHER.",
+      "requirements": [
+        "String kind(int status)"
+      ],
+      "hints": [
+        "Строгие равенства для 401/403/429, диапазон для 2xx"
+      ],
+      "explanation": "Фильтр авторизации решает, релогиниться (401), падать (403) или ждать (429).",
+      "files": [
+        {
+          "name": "AuthCodes.java",
+          "content": "public class AuthCodes {\n\n    public static String kind(int status) {\n        return \"\";\n    }\n}\n"
+        }
+      ],
+      "visibleTests": [
+        {
+          "name": "AuthCodesVisibleTest.java",
+          "content": "import org.junit.jupiter.api.Test;\nimport static org.junit.jupiter.api.Assertions.*;\n\npublic class AuthCodesVisibleTest {\n\n    @Test\n    void unauth() {\n        assertEquals(\"UNAUTH\", AuthCodes.kind(401));\n    }\n}\n"
+        }
+      ],
+      "tests": [
+        {
+          "filename": "AuthCodesHiddenTest.java",
+          "content": "import org.junit.jupiter.api.Test;\nimport static org.junit.jupiter.api.Assertions.*;\n\npublic class AuthCodesHiddenTest {\n\n    @Test\n    void rest() {\n        assertEquals(\"FORBIDDEN\", AuthCodes.kind(403));\n        assertEquals(\"RATE\", AuthCodes.kind(429));\n        assertEquals(\"OK\", AuthCodes.kind(201));\n        assertEquals(\"OTHER\", AuthCodes.kind(500));\n    }\n}\n"
+        }
+      ],
+      "solution": [
+        {
+          "name": "AuthCodes.java",
+          "content": "public class AuthCodes {\n\n    public static String kind(int status) {\n        if (status == 401) return \"UNAUTH\";\n        if (status == 403) return \"FORBIDDEN\";\n        if (status == 429) return \"RATE\";\n        if (status >= 200 && status < 300) return \"OK\";\n        return \"OTHER\";\n    }\n}\n"
+        }
+      ]
+    },
+    {
+      "id": "m13-b1-contract",
+      "kind": "big",
+      "title": "Большая задача: контракт ответа",
+      "statement": "check(status, keysCsv, requiredCsv, idValue):\n- статус не 2xx → \"HTTP\"\n- нет required поля → \"SCHEMA\"\n- id пустой или null → \"ID\"\n- иначе \"OK\"\nПорядок проверок: HTTP, SCHEMA, ID.",
+      "requirements": [
+        "String check(int status, String keys, String required, String id)",
+        "MiniSchema-логика внутри"
+      ],
+      "hints": [
+        "Сначала HTTP, потом required ключи, потом id"
+      ],
+      "explanation": "Цепочка then: статус → схема → бизнес-id. Одна строка-причина удобнее десятка assert.",
+      "files": [
+        {
+          "name": "ContractCheck.java",
+          "content": "public class ContractCheck {\n\n    public static String check(int status, String keys, String required, String id) {\n        return \"\";\n    }\n}\n"
+        }
+      ],
+      "visibleTests": [
+        {
+          "name": "ContractCheckVisibleTest.java",
+          "content": "import org.junit.jupiter.api.Test;\nimport static org.junit.jupiter.api.Assertions.*;\n\npublic class ContractCheckVisibleTest {\n\n    @Test\n    void ok() {\n        assertEquals(\"OK\", ContractCheck.check(201, \"id,status\", \"id\", \"TR-1\"));\n    }\n}\n"
+        }
+      ],
+      "tests": [
+        {
+          "filename": "ContractCheckHiddenTest.java",
+          "content": "import org.junit.jupiter.api.Test;\nimport static org.junit.jupiter.api.Assertions.*;\n\npublic class ContractCheckHiddenTest {\n\n    @Test\n    void order() {\n        assertEquals(\"HTTP\", ContractCheck.check(500, \"id\", \"id\", \"X\"));\n        assertEquals(\"SCHEMA\", ContractCheck.check(200, \"status\", \"id,status\", \"X\"));\n        assertEquals(\"ID\", ContractCheck.check(200, \"id\", \"id\", \" \"));\n        assertEquals(\"OK\", ContractCheck.check(200, \"id,status\", \"id\", \"1\"));\n    }\n}\n"
+        }
+      ],
+      "solution": [
+        {
+          "name": "ContractCheck.java",
+          "content": "public class ContractCheck {\n\n    public static String check(int status, String keys, String required, String id) {\n        if (status < 200 || status >= 300) {\n            return \"HTTP\";\n        }\n        if (required != null && !required.isBlank()) {\n            if (keys == null) {\n                return \"SCHEMA\";\n            }\n            String bag = \",\" + keys + \",\";\n            for (String field : required.split(\",\")) {\n                String name = field.trim();\n                if (!name.isEmpty() && !bag.contains(\",\" + name + \",\")) {\n                    return \"SCHEMA\";\n                }\n            }\n        }\n        if (id == null || id.isBlank()) {\n            return \"ID\";\n        }\n        return \"OK\";\n    }\n}\n"
+        }
+      ]
+    }
+  ]
 }

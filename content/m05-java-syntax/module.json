@@ -7,5 +7,346 @@
   "gradeTarget": "Junior",
   "weekLabel": "Неделя 5",
   "hours": 8,
-  "tasks": []
+  "tasks": [
+    {
+      "id": "m05-q1-primitive-vs-reference",
+      "kind": "question",
+      "title": "Примитивы и ссылочные типы",
+      "prompt": "Что из перечисленного является примитивным типом в Java?",
+      "options": [
+        {
+          "text": "int, long, boolean, double — примитивы, у них нет методов",
+          "correct": true
+        },
+        {
+          "text": "String — примитивный тип",
+          "correct": false
+        },
+        {
+          "text": "У примитивов есть методы, например int.toString()",
+          "correct": false
+        },
+        {
+          "text": "Примитив может быть null",
+          "correct": false
+        }
+      ],
+      "explanation": "Примитивы (int, long, double, boolean, char и др.) хранят значение напрямую и не могут быть null. String — ссылочный тип, у него есть методы, и он может быть null."
+    },
+    {
+      "id": "m05-q2-array-length",
+      "kind": "question",
+      "title": "Длина массива",
+      "prompt": "Дан массив int[] nums = {3, 7, 1, 9}. Что вернёт nums.length и nums[3]?",
+      "options": [
+        {
+          "text": "length = 4, nums[3] = 9 — индексы с нуля",
+          "correct": true
+        },
+        {
+          "text": "length = 4, nums[3] = ArrayIndexOutOfBounds",
+          "correct": false
+        },
+        {
+          "text": "length = 3, nums[3] = 9",
+          "correct": false
+        },
+        {
+          "text": "length = 4, nums[3] = 1",
+          "correct": false
+        }
+      ],
+      "explanation": "Массив длиной 4 имеет индексы 0,1,2,3. nums[3] — четвёртый элемент, то есть 9. Обращение к nums[4] бросило бы исключение."
+    },
+    {
+      "id": "m05-q3-for-vs-while",
+      "kind": "question",
+      "title": "Циклы",
+      "prompt": "Когда уместнее while, а не for?",
+      "options": [
+        {
+          "text": "Когда число итераций заранее неизвестно и зависит от условия",
+          "correct": true
+        },
+        {
+          "text": "Когда нужно пройти по массиву известной длины",
+          "correct": false
+        },
+        {
+          "text": "Когда цикл не должен выполняться ни разу",
+          "correct": false
+        },
+        {
+          "text": "while всегда быстрее for",
+          "correct": false
+        }
+      ],
+      "explanation": "for удобен при известном числе итераций (обход массива), while — когда условие продолжения зависит от данных (например, читать, пока не найдено совпадение)."
+    },
+    {
+      "id": "m05-q4-scope",
+      "kind": "question",
+      "title": "Область видимости",
+      "prompt": "Переменная объявлена внутри цикла for. Где она видна?",
+      "options": [
+        {
+          "text": "Только внутри тела этого цикла",
+          "correct": true
+        },
+        {
+          "text": "Во всём методе после объявления",
+          "correct": false
+        },
+        {
+          "text": "Во всём классе",
+          "correct": false
+        },
+        {
+          "text": "В других классах пакета",
+          "correct": false
+        }
+      ],
+      "explanation": "Переменная, объявленная в блоке { }, живёт только внутри этого блока. Попытка обратиться к ней после закрывающей скобки — ошибка компиляции."
+    },
+    {
+      "id": "m05-q5-static",
+      "kind": "question",
+      "title": "static",
+      "prompt": "Что означает ключевое слово static у метода?",
+      "options": [
+        {
+          "text": "Метод принадлежит классу и вызывается без создания объекта",
+          "correct": true
+        },
+        {
+          "text": "Метод нельзя вызвать дважды",
+          "correct": false
+        },
+        {
+          "text": "Метод работает быстрее обычного",
+          "correct": false
+        },
+        {
+          "text": "Метод автоматически синхронизирован между потоками",
+          "correct": false
+        }
+      ],
+      "explanation": "static означает, что метод или поле относятся к классу, а не к экземпляру. Поэтому его зовут ClassName.method() без new."
+    },
+    {
+      "id": "m05-s1-fizzbuzz-range",
+      "kind": "small",
+      "title": "Практика: сумма чётных в цикле",
+      "statement": "Напишите метод, который суммирует все чётные числа от 1 до n включительно. Используйте цикл for.",
+      "requirements": [
+        "Класс SumEvens, метод sumEvens(int n)",
+        "Верните сумму чётных чисел от 1 до n включительно",
+        "Если n меньше 1 — верните 0",
+        "Используйте цикл for и условие с %"
+      ],
+      "files": [
+        {
+          "name": "SumEvens.java",
+          "content": "public class SumEvens {\n\n    public static int sumEvens(int n) {\n        // TODO\n        return 0;\n    }\n}\n"
+        }
+      ],
+      "visibleTests": [
+        {
+          "name": "SumEvensVisibleTest.java",
+          "content": "import org.junit.jupiter.api.Test;\nimport static org.junit.jupiter.api.Assertions.*;\n\npublic class SumEvensVisibleTest {\n\n    @Test\n    void sumsFirstFourEvens() {\n        assertEquals(6, SumEvens.sumEvens(4));\n    }\n}\n"
+        }
+      ],
+      "tests": [
+        {
+          "filename": "SumEvensHiddenTest.java",
+          "content": "import org.junit.jupiter.api.Test;\nimport static org.junit.jupiter.api.Assertions.*;\n\npublic class SumEvensHiddenTest {\n\n    @Test\n    void smallRanges() {\n        assertEquals(0, SumEvens.sumEvens(0));\n        assertEquals(0, SumEvens.sumEvens(1));\n        assertEquals(2, SumEvens.sumEvens(2));\n        assertEquals(6, SumEvens.sumEvens(4));\n    }\n\n    @Test\n    void boundaryValues() {\n        assertEquals(6, SumEvens.sumEvens(5));\n        assertEquals(12, SumEvens.sumEvens(6));\n    }\n\n    @Test\n    void negativeGivesZero() {\n        assertEquals(0, SumEvens.sumEvens(-10));\n    }\n}\n"
+        }
+      ],
+      "solution": [
+        {
+          "name": "SumEvens.java",
+          "content": "public class SumEvens {\n\n    public static int sumEvens(int n) {\n        int sum = 0;\n        for (int i = 1; i <= n; i++) {\n            if (i % 2 == 0) {\n                sum += i;\n            }\n        }\n        return sum;\n    }\n}\n"
+        }
+      ],
+      "hints": [
+        "Заведите переменную sum = 0 до цикла",
+        "Цикл от 1 до n включительно: for (int i = 1; i <= n; i++)",
+        "Чётность проверяется через i % 2 == 0"
+      ],
+      "explanation": "Первый настоящий цикл: накопление результата в переменной. Если n меньше 1, цикл просто не выполнится и вернётся 0 — это автоматически покрывает отрицательный случай."
+    },
+    {
+      "id": "m05-s2-array-max",
+      "kind": "small",
+      "title": "Практика: максимум в массиве",
+      "statement": "Найдите наибольшее значение в массиве. Массив может содержать отрицательные числа.",
+      "requirements": [
+        "Класс ArrayMax, метод max(int[] values)",
+        "Верните наибольший элемент",
+        "Пустой массив или null — бросьте IllegalArgumentException",
+        "Не используйте готовые методы сортировки"
+      ],
+      "files": [
+        {
+          "name": "ArrayMax.java",
+          "content": "public class ArrayMax {\n\n    public static int max(int[] values) {\n        // TODO\n        return 0;\n    }\n}\n"
+        }
+      ],
+      "visibleTests": [
+        {
+          "name": "ArrayMaxVisibleTest.java",
+          "content": "import org.junit.jupiter.api.Test;\nimport static org.junit.jupiter.api.Assertions.*;\n\npublic class ArrayMaxVisibleTest {\n\n    @Test\n    void findsMax() {\n        assertEquals(9, ArrayMax.max(new int[] { 3, 7, 1, 9 }));\n    }\n}\n"
+        }
+      ],
+      "tests": [
+        {
+          "filename": "ArrayMaxHiddenTest.java",
+          "content": "import org.junit.jupiter.api.Test;\nimport static org.junit.jupiter.api.Assertions.*;\n\npublic class ArrayMaxHiddenTest {\n\n    @Test\n    void simpleArrays() {\n        assertEquals(9, ArrayMax.max(new int[] { 3, 7, 1, 9 }));\n        assertEquals(5, ArrayMax.max(new int[] { 5 }));\n        assertEquals(-1, ArrayMax.max(new int[] { -5, -1, -9 }));\n    }\n\n    @Test\n    void allNegative() {\n        assertEquals(-2, ArrayMax.max(new int[] { -10, -2, -7 }));\n    }\n\n    @Test\n    void duplicatesAndZeros() {\n        assertEquals(0, ArrayMax.max(new int[] { 0, 0, 0 }));\n        assertEquals(4, ArrayMax.max(new int[] { 4, 4, 2 }));\n    }\n\n    @Test\n    void rejectsEmpty() {\n        assertThrows(IllegalArgumentException.class, () -> ArrayMax.max(new int[] {}));\n        assertThrows(IllegalArgumentException.class, () -> ArrayMax.max(null));\n    }\n}\n"
+        }
+      ],
+      "solution": [
+        {
+          "name": "ArrayMax.java",
+          "content": "public class ArrayMax {\n\n    public static int max(int[] values) {\n        if (values == null || values.length == 0) {\n            throw new IllegalArgumentException(\"Array must not be empty\");\n        }\n        int best = values[0];\n        for (int i = 1; i < values.length; i++) {\n            if (values[i] > best) {\n                best = values[i];\n            }\n        }\n        return best;\n    }\n}\n"
+        }
+      ],
+      "hints": [
+        "Начните с первого элемента: int best = values[0]",
+        "НЕ начинайте с 0 — тогда все отрицательные дадут неверный ответ",
+        "Цикл со второго элемента: int i = 1"
+      ],
+      "explanation": "Классическая ловушка: если начать максимум с нуля, массив из одних отрицательных вернёт 0. Hidden-тест это проверяет."
+    },
+    {
+      "id": "m05-s3-count-vowels",
+      "kind": "small",
+      "title": "Практика: подсчёт символов в строке",
+      "statement": "Посчитайте, сколько раз заданный символ встречается в строке, без учёта регистра. Например, в слове \"banana\" буква 'a' встречается 3 раза.",
+      "requirements": [
+        "Класс VowelCounter, метод count(String text, char target)",
+        "Сравнение без учёта регистра: 'a' и 'A' считаются одинаково",
+        "null или пустая строка → 0",
+        "Используйте цикл по символам: text.charAt(i)"
+      ],
+      "files": [
+        {
+          "name": "VowelCounter.java",
+          "content": "public class VowelCounter {\n\n    public static int count(String text, char target) {\n        // TODO\n        return 0;\n    }\n}\n"
+        }
+      ],
+      "visibleTests": [
+        {
+          "name": "VowelCounterVisibleTest.java",
+          "content": "import org.junit.jupiter.api.Test;\nimport static org.junit.jupiter.api.Assertions.*;\n\npublic class VowelCounterVisibleTest {\n\n    @Test\n    void countsLowercase() {\n        assertEquals(3, VowelCounter.count(\"banana\", 'a'));\n    }\n}\n"
+        }
+      ],
+      "tests": [
+        {
+          "filename": "VowelCounterHiddenTest.java",
+          "content": "import org.junit.jupiter.api.Test;\nimport static org.junit.jupiter.api.Assertions.*;\n\npublic class VowelCounterHiddenTest {\n\n    @Test\n    void countsSameCase() {\n        assertEquals(3, VowelCounter.count(\"banana\", 'a'));\n        assertEquals(0, VowelCounter.count(\"banana\", 'z'));\n    }\n\n    @Test\n    void caseInsensitive() {\n        assertEquals(3, VowelCounter.count(\"BAnana\", 'a'));\n        assertEquals(3, VowelCounter.count(\"AaA\", 'A'));\n    }\n\n    @Test\n    void emptyAndNull() {\n        assertEquals(0, VowelCounter.count(\"\", 'a'));\n        assertEquals(0, VowelCounter.count(null, 'a'));\n    }\n}\n"
+        }
+      ],
+      "solution": [
+        {
+          "name": "VowelCounter.java",
+          "content": "public class VowelCounter {\n\n    public static int count(String text, char target) {\n        if (text == null || text.isEmpty()) {\n            return 0;\n        }\n        char lowerTarget = Character.toLowerCase(target);\n        int count = 0;\n        for (int i = 0; i < text.length(); i++) {\n            if (Character.toLowerCase(text.charAt(i)) == lowerTarget) {\n                count++;\n            }\n        }\n        return count;\n    }\n}\n"
+        }
+      ],
+      "hints": [
+        "text.length() — длина строки, символы с индекса 0",
+        "Character.toLowerCase приводит символ к нижнему регистру",
+        "Приведите обе стороны к нижнему регистру перед сравнением"
+      ],
+      "explanation": "Работа с индексами строки и приведение регистра. Именно так проверяют наличие символа в тестовых данных."
+    },
+    {
+      "id": "m05-s4-string-builder",
+      "kind": "small",
+      "title": "Практика: собрать строку из массива",
+      "statement": "Соберите строку из массива чисел через разделитель. Например, {1,2,3} с разделителем \"-\" даёт \"1-2-3\".",
+      "requirements": [
+        "Класс Joiner, метод join(int[] values, String separator)",
+        "Между элементами вставляется разделитель, но не в начале и не в конце",
+        "Пустой массив или null → пустая строка",
+        "Один элемент → его строковое представление без разделителя"
+      ],
+      "files": [
+        {
+          "name": "Joiner.java",
+          "content": "public class Joiner {\n\n    public static String join(int[] values, String separator) {\n        // TODO\n        return \"\";\n    }\n}\n"
+        }
+      ],
+      "visibleTests": [
+        {
+          "name": "JoinerVisibleTest.java",
+          "content": "import org.junit.jupiter.api.Test;\nimport static org.junit.jupiter.api.Assertions.*;\n\npublic class JoinerVisibleTest {\n\n    @Test\n    void joinsThree() {\n        assertEquals(\"1-2-3\", Joiner.join(new int[] { 1, 2, 3 }, \"-\"));\n    }\n}\n"
+        }
+      ],
+      "tests": [
+        {
+          "filename": "JoinerHiddenTest.java",
+          "content": "import org.junit.jupiter.api.Test;\nimport static org.junit.jupiter.api.Assertions.*;\n\npublic class JoinerHiddenTest {\n\n    @Test\n    void joinsWithSeparator() {\n        assertEquals(\"1-2-3\", Joiner.join(new int[] { 1, 2, 3 }, \"-\"));\n        assertEquals(\"1, 2, 3\", Joiner.join(new int[] { 1, 2, 3 }, \", \"));\n    }\n\n    @Test\n    void singleElement() {\n        assertEquals(\"7\", Joiner.join(new int[] { 7 }, \"-\"));\n    }\n\n    @Test\n    void emptyInputs() {\n        assertEquals(\"\", Joiner.join(new int[] {}, \"-\"));\n        assertEquals(\"\", Joiner.join(null, \"-\"));\n    }\n\n    @Test\n    void handlesZeroAndNegative() {\n        assertEquals(\"0--5\", Joiner.join(new int[] { 0, -5 }, \"-\"));\n    }\n}\n"
+        }
+      ],
+      "solution": [
+        {
+          "name": "Joiner.java",
+          "content": "public class Joiner {\n\n    public static String join(int[] values, String separator) {\n        if (values == null || values.length == 0) {\n            return \"\";\n        }\n        StringBuilder builder = new StringBuilder();\n        for (int i = 0; i < values.length; i++) {\n            if (i > 0) {\n                builder.append(separator);\n            }\n            builder.append(values[i]);\n        }\n        return builder.toString();\n    }\n}\n"
+        }
+      ],
+      "hints": [
+        "StringBuilder собирает строку эффективно, в отличие от конкатенации в цикле",
+        "Разделитель добавляйте перед элементом, начиная со второго: if (i > 0)",
+        "builder.append(int) сам преобразует число в текст"
+      ],
+      "explanation": "StringBuilder — стандартный способ сборки строки в цикле. Обратите внимание на проверку i > 0: без неё строка начнётся с разделителя."
+    },
+    {
+      "id": "m05-b1-bank-account-logic",
+      "kind": "big",
+      "title": "Большая задача: логика счёта с историей операций",
+      "statement": "Реализуйте счёт с операциями пополнения и списания, который ведёт историю и умеет отдавать отчёт.\n\nПравила:\n- Пополнение увеличивает баланс и записывает операцию с типом INCOME.\n- Списание уменьшает баланс и записывает WITHDRAW, но только если средств достаточно.\n- Недостаточно средств → операция НЕ выполняется, возвращается false.\n- История хранит операции в порядке добавления.\n\nДополнительно: report() возвращает строку со всеми операциями через перевод строки в формате \"INCOME +100\" или \"WITHDRAW -50\".",
+      "requirements": [
+        "Класс AccountLog с конструктором AccountLog(int initialBalance)",
+        "Метод deposit(int amount) — вернуть true, если сумма больше 0",
+        "Метод withdraw(int amount) — вернуть true только при достаточном балансе",
+        "Метод balance() — текущий баланс",
+        "Метод historySize() — число выполненных операций",
+        "Метод report() — операции через \\n в формате \"INCOME +N\" / \"WITHDRAW -N\"",
+        "Нулевые и отрицательные суммы отклоняются, баланс не меняется",
+        "Запрещены System.out и Thread.sleep"
+      ],
+      "files": [
+        {
+          "name": "AccountLog.java",
+          "content": "public class AccountLog {\n\n    private int balance;\n    private int[] amounts = new int[0];\n    private boolean[] incomes = new boolean[0];\n\n    public AccountLog(int initialBalance) {\n        this.balance = initialBalance;\n    }\n\n    public boolean deposit(int amount) {\n        // TODO\n        return false;\n    }\n\n    public boolean withdraw(int amount) {\n        // TODO\n        return false;\n    }\n\n    public int balance() {\n        return balance;\n    }\n\n    public int historySize() {\n        return amounts.length;\n    }\n\n    public String report() {\n        // TODO\n        return \"\";\n    }\n\n    private void record(int amount, boolean income) {\n        int[] nextAmounts = new int[amounts.length + 1];\n        boolean[] nextFlags = new boolean[amounts.length + 1];\n        for (int i = 0; i < amounts.length; i++) {\n            nextAmounts[i] = amounts[i];\n            nextFlags[i] = incomes[i];\n        }\n        nextAmounts[amounts.length] = amount;\n        nextFlags[amounts.length] = income;\n        amounts = nextAmounts;\n        incomes = nextFlags;\n    }\n}\n"
+        }
+      ],
+      "visibleTests": [
+        {
+          "name": "AccountLogVisibleTest.java",
+          "content": "import org.junit.jupiter.api.Test;\nimport static org.junit.jupiter.api.Assertions.*;\n\npublic class AccountLogVisibleTest {\n\n    @Test\n    void depositIncreasesBalance() {\n        AccountLog account = new AccountLog(100);\n        assertTrue(account.deposit(50));\n        assertEquals(150, account.balance());\n    }\n}\n"
+        }
+      ],
+      "tests": [
+        {
+          "filename": "AccountLogHiddenTest.java",
+          "content": "import org.junit.jupiter.api.Test;\nimport static org.junit.jupiter.api.Assertions.*;\n\npublic class AccountLogHiddenTest {\n\n    @Test\n    void depositAndWithdraw() {\n        AccountLog a = new AccountLog(100);\n        assertTrue(a.deposit(50));\n        assertEquals(150, a.balance());\n        assertTrue(a.withdraw(30));\n        assertEquals(120, a.balance());\n    }\n\n    @Test\n    void insufficientFundsRejected() {\n        AccountLog a = new AccountLog(100);\n        assertFalse(a.withdraw(101));\n        assertEquals(100, a.balance());\n        assertEquals(0, a.historySize());\n    }\n\n    @Test\n    void exactBalanceAllowed() {\n        AccountLog a = new AccountLog(100);\n        assertTrue(a.withdraw(100));\n        assertEquals(0, a.balance());\n    }\n\n    @Test\n    void nonPositiveAmountsRejected() {\n        AccountLog a = new AccountLog(100);\n        assertFalse(a.deposit(0));\n        assertFalse(a.deposit(-5));\n        assertFalse(a.withdraw(0));\n        assertEquals(100, a.balance());\n        assertEquals(0, a.historySize());\n    }\n\n    @Test\n    void reportFormat() {\n        AccountLog a = new AccountLog(0);\n        a.deposit(100);\n        a.withdraw(50);\n        assertEquals(\"INCOME +100\\nWITHDRAW -50\", a.report());\n    }\n\n    @Test\n    void emptyReport() {\n        assertEquals(\"\", new AccountLog(10).report());\n    }\n}\n"
+        }
+      ],
+      "solution": [
+        {
+          "name": "AccountLog.java",
+          "content": "public class AccountLog {\n\n    private int balance;\n    private int[] amounts = new int[0];\n    private boolean[] incomes = new boolean[0];\n\n    public AccountLog(int initialBalance) {\n        this.balance = initialBalance;\n    }\n\n    public boolean deposit(int amount) {\n        if (amount <= 0) {\n            return false;\n        }\n        balance += amount;\n        record(amount, true);\n        return true;\n    }\n\n    public boolean withdraw(int amount) {\n        if (amount <= 0 || amount > balance) {\n            return false;\n        }\n        balance -= amount;\n        record(amount, false);\n        return true;\n    }\n\n    public int balance() {\n        return balance;\n    }\n\n    public int historySize() {\n        return amounts.length;\n    }\n\n    public String report() {\n        StringBuilder builder = new StringBuilder();\n        for (int i = 0; i < amounts.length; i++) {\n            if (i > 0) {\n                builder.append('\\n');\n            }\n            builder.append(incomes[i] ? \"INCOME\" : \"WITHDRAW\");\n            builder.append(incomes[i] ? \" +\" : \" -\");\n            builder.append(amounts[i]);\n        }\n        return builder.toString();\n    }\n\n    private void record(int amount, boolean income) {\n        int[] nextAmounts = new int[amounts.length + 1];\n        boolean[] nextFlags = new boolean[amounts.length + 1];\n        for (int i = 0; i < amounts.length; i++) {\n            nextAmounts[i] = amounts[i];\n            nextFlags[i] = incomes[i];\n        }\n        nextAmounts[amounts.length] = amount;\n        nextFlags[amounts.length] = income;\n        amounts = nextAmounts;\n        incomes = nextFlags;\n    }\n}\n"
+        }
+      ],
+      "hints": [
+        "Сначала проверьте сумму, потом меняйте баланс — иначе состояние испортится при отказе",
+        "record уже написан: он добавляет операцию в массивы, расширяя их вручную",
+        "В report используйте StringBuilder и добавляйте перевод строки перед элементом, начиная со второго",
+        "Тип операции определяет и слово (INCOME/WITHDRAW), и знак в отчёте"
+      ],
+      "explanation": "Первая задача с состоянием: поля, история, откат при ошибке. Обратите внимание на порядок «сначала проверить, потом изменить» — именно он защищает от порчи баланса, и hidden-тест проверяет, что при отказе история не растёт."
+    }
+  ]
 }

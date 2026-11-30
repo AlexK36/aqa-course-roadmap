@@ -123,6 +123,18 @@ Big-задача собирает всё вместе: модель перево
 
 Всё это — модули 1–2. Дальше начинается техника.
 
+## Документация и видео
+
+Техники нужно не только знать, но и уметь найти в первоисточнике. На собеседовании часто спрашивают «по ISTQB» — откройте силлабус хотя бы один раз.
+
+| Тип | Ресурс |
+|---|---|
+| Стандарт | [ISTQB Certified Tester Foundation Level — syllabus](https://www.istqb.org/certifications/certified-tester-foundation-level) |
+| Книга | [Lee Copeland, *A Practitioner's Guide to Software Test Design*](https://www.istqb.org) — классика по техникам |
+| Статья | [Martin Fowler: TestPyramid](https://martinfowler.com/articles/practical-test-pyramid.html) — куда лягут автотесты позже |
+
+@video HJPF5qJx7jg Тестировщик с нуля. Урок 9: классы эквивалентности и граничные значения — Artsiom Rusau QA Life. После просмотра примените обе техники к требованиям стенда курса.
+
 ## Чек-лист выхода из модуля
 
 - [ ] Могу объяснить разницу между тестированием и отладкой без терминов «проверка» и «поиск багов».

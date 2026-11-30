@@ -7,5 +7,323 @@
   "gradeTarget": "Middle",
   "weekLabel": "Неделя 14",
   "hours": 6,
-  "tasks": []
+  "tasks": [
+    {
+      "id": "m14-q1-wsdl",
+      "kind": "question",
+      "title": "WSDL",
+      "prompt": "Зачем WSDL, если XML и так читается?",
+      "options": [
+        {
+          "text": "WSDL — контракт: операции, типы, адрес. Без него не собрать клиент и не проверить обязательные поля",
+          "correct": true
+        },
+        {
+          "text": "WSDL нужен только REST",
+          "correct": false
+        },
+        {
+          "text": "WSDL заменяет HTTP",
+          "correct": false
+        },
+        {
+          "text": "WSDL — лог сервера",
+          "correct": false
+        }
+      ],
+      "explanation": "SOAP UI строит запросы из WSDL. Это аналог OpenAPI для SOAP."
+    },
+    {
+      "id": "m14-q2-fault",
+      "kind": "question",
+      "title": "Fault",
+      "prompt": "Почему HTTP 200 не значит успех SOAP?",
+      "options": [
+        {
+          "text": "Fault часто едет в теле при 200 или 500 — смотрят элемент Fault, не только код",
+          "correct": true
+        },
+        {
+          "text": "SOAP не использует HTTP",
+          "correct": false
+        },
+        {
+          "text": "200 всегда успех",
+          "correct": false
+        },
+        {
+          "text": "Fault бывает только при 404",
+          "correct": false
+        }
+      ],
+      "explanation": "Классический дефект новичка: assert status 200 и не смотреть Body."
+    },
+    {
+      "id": "m14-q3-ns",
+      "kind": "question",
+      "title": "Неймспейсы",
+      "prompt": "Что будет при неверном xmlns?",
+      "options": [
+        {
+          "text": "Сервер не узнает операцию — ошибка контракта, не «опечатка в id»",
+          "correct": true
+        },
+        {
+          "text": "Неймспейсы игнорируются",
+          "correct": false
+        },
+        {
+          "text": "XML без xmlns запрещён браузером",
+          "correct": false
+        },
+        {
+          "text": "Это влияет только на JSON",
+          "correct": false
+        }
+      ],
+      "explanation": "Префиксы bank: и soapenv: обязаны совпасть с xmlns."
+    },
+    {
+      "id": "m14-q4-envelope",
+      "kind": "question",
+      "title": "Конверт",
+      "prompt": "Где полезная нагрузка SOAP?",
+      "options": [
+        {
+          "text": "Body; Header — служебное (безопасность, трассировка)",
+          "correct": true
+        },
+        {
+          "text": "Только Header",
+          "correct": false
+        },
+        {
+          "text": "В URL query",
+          "correct": false
+        },
+        {
+          "text": "В cookie",
+          "correct": false
+        }
+      ],
+      "explanation": "GetAccountBalance живёт в Body. WS-Security — в Header."
+    },
+    {
+      "id": "m14-q5-tool",
+      "kind": "question",
+      "title": "SOAP UI",
+      "prompt": "Зачем SOAP UI, если есть Java-клиент?",
+      "options": [
+        {
+          "text": "Исследовать WSDL руками, посмотреть конверт, быстро сменить поле до автоматизации",
+          "correct": true
+        },
+        {
+          "text": "SOAP UI запрещено в банках",
+          "correct": false
+        },
+        {
+          "text": "Он заменяет все автотесты",
+          "correct": false
+        },
+        {
+          "text": "Только для REST",
+          "correct": false
+        }
+      ],
+      "explanation": "Сначала инструмент исследования, потом стабильный тест на Java."
+    },
+    {
+      "id": "m14-s1-fault",
+      "kind": "small",
+      "title": "Практика: найти Fault",
+      "statement": "XML содержит Fault если есть подстрока <Fault или <soap:Fault или <soapenv:Fault (без учёта регистра).",
+      "requirements": [
+        "boolean hasFault(String xml)",
+        "null → false"
+      ],
+      "hints": [
+        "toLowerCase и contains",
+        ":fault поймает soapenv:Fault"
+      ],
+      "explanation": "Грубая, но рабочая проверка до xpath с неймспейсами.",
+      "files": [
+        {
+          "name": "SoapFault.java",
+          "content": "public class SoapFault {\n\n    public static boolean hasFault(String xml) {\n        return false;\n    }\n}\n"
+        }
+      ],
+      "visibleTests": [
+        {
+          "name": "SoapFaultVisibleTest.java",
+          "content": "import org.junit.jupiter.api.Test;\nimport static org.junit.jupiter.api.Assertions.*;\n\npublic class SoapFaultVisibleTest {\n\n    @Test\n    void detects() {\n        assertTrue(SoapFault.hasFault(\"<soapenv:Fault><faultstring>x</faultstring></soapenv:Fault>\"));\n    }\n}\n"
+        }
+      ],
+      "tests": [
+        {
+          "filename": "SoapFaultHiddenTest.java",
+          "content": "import org.junit.jupiter.api.Test;\nimport static org.junit.jupiter.api.Assertions.*;\n\npublic class SoapFaultHiddenTest {\n\n    @Test\n    void noFault() {\n        assertFalse(SoapFault.hasFault(\"<Body><balance>1</balance></Body>\"));\n        assertFalse(SoapFault.hasFault(null));\n        assertTrue(SoapFault.hasFault(\"<Fault/>\"));\n    }\n}\n"
+        }
+      ],
+      "solution": [
+        {
+          "name": "SoapFault.java",
+          "content": "public class SoapFault {\n\n    public static boolean hasFault(String xml) {\n        if (xml == null) {\n            return false;\n        }\n        String lower = xml.toLowerCase();\n        return lower.contains(\"<fault\") || lower.contains(\":fault\");\n    }\n}\n"
+        }
+      ]
+    },
+    {
+      "id": "m14-s2-body-op",
+      "kind": "small",
+      "title": "Практика: имя операции в Body",
+      "statement": "Найдите первое имя тега внутри <Body>...</Body> (без префикса неймспейса). Пример: <Body><bank:GetAccountBalance> → GetAccountBalance. Нет Body → \"\".",
+      "requirements": [
+        "String operation(String xml)"
+      ],
+      "hints": [
+        "Найдите <Body, затем следующий тег",
+        "Отбросьте префикс до двоеточия"
+      ],
+      "explanation": "Имя операции — первое, что сверяют с WSDL.",
+      "files": [
+        {
+          "name": "SoapOp.java",
+          "content": "public class SoapOp {\n\n    public static String operation(String xml) {\n        return \"\";\n    }\n}\n"
+        }
+      ],
+      "visibleTests": [
+        {
+          "name": "SoapOpVisibleTest.java",
+          "content": "import org.junit.jupiter.api.Test;\nimport static org.junit.jupiter.api.Assertions.*;\n\npublic class SoapOpVisibleTest {\n\n    @Test\n    void reads() {\n        assertEquals(\"GetAccountBalance\", SoapOp.operation(\"<Envelope><Body><bank:GetAccountBalance/></Body></Envelope>\"));\n    }\n}\n"
+        }
+      ],
+      "tests": [
+        {
+          "filename": "SoapOpHiddenTest.java",
+          "content": "import org.junit.jupiter.api.Test;\nimport static org.junit.jupiter.api.Assertions.*;\n\npublic class SoapOpHiddenTest {\n\n    @Test\n    void missing() {\n        assertEquals(\"\", SoapOp.operation(\"<Envelope/>\"));\n        assertEquals(\"Ping\", SoapOp.operation(\"<Body><Ping /></Body>\"));\n    }\n}\n"
+        }
+      ],
+      "solution": [
+        {
+          "name": "SoapOp.java",
+          "content": "public class SoapOp {\n\n    public static String operation(String xml) {\n        if (xml == null) {\n            return \"\";\n        }\n        String lower = xml.toLowerCase();\n        int body = lower.indexOf(\"<body\");\n        if (body < 0) {\n            return \"\";\n        }\n        int inner = xml.indexOf('>', body);\n        if (inner < 0) {\n            return \"\";\n        }\n        int next = xml.indexOf('<', inner + 1);\n        if (next < 0) {\n            return \"\";\n        }\n        int end = xml.indexOf('>', next);\n        if (end < 0) {\n            return \"\";\n        }\n        String tag = xml.substring(next + 1, end).trim();\n        if (tag.startsWith(\"/\")) {\n            return \"\";\n        }\n        int space = tag.indexOf(' ');\n        if (space > 0) {\n            tag = tag.substring(0, space);\n        }\n        int colon = tag.indexOf(':');\n        return colon >= 0 ? tag.substring(colon + 1) : tag;\n    }\n}\n"
+        }
+      ]
+    },
+    {
+      "id": "m14-s3-ns",
+      "kind": "small",
+      "title": "Практика: xmlns",
+      "statement": "Есть ли объявление xmlns:prefix=\"uri\". has(xml, prefix, uri) true если встречается xmlns:prefix=\"uri\" или xmlns:prefix='uri'.",
+      "requirements": [
+        "boolean has(String xml, String prefix, String uri)"
+      ],
+      "hints": [
+        "Две формы кавычек"
+      ],
+      "explanation": "Неверный URI неймспейса — частая причина «сервис не видит операцию».",
+      "files": [
+        {
+          "name": "SoapNs.java",
+          "content": "public class SoapNs {\n\n    public static boolean has(String xml, String prefix, String uri) {\n        return false;\n    }\n}\n"
+        }
+      ],
+      "visibleTests": [
+        {
+          "name": "SoapNsVisibleTest.java",
+          "content": "import org.junit.jupiter.api.Test;\nimport static org.junit.jupiter.api.Assertions.*;\n\npublic class SoapNsVisibleTest {\n\n    @Test\n    void finds() {\n        assertTrue(SoapNs.has(\"<x xmlns:bank=\\\"http://bank\\\">\", \"bank\", \"http://bank\"));\n    }\n}\n"
+        }
+      ],
+      "tests": [
+        {
+          "filename": "SoapNsHiddenTest.java",
+          "content": "import org.junit.jupiter.api.Test;\nimport static org.junit.jupiter.api.Assertions.*;\n\npublic class SoapNsHiddenTest {\n\n    @Test\n    void no() {\n        assertFalse(SoapNs.has(\"<x xmlns:bank=\\\"http://other\\\">\", \"bank\", \"http://bank\"));\n        assertFalse(SoapNs.has(null, \"a\", \"b\"));\n    }\n\n    @Test\n    void findsDoubleQuotes() {\n        assertTrue(SoapNs.has(\"<x xmlns:bank=\\\"http://bank\\\">\", \"bank\", \"http://bank\"));\n        assertTrue(SoapNs.has(\"<x xmlns:bank='http://bank'>\", \"bank\", \"http://bank\"));\n    }\n}\n"
+        }
+      ],
+      "solution": [
+        {
+          "name": "SoapNs.java",
+          "content": "public class SoapNs {\n\n    public static boolean has(String xml, String prefix, String uri) {\n        if (xml == null || prefix == null || uri == null) {\n            return false;\n        }\n        String quoted = \"xmlns:\" + prefix + \"=\" + '\"' + uri + '\"';\n        String single = \"xmlns:\" + prefix + \"=\" + \"'\" + uri + \"'\";\n        return xml.contains(quoted) || xml.contains(single);\n    }\n}\n"
+        }
+      ]
+    },
+    {
+      "id": "m14-s4-build",
+      "kind": "small",
+      "title": "Практика: собрать GetAccountBalance",
+      "statement": "build(accountId) возвращает конверт с тегом <bank:GetAccountBalance><bank:accountId>ID</bank:accountId></bank:GetAccountBalance> внутри Body. id экранируйте: < → &lt;, > → &gt;, & → &amp;.",
+      "requirements": [
+        "String build(String accountId)",
+        "null id → IllegalArgumentException"
+      ],
+      "hints": [
+        "Экранируйте &, потом < и >",
+        "Неймспейс bank как в теории"
+      ],
+      "explanation": "Шаблон конверта плюс экранирование — минимум безопасного SOAP-клиента.",
+      "files": [
+        {
+          "name": "SoapBuild.java",
+          "content": "public class SoapBuild {\n\n    public static String build(String accountId) {\n        return \"\";\n    }\n}\n"
+        }
+      ],
+      "visibleTests": [
+        {
+          "name": "SoapBuildVisibleTest.java",
+          "content": "import org.junit.jupiter.api.Test;\nimport static org.junit.jupiter.api.Assertions.*;\n\npublic class SoapBuildVisibleTest {\n\n    @Test\n    void containsId() {\n        assertTrue(SoapBuild.build(\"ACC-1\").contains(\"ACC-1\"));\n    }\n}\n"
+        }
+      ],
+      "tests": [
+        {
+          "filename": "SoapBuildHiddenTest.java",
+          "content": "import org.junit.jupiter.api.Test;\nimport static org.junit.jupiter.api.Assertions.*;\n\npublic class SoapBuildHiddenTest {\n\n    @Test\n    void escapeAndNs() {\n        String xml = SoapBuild.build(\"A&B<C>\");\n        assertTrue(xml.contains(\"A&amp;B&lt;C&gt;\"));\n        assertTrue(xml.contains(\"xmlns:bank=\\\"http://bank.example/soap\\\"\"));\n        assertThrows(IllegalArgumentException.class, () -> SoapBuild.build(null));\n    }\n}\n"
+        }
+      ],
+      "solution": [
+        {
+          "name": "SoapBuild.java",
+          "content": "public class SoapBuild {\n\n    public static String build(String accountId) {\n        if (accountId == null) {\n            throw new IllegalArgumentException(\"id\");\n        }\n        String id = accountId.replace(\"&\", \"&amp;\").replace(\"<\", \"&lt;\").replace(\">\", \"&gt;\");\n        return \"<soapenv:Envelope xmlns:soapenv=\\\"http://schemas.xmlsoap.org/soap/envelope/\\\" \"\n            + \"xmlns:bank=\\\"http://bank.example/soap\\\"><soapenv:Body>\"\n            + \"<bank:GetAccountBalance><bank:accountId>\" + id\n            + \"</bank:accountId></bank:GetAccountBalance></soapenv:Body></soapenv:Envelope>\";\n    }\n}\n"
+        }
+      ]
+    },
+    {
+      "id": "m14-b1-client",
+      "kind": "big",
+      "title": "Большая задача: разбор ответа баланса",
+      "statement": "parse(xml): если hasFault — \"FAULT\". Если нет accountId тега — \"BAD\". Иначе верните число из <bank:accountId> не нужно — баланс из <balance> или <bank:balance>. Нет числа — \"BAD\". Успех — строка числа (может быть 0).",
+      "requirements": [
+        "String parse(String xml)",
+        "null xml → BAD"
+      ],
+      "hints": [
+        "Сначала Fault, потом баланс",
+        "parseInt чтобы отсеять мусор"
+      ],
+      "explanation": "Клиент GetAccountBalance: успех / Fault / кривой XML — три ветки, которые обязаны быть в наборе.",
+      "files": [
+        {
+          "name": "SoapClient.java",
+          "content": "public class SoapClient {\n\n    public static String parse(String xml) {\n        return \"\";\n    }\n}\n"
+        }
+      ],
+      "visibleTests": [
+        {
+          "name": "SoapClientVisibleTest.java",
+          "content": "import org.junit.jupiter.api.Test;\nimport static org.junit.jupiter.api.Assertions.*;\n\npublic class SoapClientVisibleTest {\n\n    @Test\n    void reads() {\n        assertEquals(\"150\", SoapClient.parse(\"<Body><balance>150</balance></Body>\"));\n    }\n}\n"
+        }
+      ],
+      "tests": [
+        {
+          "filename": "SoapClientHiddenTest.java",
+          "content": "import org.junit.jupiter.api.Test;\nimport static org.junit.jupiter.api.Assertions.*;\n\npublic class SoapClientHiddenTest {\n\n    @Test\n    void faultAndBad() {\n        assertEquals(\"FAULT\", SoapClient.parse(\"<Fault><faultstring>x</faultstring></Fault>\"));\n        assertEquals(\"BAD\", SoapClient.parse(\"<Body/>\"));\n        assertEquals(\"0\", SoapClient.parse(\"<bank:balance>0</bank:balance>\"));\n        assertEquals(\"BAD\", SoapClient.parse(null));\n    }\n}\n"
+        }
+      ],
+      "solution": [
+        {
+          "name": "SoapClient.java",
+          "content": "public class SoapClient {\n\n    public static String parse(String xml) {\n        if (xml == null) {\n            return \"BAD\";\n        }\n        String lower = xml.toLowerCase();\n        if (lower.contains(\"<fault\") || lower.contains(\":fault\")) {\n            return \"FAULT\";\n        }\n        int tag = lower.indexOf(\"<balance\");\n        if (tag < 0) {\n            tag = lower.indexOf(\":balance\");\n            if (tag < 0) {\n                return \"BAD\";\n            }\n        }\n        int open = xml.indexOf('>', tag);\n        int close = xml.indexOf('<', open + 1);\n        if (open < 0 || close < 0) {\n            return \"BAD\";\n        }\n        String num = xml.substring(open + 1, close).trim();\n        if (num.isEmpty()) {\n            return \"BAD\";\n        }\n        try {\n            Integer.parseInt(num);\n            return num;\n        } catch (NumberFormatException error) {\n            return \"BAD\";\n        }\n    }\n}\n"
+        }
+      ]
+    }
+  ]
 }

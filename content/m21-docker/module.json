@@ -2,10 +2,347 @@
   "id": "m21-docker",
   "order": 21,
   "block": "Infra",
-  "title": "Docker: Dockerfile, compose, тесты в контейнере",
-  "goal": "Воспроизводимое окружение тестов: образы, слои, multi-stage build, compose для стенда.",
+  "title": "Docker: Dockerfile, compose, Selenoid",
+  "goal": "Воспроизводимое окружение тестов: образы, слои, compose-стенд и Selenoid как Grid в контейнерах.",
   "gradeTarget": "Middle",
   "weekLabel": "Неделя 21",
   "hours": 7,
-  "tasks": []
+  "tasks": [
+    {
+      "id": "m21-q1-image",
+      "kind": "question",
+      "title": "Образ",
+      "prompt": "Чем образ отличается от контейнера?",
+      "options": [
+        {
+          "text": "Образ — снимок слоёв; контейнер — запущенный экземпляр",
+          "correct": true
+        },
+        {
+          "text": "Синонимы",
+          "correct": false
+        },
+        {
+          "text": "Контейнер нельзя остановить",
+          "correct": false
+        },
+        {
+          "text": "Образ живёт только в CI",
+          "correct": false
+        }
+      ],
+      "explanation": "build делает образ, run — контейнер."
+    },
+    {
+      "id": "m21-q2-layers",
+      "kind": "question",
+      "title": "Слои образа и кэш сборки",
+      "prompt": "Почему COPY src после COPY gradle?",
+      "options": [
+        {
+          "text": "Кэш зависимостей не сбрасывается правкой теста",
+          "correct": true
+        },
+        {
+          "text": "Так требует JDK",
+          "correct": false
+        },
+        {
+          "text": "Порядок слоёв не важен",
+          "correct": false
+        },
+        {
+          "text": "COPY src должен быть первым",
+          "correct": false
+        }
+      ],
+      "explanation": "Инвалидация сверху вниз."
+    },
+    {
+      "id": "m21-q3-localhost",
+      "kind": "question",
+      "title": "localhost",
+      "prompt": "Почему BASE_URI=http://localhost:8080 ломается в compose?",
+      "options": [
+        {
+          "text": "localhost внутри контейнера — сам контейнер, сосед зовётся по имени сервиса",
+          "correct": true
+        },
+        {
+          "text": "localhost запрещён HTTP",
+          "correct": false
+        },
+        {
+          "text": "Нужен всегда 0.0.0.0",
+          "correct": false
+        },
+        {
+          "text": "Compose не имеет сети",
+          "correct": false
+        }
+      ],
+      "explanation": "http://app:8080 из сервиса tests."
+    },
+    {
+      "id": "m21-q4-secret",
+      "kind": "question",
+      "title": "Секреты в образе",
+      "prompt": "Почему ENV PASSWORD= в Dockerfile плохо?",
+      "options": [
+        {
+          "text": "Секрет попадает в историю слоёв навсегда",
+          "correct": true
+        },
+        {
+          "text": "Docker не поддерживает ENV",
+          "correct": false
+        },
+        {
+          "text": "Пароли должны быть в git",
+          "correct": false
+        },
+        {
+          "text": "Это быстрее",
+          "correct": false
+        }
+      ],
+      "explanation": "Передавайте runtime -e / CI variables."
+    },
+    {
+      "id": "m21-q5-ignore",
+      "kind": "question",
+      "title": ".dockerignore",
+      "prompt": "Что в .dockerignore?",
+      "options": [
+        {
+          "text": ".git, build/, .gradle — меньше контекст сборки",
+          "correct": true
+        },
+        {
+          "text": "Только исходники тестов",
+          "correct": false
+        },
+        {
+          "text": "Dockerfile сам себя",
+          "correct": false
+        },
+        {
+          "text": "Ничего нельзя игнорить",
+          "correct": false
+        }
+      ],
+      "explanation": "Иначе каждая сборка тащит гигабайты."
+    },
+    {
+      "id": "m21-q6-selenoid",
+      "kind": "question",
+      "title": "Selenoid",
+      "prompt": "Что такое Selenoid?",
+      "options": [
+        {
+          "text": "Selenium Grid на Docker: сессия браузера — контейнер по browsers.json",
+          "correct": true
+        },
+        {
+          "text": "Замена JUnit",
+          "correct": false
+        },
+        {
+          "text": "Облачный Allure",
+          "correct": false
+        },
+        {
+          "text": "Драйвер Firefox",
+          "correct": false
+        }
+      ],
+      "explanation": "Тот же remoteUrl, что в модуле 19, только нода — контейнер. Из сервиса tests хост — selenoid, не localhost."
+    },
+    {
+      "id": "m21-s1-cache-bust",
+      "kind": "small",
+      "title": "Практика: что сбросит кэш",
+      "statement": "bust(instructionIndexChanged, cachedUntil) — слой i и все после него сброшены, если i <= changed. busted(index, changed) true если index >= changed.",
+      "requirements": [
+        "boolean busted(int index, int changed)"
+      ],
+      "hints": [
+        "Слои после изменённого включительно"
+      ],
+      "explanation": "Поняли кэш — поняли, почему COPY src в конце.",
+      "files": [
+        {
+          "name": "LayerBust.java",
+          "content": "public class LayerBust {\n\n    public static boolean busted(int index, int changed) {\n        return false;\n    }\n}\n"
+        }
+      ],
+      "visibleTests": [
+        {
+          "name": "LayerBustVisibleTest.java",
+          "content": "import org.junit.jupiter.api.Test;\nimport static org.junit.jupiter.api.Assertions.*;\n\npublic class LayerBustVisibleTest {\n\n    @Test\n    void later() {\n        assertTrue(LayerBust.busted(4, 3));\n    }\n}\n"
+        }
+      ],
+      "tests": [
+        {
+          "filename": "LayerBustHiddenTest.java",
+          "content": "import org.junit.jupiter.api.Test;\nimport static org.junit.jupiter.api.Assertions.*;\n\npublic class LayerBustHiddenTest {\n\n    @Test\n    void earlierCached() {\n        assertFalse(LayerBust.busted(1, 3));\n        assertTrue(LayerBust.busted(3, 3));\n    }\n}\n"
+        }
+      ],
+      "solution": [
+        {
+          "name": "LayerBust.java",
+          "content": "public class LayerBust {\n\n    public static boolean busted(int index, int changed) {\n        return index >= changed;\n    }\n}\n"
+        }
+      ]
+    },
+    {
+      "id": "m21-s2-host",
+      "kind": "small",
+      "title": "Практика: имя хоста",
+      "statement": "resolve(fromService, url): если url содержит localhost или 127.0.0.1 и fromService не \"host\" → \"BAD\". Иначе \"OK\".",
+      "requirements": [
+        "String resolve(String fromService, String url)"
+      ],
+      "hints": [
+        "from host (ноут) localhost можно",
+        "из контейнера — нельзя"
+      ],
+      "explanation": "Самый частый баг compose в автотестах.",
+      "files": [
+        {
+          "name": "ComposeHost.java",
+          "content": "public class ComposeHost {\n\n    public static String resolve(String fromService, String url) {\n        return \"\";\n    }\n}\n"
+        }
+      ],
+      "visibleTests": [
+        {
+          "name": "ComposeHostVisibleTest.java",
+          "content": "import org.junit.jupiter.api.Test;\nimport static org.junit.jupiter.api.Assertions.*;\n\npublic class ComposeHostVisibleTest {\n\n    @Test\n    void serviceName() {\n        assertEquals(\"OK\", ComposeHost.resolve(\"tests\", \"http://app:8080\"));\n    }\n}\n"
+        }
+      ],
+      "tests": [
+        {
+          "filename": "ComposeHostHiddenTest.java",
+          "content": "import org.junit.jupiter.api.Test;\nimport static org.junit.jupiter.api.Assertions.*;\n\npublic class ComposeHostHiddenTest {\n\n    @Test\n    void localhostBad() {\n        assertEquals(\"BAD\", ComposeHost.resolve(\"tests\", \"http://localhost:8080\"));\n        assertEquals(\"OK\", ComposeHost.resolve(\"host\", \"http://localhost:8080\"));\n    }\n}\n"
+        }
+      ],
+      "solution": [
+        {
+          "name": "ComposeHost.java",
+          "content": "public class ComposeHost {\n\n    public static String resolve(String fromService, String url) {\n        if (url == null) return \"BAD\";\n        boolean loopback = url.contains(\"localhost\") || url.contains(\"127.0.0.1\");\n        if (loopback && (fromService == null || !fromService.equals(\"host\"))) {\n            return \"BAD\";\n        }\n        return \"OK\";\n    }\n}\n"
+        }
+      ]
+    },
+    {
+      "id": "m21-s3-ignore",
+      "kind": "small",
+      "title": "Практика: игнор контекста",
+      "statement": "ignored(path) true для .git, build/, .gradle, .idea (префикс или равенство).",
+      "requirements": [
+        "boolean ignored(String path)"
+      ],
+      "hints": [
+        "src не игнорим"
+      ],
+      "explanation": "Модель .dockerignore.",
+      "files": [
+        {
+          "name": "DockerIgnore.java",
+          "content": "public class DockerIgnore {\n\n    public static boolean ignored(String path) {\n        return false;\n    }\n}\n"
+        }
+      ],
+      "visibleTests": [
+        {
+          "name": "DockerIgnoreVisibleTest.java",
+          "content": "import org.junit.jupiter.api.Test;\nimport static org.junit.jupiter.api.Assertions.*;\n\npublic class DockerIgnoreVisibleTest {\n\n    @Test\n    void git() {\n        assertTrue(DockerIgnore.ignored(\".git/HEAD\"));\n    }\n}\n"
+        }
+      ],
+      "tests": [
+        {
+          "filename": "DockerIgnoreHiddenTest.java",
+          "content": "import org.junit.jupiter.api.Test;\nimport static org.junit.jupiter.api.Assertions.*;\n\npublic class DockerIgnoreHiddenTest {\n\n    @Test\n    void srcKept() {\n        assertFalse(DockerIgnore.ignored(\"src/test/java/A.java\"));\n        assertTrue(DockerIgnore.ignored(\"build/libs/app.jar\"));\n        assertTrue(DockerIgnore.ignored(\".gradle/caches\"));\n    }\n}\n"
+        }
+      ],
+      "solution": [
+        {
+          "name": "DockerIgnore.java",
+          "content": "public class DockerIgnore {\n\n    public static boolean ignored(String path) {\n        if (path == null) return false;\n        String p = path.replace('\\\\', '/');\n        return p.equals(\".git\") || p.startsWith(\".git/\")\n            || p.equals(\"build\") || p.startsWith(\"build/\")\n            || p.contains(\"/.gradle/\") || p.startsWith(\".gradle\")\n            || p.startsWith(\".idea\");\n    }\n}\n"
+        }
+      ]
+    },
+    {
+      "id": "m21-s4-ports",
+      "kind": "small",
+      "title": "Практика: конфликт портов",
+      "statement": "conflict(a, b) true если пересекаются host-порты (строки \"8080:80\" — host это до двоеточия).",
+      "requirements": [
+        "boolean conflict(String bindA, String bindB)"
+      ],
+      "hints": [
+        "Сравнивайте host-порт, не container"
+      ],
+      "explanation": "Два сервиса на 8080 хоста не поднимутся.",
+      "files": [
+        {
+          "name": "PortBind.java",
+          "content": "public class PortBind {\n\n    public static boolean conflict(String bindA, String bindB) {\n        return false;\n    }\n}\n"
+        }
+      ],
+      "visibleTests": [
+        {
+          "name": "PortBindVisibleTest.java",
+          "content": "import org.junit.jupiter.api.Test;\nimport static org.junit.jupiter.api.Assertions.*;\n\npublic class PortBindVisibleTest {\n\n    @Test\n    void same() {\n        assertTrue(PortBind.conflict(\"8080:80\", \"8080:8080\"));\n    }\n}\n"
+        }
+      ],
+      "tests": [
+        {
+          "filename": "PortBindHiddenTest.java",
+          "content": "import org.junit.jupiter.api.Test;\nimport static org.junit.jupiter.api.Assertions.*;\n\npublic class PortBindHiddenTest {\n\n    @Test\n    void different() {\n        assertFalse(PortBind.conflict(\"8080:80\", \"8081:80\"));\n        assertFalse(PortBind.conflict(null, \"1:1\"));\n    }\n\n    @Test\n    void sameHostPortConflicts() {\n        assertTrue(PortBind.conflict(\"8080:80\", \"8080:8080\"));\n    }\n}\n"
+        }
+      ],
+      "solution": [
+        {
+          "name": "PortBind.java",
+          "content": "public class PortBind {\n\n    public static boolean conflict(String bindA, String bindB) {\n        return host(bindA).equals(host(bindB)) && !host(bindA).isEmpty();\n    }\n\n    private static String host(String bind) {\n        if (bind == null) return \"\";\n        int c = bind.indexOf(':');\n        return c < 0 ? bind.trim() : bind.substring(0, c).trim();\n    }\n}\n"
+        }
+      ]
+    },
+    {
+      "id": "m21-b1-stand",
+      "kind": "big",
+      "title": "Большая задача: валидатор стенда",
+      "statement": "valid(servicesCsv, baseUri, fromService): сервисы через запятую должны включать app и tests. baseUri не localhost если fromService=tests. Пустой список → false.",
+      "requirements": [
+        "boolean valid(String services, String baseUri, String fromService)"
+      ],
+      "hints": [
+        "Скопируйте правило localhost из ComposeHost — класса нет рядом"
+      ],
+      "explanation": "Стенд валиден: есть app и tests, URI для контейнера не loopback.",
+      "files": [
+        {
+          "name": "ComposeStand.java",
+          "content": "public class ComposeStand {\n\n    public static boolean valid(String services, String baseUri, String fromService) {\n        return false;\n    }\n}\n"
+        }
+      ],
+      "visibleTests": [
+        {
+          "name": "ComposeStandVisibleTest.java",
+          "content": "import org.junit.jupiter.api.Test;\nimport static org.junit.jupiter.api.Assertions.*;\n\npublic class ComposeStandVisibleTest {\n\n    @Test\n    void ok() {\n        assertTrue(ComposeStand.valid(\"app,db,tests\", \"http://app:8080\", \"tests\"));\n    }\n}\n"
+        }
+      ],
+      "tests": [
+        {
+          "filename": "ComposeStandHiddenTest.java",
+          "content": "import org.junit.jupiter.api.Test;\nimport static org.junit.jupiter.api.Assertions.*;\n\npublic class ComposeStandHiddenTest {\n\n    @Test\n    void bad() {\n        assertFalse(ComposeStand.valid(\"app,db\", \"http://app:8080\", \"tests\"));\n        assertFalse(ComposeStand.valid(\"app,tests\", \"http://localhost:8080\", \"tests\"));\n        assertTrue(ComposeStand.valid(\"tests, app\", \"http://app:8080\", \"tests\"));\n    }\n}\n"
+        }
+      ],
+      "solution": [
+        {
+          "name": "ComposeStand.java",
+          "content": "public class ComposeStand {\n\n    public static boolean valid(String services, String baseUri, String fromService) {\n        if (services == null || services.isBlank()) return false;\n        String bag = \",\" + services.replace(\" \", \"\") + \",\";\n        String lower = bag.toLowerCase();\n        if (!lower.contains(\",app,\") || !lower.contains(\",tests,\")) {\n            return false;\n        }\n        if (baseUri == null) return false;\n        boolean loopback = baseUri.contains(\"localhost\") || baseUri.contains(\"127.0.0.1\");\n        if (loopback && (fromService == null || !fromService.equals(\"host\"))) {\n            return false;\n        }\n        return true;\n    }\n}\n"
+        }
+      ]
+    }
+  ]
 }

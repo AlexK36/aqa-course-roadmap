@@ -7,5 +7,339 @@
   "gradeTarget": "Junior+",
   "weekLabel": "Неделя 7",
   "hours": 8,
-  "tasks": []
+  "tasks": [
+    {
+      "id": "m07-q1-wrapper",
+      "kind": "question",
+      "title": "Gradle Wrapper",
+      "prompt": "Зачем в репозиторий кладут `gradlew` и каталог `gradle/wrapper`?",
+      "options": [
+        {
+          "text": "Чтобы коллега и CI собрали проект той же версией Gradle без ручной установки",
+          "correct": true
+        },
+        {
+          "text": "Чтобы не коммитить исходники тестов",
+          "correct": false
+        },
+        {
+          "text": "Чтобы заменить JDK",
+          "correct": false
+        },
+        {
+          "text": "Это кэш зависимостей, его нельзя класть в git",
+          "correct": false
+        }
+      ],
+      "explanation": "Wrapper — скрипт плюс фиксированная версия дистрибутива Gradle. `./gradlew test` работает одинаково на ноутбуке и в CI. Кэш `.gradle/` в git не кладут."
+    },
+    {
+      "id": "m07-q2-configurations",
+      "kind": "question",
+      "title": "Конфигурации зависимостей",
+      "prompt": "Куда класть JUnit и куда — Jackson, если Jackson нужен и тестам, и прод-клиенту?",
+      "options": [
+        {
+          "text": "JUnit — testImplementation, Jackson — implementation",
+          "correct": true
+        },
+        {
+          "text": "Оба — implementation, так проще",
+          "correct": false
+        },
+        {
+          "text": "Оба — testImplementation, в проде библиотеки не нужны",
+          "correct": false
+        },
+        {
+          "text": "JUnit — implementation, иначе IDE не увидит аннотации",
+          "correct": false
+        }
+      ],
+      "explanation": "testImplementation не попадает в прод-classpath. Клиент API с Jackson живёт в main, значит implementation. JUnit в main — признак сломанной структуры."
+    },
+    {
+      "id": "m07-q3-lifecycle",
+      "kind": "question",
+      "title": "Жизненный цикл JUnit 5",
+      "prompt": "В классе два метода `@Test`. В каком порядке выполнятся хуки?",
+      "options": [
+        {
+          "text": "@BeforeAll один раз, затем для каждого теста @BeforeEach → @Test → @AfterEach, затем @AfterAll",
+          "correct": true
+        },
+        {
+          "text": "@BeforeAll перед каждым тестом",
+          "correct": false
+        },
+        {
+          "text": "@AfterAll сразу после первого теста",
+          "correct": false
+        },
+        {
+          "text": "Порядок методов не определён, хуки тоже",
+          "correct": false
+        }
+      ],
+      "explanation": "Хуки определены спецификацией. Неопределён только порядок самих @Test относительно друг друга — поэтому тесты не должны зависеть один от другого."
+    },
+    {
+      "id": "m07-q4-parameterized",
+      "kind": "question",
+      "title": "Параметризованные тесты",
+      "prompt": "Когда `@ParameterizedTest` + `@CsvSource` лучше пяти методов `@Test`?",
+      "options": [
+        {
+          "text": "Когда проверяется одно поведение на разных входах (границы, классы эквивалентности)",
+          "correct": true
+        },
+        {
+          "text": "Когда сценарии совершенно разные и читаются как отдельные истории",
+          "correct": false
+        },
+        {
+          "text": "Никогда: параметризация запрещена в JUnit 5",
+          "correct": false
+        },
+        {
+          "text": "Только для UI-тестов",
+          "correct": false
+        }
+      ],
+      "explanation": "Параметризация — исполняемые классы эквивалентности. Разные истории (логин, перевод, логаут) — разные тесты, не колонки CSV."
+    },
+    {
+      "id": "m07-q5-tags",
+      "kind": "question",
+      "title": "Теги и имена",
+      "prompt": "Как организовать набор, который CI гоняет на каждый merge request?",
+      "options": [
+        {
+          "text": "Пометить критичные тесты @Tag(\"smoke\") и фильтровать в Gradle/CI",
+          "correct": true
+        },
+        {
+          "text": "Назвать методы test1, test2, test3 — так проще фильтровать",
+          "correct": false
+        },
+        {
+          "text": "Положить smoke в src/main/java",
+          "correct": false
+        },
+        {
+          "text": "Завязать тесты порядком @Order, чтобы «дымовые» шли первыми",
+          "correct": false
+        }
+      ],
+      "explanation": "Теги — стандартный способ выбрать подмножество. Имена без префикса test, порядок @Order не заменяет изоляцию и не заменяет фильтр CI."
+    },
+    {
+      "id": "m07-s1-coordinate",
+      "kind": "small",
+      "title": "Практика: координата зависимости",
+      "statement": "Разберите строку Gradle/Maven `group:artifact:version`.\n\nМетод parse возвращает массив из трёх частей. Если двоеточий не ровно два или кусок пустой — верните массив длины 0.",
+      "requirements": [
+        "Класс DependencyCoordinate",
+        "Метод parse(String spec) возвращает String[] из трёх элементов либо пустой массив",
+        "null и пустая строка → пустой массив",
+        "Пробелы по краям каждого куска отбрасываются",
+        "Не используйте Stream API"
+      ],
+      "files": [
+        {
+          "name": "DependencyCoordinate.java",
+          "content": "public class DependencyCoordinate {\n\n    public static String[] parse(String spec) {\n        // TODO\n        return new String[0];\n    }\n}\n"
+        }
+      ],
+      "visibleTests": [
+        {
+          "name": "DependencyCoordinateVisibleTest.java",
+          "content": "import org.junit.jupiter.api.Test;\nimport static org.junit.jupiter.api.Assertions.*;\n\npublic class DependencyCoordinateVisibleTest {\n\n    @Test\n    void parsesJunit() {\n        assertArrayEquals(\n            new String[] { \"org.junit.jupiter\", \"junit-jupiter\", \"5.11.4\" },\n            DependencyCoordinate.parse(\"org.junit.jupiter:junit-jupiter:5.11.4\"));\n    }\n}\n"
+        }
+      ],
+      "tests": [
+        {
+          "filename": "DependencyCoordinateHiddenTest.java",
+          "content": "import org.junit.jupiter.api.Test;\nimport static org.junit.jupiter.api.Assertions.*;\n\npublic class DependencyCoordinateHiddenTest {\n\n    @Test\n    void parsesAndTrims() {\n        assertArrayEquals(\n            new String[] { \"com.fasterxml.jackson.core\", \"jackson-databind\", \"2.18.2\" },\n            DependencyCoordinate.parse(\" com.fasterxml.jackson.core : jackson-databind : 2.18.2 \"));\n    }\n\n    @Test\n    void rejectsBad() {\n        assertEquals(0, DependencyCoordinate.parse(null).length);\n        assertEquals(0, DependencyCoordinate.parse(\"\").length);\n        assertEquals(0, DependencyCoordinate.parse(\"only:two\").length);\n        assertEquals(0, DependencyCoordinate.parse(\"a:b:c:d\").length);\n        assertEquals(0, DependencyCoordinate.parse(\"a::c\").length);\n    }\n}\n"
+        }
+      ],
+      "solution": [
+        {
+          "name": "DependencyCoordinate.java",
+          "content": "public class DependencyCoordinate {\n\n    public static String[] parse(String spec) {\n        if (spec == null || spec.isBlank()) {\n            return new String[0];\n        }\n        String[] parts = spec.split(\":\", -1);\n        if (parts.length != 3) {\n            return new String[0];\n        }\n        String[] result = new String[3];\n        for (int i = 0; i < 3; i++) {\n            result[i] = parts[i].trim();\n            if (result[i].isEmpty()) {\n                return new String[0];\n            }\n        }\n        return result;\n    }\n}\n"
+        }
+      ],
+      "hints": [
+        "split(\":\", -1) сохраняет пустые куски — так вы поймаете a::c",
+        "Ровно три непустых куска после trim"
+      ],
+      "explanation": "Координата зависимости — строка с контрактом. Ломаный spec лучше отвергнуть, чем молча взять group=artifact."
+    },
+    {
+      "id": "m07-s2-lifecycle-order",
+      "kind": "small",
+      "title": "Практика: порядок хуков",
+      "statement": "Верните порядок вызовов JUnit 5 для класса с N методами @Test: BEFORE_ALL, затем для каждого теста BEFORE_EACH, TEST, AFTER_EACH, затем AFTER_ALL.\n\nСклейте имена через запятую. Если tests < 1 — пустая строка.",
+      "requirements": [
+        "Класс HookOrder, метод sequence(int tests) возвращает String",
+        "Имена строго: BEFORE_ALL, BEFORE_EACH, TEST, AFTER_EACH, AFTER_ALL",
+        "tests <= 0 → \"\""
+      ],
+      "files": [
+        {
+          "name": "HookOrder.java",
+          "content": "public class HookOrder {\n\n    public static String sequence(int tests) {\n        // TODO\n        return \"\";\n    }\n}\n"
+        }
+      ],
+      "visibleTests": [
+        {
+          "name": "HookOrderVisibleTest.java",
+          "content": "import org.junit.jupiter.api.Test;\nimport static org.junit.jupiter.api.Assertions.*;\n\npublic class HookOrderVisibleTest {\n\n    @Test\n    void oneTest() {\n        assertEquals(\"BEFORE_ALL,BEFORE_EACH,TEST,AFTER_EACH,AFTER_ALL\", HookOrder.sequence(1));\n    }\n}\n"
+        }
+      ],
+      "tests": [
+        {
+          "filename": "HookOrderHiddenTest.java",
+          "content": "import org.junit.jupiter.api.Test;\nimport static org.junit.jupiter.api.Assertions.*;\n\npublic class HookOrderHiddenTest {\n\n    @Test\n    void twoTests() {\n        assertEquals(\n            \"BEFORE_ALL,BEFORE_EACH,TEST,AFTER_EACH,BEFORE_EACH,TEST,AFTER_EACH,AFTER_ALL\",\n            HookOrder.sequence(2));\n    }\n\n    @Test\n    void zeroAndNegative() {\n        assertEquals(\"\", HookOrder.sequence(0));\n        assertEquals(\"\", HookOrder.sequence(-3));\n    }\n}\n"
+        }
+      ],
+      "solution": [
+        {
+          "name": "HookOrder.java",
+          "content": "public class HookOrder {\n\n    public static String sequence(int tests) {\n        if (tests < 1) {\n            return \"\";\n        }\n        StringBuilder builder = new StringBuilder(\"BEFORE_ALL\");\n        for (int i = 0; i < tests; i++) {\n            builder.append(\",BEFORE_EACH,TEST,AFTER_EACH\");\n        }\n        builder.append(\",AFTER_ALL\");\n        return builder.toString();\n    }\n}\n"
+        }
+      ],
+      "hints": [
+        "BEFORE_ALL и AFTER_ALL снаружи цикла по тестам",
+        "StringBuilder, как в модуле 5"
+      ],
+      "explanation": "Если порядок хуков путается, @BeforeEach «иногда» не сбрасывает стенд — и появляются флаки, которые списывают на JUnit."
+    },
+    {
+      "id": "m07-s3-csv-source",
+      "kind": "small",
+      "title": "Практика: разбор @CsvSource",
+      "statement": "Строка вида `17, false` — одна запись параметризованного теста: целое и булево через запятую.\n\nМетод validAge возвращает true, если число в диапазоне 18..65 включительно. Метод parseAge читает целое до запятой.",
+      "requirements": [
+        "Класс AgeCsv",
+        "parseAge(String row) — int до первой запятой, trim; мусор → IllegalArgumentException",
+        "expectedValid(String row) — булево после запятой: true/false без учёта регистра",
+        "matches(String row) — parseAge в [18, 65] совпадает с expectedValid",
+        "null/пустая строка / нет запятой → IllegalArgumentException"
+      ],
+      "files": [
+        {
+          "name": "AgeCsv.java",
+          "content": "public class AgeCsv {\n\n    public static int parseAge(String row) {\n        // TODO\n        return 0;\n    }\n\n    public static boolean expectedValid(String row) {\n        // TODO\n        return false;\n    }\n\n    public static boolean matches(String row) {\n        int age = parseAge(row);\n        boolean valid = age >= 18 && age <= 65;\n        return valid == expectedValid(row);\n    }\n}\n"
+        }
+      ],
+      "visibleTests": [
+        {
+          "name": "AgeCsvVisibleTest.java",
+          "content": "import org.junit.jupiter.api.Test;\nimport static org.junit.jupiter.api.Assertions.*;\n\npublic class AgeCsvVisibleTest {\n\n    @Test\n    void adultRowMatches() {\n        assertTrue(AgeCsv.matches(\"30, true\"));\n    }\n}\n"
+        }
+      ],
+      "tests": [
+        {
+          "filename": "AgeCsvHiddenTest.java",
+          "content": "import org.junit.jupiter.api.Test;\nimport static org.junit.jupiter.api.Assertions.*;\n\npublic class AgeCsvHiddenTest {\n\n    @Test\n    void boundaries() {\n        assertTrue(AgeCsv.matches(\"18, true\"));\n        assertTrue(AgeCsv.matches(\"65, true\"));\n        assertTrue(AgeCsv.matches(\"17, false\"));\n        assertTrue(AgeCsv.matches(\"66, false\"));\n        assertFalse(AgeCsv.matches(\"18, false\"));\n    }\n\n    @Test\n    void parsePieces() {\n        assertEquals(17, AgeCsv.parseAge(\" 17 , FALSE \"));\n        assertFalse(AgeCsv.expectedValid(\"17, FALSE\"));\n    }\n\n    @Test\n    void badInput() {\n        assertThrows(IllegalArgumentException.class, () -> AgeCsv.parseAge(null));\n        assertThrows(IllegalArgumentException.class, () -> AgeCsv.parseAge(\"no-comma\"));\n        assertThrows(IllegalArgumentException.class, () -> AgeCsv.expectedValid(\"1, maybe\"));\n    }\n}\n"
+        }
+      ],
+      "solution": [
+        {
+          "name": "AgeCsv.java",
+          "content": "public class AgeCsv {\n\n    public static int parseAge(String row) {\n        String[] parts = split(row);\n        try {\n            return Integer.parseInt(parts[0]);\n        } catch (NumberFormatException error) {\n            throw new IllegalArgumentException(\"not an int\");\n        }\n    }\n\n    public static boolean expectedValid(String row) {\n        String[] parts = split(row);\n        String flag = parts[1].toLowerCase();\n        if (flag.equals(\"true\")) {\n            return true;\n        }\n        if (flag.equals(\"false\")) {\n            return false;\n        }\n        throw new IllegalArgumentException(\"not a boolean\");\n    }\n\n    public static boolean matches(String row) {\n        int age = parseAge(row);\n        boolean valid = age >= 18 && age <= 65;\n        return valid == expectedValid(row);\n    }\n\n    private static String[] split(String row) {\n        if (row == null) {\n            throw new IllegalArgumentException(\"empty\");\n        }\n        int comma = row.indexOf(',');\n        if (comma < 0) {\n            throw new IllegalArgumentException(\"no comma\");\n        }\n        String left = row.substring(0, comma).trim();\n        String right = row.substring(comma + 1).trim();\n        if (left.isEmpty() || right.isEmpty()) {\n            throw new IllegalArgumentException(\"empty part\");\n        }\n        return new String[] { left, right };\n    }\n}\n"
+        }
+      ],
+      "hints": [
+        "indexOf(',') надёжнее split, если значений ровно два",
+        "Булево сравнивайте после toLowerCase"
+      ],
+      "explanation": "CsvSource — это данные. Задание учит читать их так же внимательно, как assertion: границы 18 и 65 должны совпадать с колонкой expected."
+    },
+    {
+      "id": "m07-s4-report",
+      "kind": "small",
+      "title": "Практика: отчёт прогона",
+      "statement": "По числам passed, failed, skipped посчитайте процент успешных среди запущенных (passed+failed). Skipped в знаменатель не входит.\n\nОкругление вниз до целого. Если ничего не запускалось — 0.",
+      "requirements": [
+        "Класс RunReport",
+        "passRate(int passed, int failed, int skipped) → int 0..100",
+        "hasFailures(int failed) → true если failed > 0",
+        "Отрицательные входы считайте как 0"
+      ],
+      "files": [
+        {
+          "name": "RunReport.java",
+          "content": "public class RunReport {\n\n    public static int passRate(int passed, int failed, int skipped) {\n        // TODO\n        return 0;\n    }\n\n    public static boolean hasFailures(int failed) {\n        return failed > 0;\n    }\n}\n"
+        }
+      ],
+      "visibleTests": [
+        {
+          "name": "RunReportVisibleTest.java",
+          "content": "import org.junit.jupiter.api.Test;\nimport static org.junit.jupiter.api.Assertions.*;\n\npublic class RunReportVisibleTest {\n\n    @Test\n    void allPassed() {\n        assertEquals(100, RunReport.passRate(4, 0, 1));\n    }\n}\n"
+        }
+      ],
+      "tests": [
+        {
+          "filename": "RunReportHiddenTest.java",
+          "content": "import org.junit.jupiter.api.Test;\nimport static org.junit.jupiter.api.Assertions.*;\n\npublic class RunReportHiddenTest {\n\n    @Test\n    void skippedExcluded() {\n        assertEquals(50, RunReport.passRate(1, 1, 8));\n    }\n\n    @Test\n    void nothingRan() {\n        assertEquals(0, RunReport.passRate(0, 0, 5));\n        assertEquals(0, RunReport.passRate(0, 0, 0));\n    }\n\n    @Test\n    void roundsDown() {\n        assertEquals(66, RunReport.passRate(2, 1, 0));\n    }\n\n    @Test\n    void negativesAsZero() {\n        assertEquals(0, RunReport.passRate(-5, 0, 0));\n        assertEquals(0, RunReport.passRate(-1, -4, 0));\n        assertEquals(100, RunReport.passRate(2, 0, 9));\n    }\n}\n"
+        }
+      ],
+      "solution": [
+        {
+          "name": "RunReport.java",
+          "content": "public class RunReport {\n\n    public static int passRate(int passed, int failed, int skipped) {\n        int ok = Math.max(passed, 0);\n        int bad = Math.max(failed, 0);\n        int ran = ok + bad;\n        if (ran == 0) {\n            return 0;\n        }\n        return (ok * 100) / ran;\n    }\n\n    public static boolean hasFailures(int failed) {\n        return failed > 0;\n    }\n}\n"
+        }
+      ],
+      "hints": [
+        "Знаменатель — только прошедшие и упавшие",
+        "Целочисленное деление само округляет вниз"
+      ],
+      "explanation": "Skipped — не провал. CI, который орёт на 80% из-за disabled-тестов, врёт команде."
+    },
+    {
+      "id": "m07-b1-smoke-plan",
+      "kind": "big",
+      "title": "Большая задача: набор smoke уложился в лимит CI",
+      "statement": "Каждый тест задан строкой `tag:name:ms` (например `smoke:login:1200`).\n\nНужно отобрать тесты с тегом smoke в исходном порядке, пока суммарное время не превысит budgetMs. Тест, который не влезает, пропускается, следующие ещё пробуем (это greedy «как влезет»).\n\nВерните имена через запятую. Пустой результат — пустая строка.",
+      "requirements": [
+        "Класс SmokePlan",
+        "select(String[] tests, int budgetMs) → String имён",
+        "Тег сравнивайте без учёта регистра, имя и ms после двоеточий",
+        "Некорректная строка (не 3 куска, ms не число, ms < 0) — пропустить",
+        "budgetMs < 0 → \"\"",
+        "null-массив → \"\""
+      ],
+      "files": [
+        {
+          "name": "SmokePlan.java",
+          "content": "public class SmokePlan {\n\n    public static String select(String[] tests, int budgetMs) {\n        // TODO\n        return \"\";\n    }\n}\n"
+        }
+      ],
+      "visibleTests": [
+        {
+          "name": "SmokePlanVisibleTest.java",
+          "content": "import org.junit.jupiter.api.Test;\nimport static org.junit.jupiter.api.Assertions.*;\n\npublic class SmokePlanVisibleTest {\n\n    @Test\n    void picksSmoke() {\n        String[] tests = { \"smoke:login:1000\", \"api:heavy:9000\" };\n        assertEquals(\"login\", SmokePlan.select(tests, 5000));\n    }\n}\n"
+        }
+      ],
+      "tests": [
+        {
+          "filename": "SmokePlanHiddenTest.java",
+          "content": "import org.junit.jupiter.api.Test;\nimport static org.junit.jupiter.api.Assertions.*;\n\npublic class SmokePlanHiddenTest {\n\n    @Test\n    void skipsTooBigThenTakesNext() {\n        String[] tests = {\n            \"smoke:a:4001\",\n            \"smoke:b:3000\",\n            \"SMOKE:c:1000\",\n            \"ui:d:100\"\n        };\n        assertEquals(\"b,c\", SmokePlan.select(tests, 4000));\n    }\n\n    @Test\n    void ignoresGarbage() {\n        String[] tests = { null, \"nope\", \"smoke:x:abc\", \"smoke:y:-1\", \"smoke:z:10\" };\n        assertEquals(\"z\", SmokePlan.select(tests, 10));\n    }\n\n    @Test\n    void emptyCases() {\n        assertEquals(\"\", SmokePlan.select(null, 100));\n        assertEquals(\"\", SmokePlan.select(new String[] { \"smoke:a:10\" }, -1));\n        assertEquals(\"\", SmokePlan.select(new String[] {}, 100));\n    }\n}\n"
+        }
+      ],
+      "solution": [
+        {
+          "name": "SmokePlan.java",
+          "content": "public class SmokePlan {\n\n    public static String select(String[] tests, int budgetMs) {\n        if (tests == null || budgetMs < 0) {\n            return \"\";\n        }\n        StringBuilder names = new StringBuilder();\n        int used = 0;\n        for (int i = 0; i < tests.length; i++) {\n            String row = tests[i];\n            if (row == null) {\n                continue;\n            }\n            String[] parts = row.split(\":\", -1);\n            if (parts.length != 3) {\n                continue;\n            }\n            String tag = parts[0].trim();\n            String name = parts[1].trim();\n            if (!tag.equalsIgnoreCase(\"smoke\") || name.isEmpty()) {\n                continue;\n            }\n            int ms;\n            try {\n                ms = Integer.parseInt(parts[2].trim());\n            } catch (NumberFormatException error) {\n                continue;\n            }\n            if (ms < 0 || used + ms > budgetMs) {\n                continue;\n            }\n            if (names.length() > 0) {\n                names.append(',');\n            }\n            names.append(name);\n            used += ms;\n        }\n        return names.toString();\n    }\n}\n"
+        }
+      ],
+      "hints": [
+        "Не влез — continue, не break: следующий может быть короче",
+        "equalsIgnoreCase для тега smoke"
+      ],
+      "explanation": "PR-пайплайн имеет бюджет времени. Greedy «берём smoke, пока влезает» — упрощённая модель того, как составляют набор на merge request."
+    }
+  ]
 }

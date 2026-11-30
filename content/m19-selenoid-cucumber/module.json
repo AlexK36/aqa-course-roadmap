@@ -2,10 +2,323 @@
   "id": "m19-selenoid-cucumber",
   "order": 19,
   "block": "UI",
-  "title": "Кросс-браузерность, Selenoid, Cucumber",
-  "goal": "Запускать UI-тесты параллельно в нескольких браузерах и описывать сценарии в BDD-стиле.",
+  "title": "Кросс-браузерность, параллель, Cucumber",
+  "goal": "Параметризовать браузер, запускать UI-тесты параллельно с изоляцией данных и описывать сценарии в BDD-стиле. Selenoid — в модуле 21, после Docker.",
   "gradeTarget": "Middle",
   "weekLabel": "Неделя 19",
   "hours": 7,
-  "tasks": []
+  "tasks": [
+    {
+      "id": "m19-q1-matrix",
+      "kind": "question",
+      "title": "Матрица",
+      "prompt": "Нужно ли гонять весь сьют на пяти браузерах?",
+      "options": [
+        {
+          "text": "Нет: smoke на 2 браузерах, полный регресс на основном",
+          "correct": true
+        },
+        {
+          "text": "Да, всегда все тесты × все браузеры",
+          "correct": false
+        },
+        {
+          "text": "Только Safari",
+          "correct": false
+        },
+        {
+          "text": "Браузер хардкодят в тесте",
+          "correct": false
+        }
+      ],
+      "explanation": "Браузер — параметр запуска, бюджет CI конечен."
+    },
+    {
+      "id": "m19-q2-selenoid",
+      "kind": "question",
+      "title": "Remote WebDriver",
+      "prompt": "Зачем тесту remoteUrl, а не new ChromeDriver() в каждом классе?",
+      "options": [
+        {
+          "text": "Сессия может жить на Grid, в облаке или в контейнере — браузер задаётся capabilities",
+          "correct": true
+        },
+        {
+          "text": "Так требует JUnit",
+          "correct": false
+        },
+        {
+          "text": "Remote всегда быстрее локального Chrome",
+          "correct": false
+        },
+        {
+          "text": "Без remoteUrl нет PageObject",
+          "correct": false
+        }
+      ],
+      "explanation": "Локальный ChromeDriver оставляет тесты привязанными к ноутбуку. remoteUrl — тот же протокол, другой адрес. Как именно крутится нода (Docker/Selenoid) — модуль 21."
+    },
+    {
+      "id": "m19-q3-parallel",
+      "kind": "question",
+      "title": "Параллель",
+      "prompt": "Главное условие параллельных UI-тестов?",
+      "options": [
+        {
+          "text": "Изоляция данных: два теста не делят пользователя и не пишут один счёт",
+          "correct": true
+        },
+        {
+          "text": "Общий static WebDriver",
+          "correct": false
+        },
+        {
+          "text": "Один логин на всех",
+          "correct": false
+        },
+        {
+          "text": "Чем больше Chrome, тем лучше без лимита",
+          "correct": false
+        }
+      ],
+      "explanation": "Пул контейнеров и CPU ограничены."
+    },
+    {
+      "id": "m19-q4-gherkin",
+      "kind": "question",
+      "title": "Gherkin",
+      "prompt": "Какой шаг нельзя показывать бизнесу?",
+      "options": [
+        {
+          "text": "When кликаю xpath //div[3]",
+          "correct": true
+        },
+        {
+          "text": "When он переводит 1000 на свой счёт",
+          "correct": false
+        },
+        {
+          "text": "Given пользователь авторизован",
+          "correct": false
+        },
+        {
+          "text": "Then баланс уменьшился",
+          "correct": false
+        }
+      ],
+      "explanation": "BDD мёртв, если шаги технические."
+    },
+    {
+      "id": "m19-q5-need",
+      "kind": "question",
+      "title": "Нужен ли Cucumber",
+      "prompt": "Обязателен ли Cucumber в AQA-проекте?",
+      "options": [
+        {
+          "text": "Нет. JUnit + DisplayName + Allure часто достаточно. Cucumber — если живые спеки с бизнесом",
+          "correct": true
+        },
+        {
+          "text": "Да, без него нет автоматизации",
+          "correct": false
+        },
+        {
+          "text": "Cucumber заменяет PageObject",
+          "correct": false
+        },
+        {
+          "text": "Только Cucumber 1.x",
+          "correct": false
+        }
+      ],
+      "explanation": "Знать нужно, навязывать — нет."
+    },
+    {
+      "id": "m19-s1-caps",
+      "kind": "small",
+      "title": "Практика: capabilities",
+      "statement": "parse(\"chrome:120\") → browser chrome, version 120. Нет двоеточия — version \"\". Неизвестное пусто.",
+      "requirements": [
+        "String browser(String cap)",
+        "String version(String cap)"
+      ],
+      "hints": [
+        "Двоеточие делит имя и версию"
+      ],
+      "explanation": "browserName + browserVersion в remote WebDriver.",
+      "files": [
+        {
+          "name": "Caps.java",
+          "content": "public class Caps {\n\n    public static String browser(String cap) { return \"\"; }\n    public static String version(String cap) { return \"\"; }\n}\n"
+        }
+      ],
+      "visibleTests": [
+        {
+          "name": "CapsVisibleTest.java",
+          "content": "import org.junit.jupiter.api.Test;\nimport static org.junit.jupiter.api.Assertions.*;\n\npublic class CapsVisibleTest {\n\n    @Test\n    void chrome() {\n        assertEquals(\"chrome\", Caps.browser(\"chrome:120\"));\n    }\n}\n"
+        }
+      ],
+      "tests": [
+        {
+          "filename": "CapsHiddenTest.java",
+          "content": "import org.junit.jupiter.api.Test;\nimport static org.junit.jupiter.api.Assertions.*;\n\npublic class CapsHiddenTest {\n\n    @Test\n    void version() {\n        assertEquals(\"120\", Caps.version(\"chrome:120\"));\n        assertEquals(\"\", Caps.version(\"firefox\"));\n        assertEquals(\"firefox\", Caps.browser(\"Firefox\"));\n    }\n}\n"
+        }
+      ],
+      "solution": [
+        {
+          "name": "Caps.java",
+          "content": "public class Caps {\n\n    public static String browser(String cap) {\n        if (cap == null || cap.isBlank()) return \"\";\n        int c = cap.indexOf(':');\n        return (c < 0 ? cap : cap.substring(0, c)).trim().toLowerCase();\n    }\n\n    public static String version(String cap) {\n        if (cap == null) return \"\";\n        int c = cap.indexOf(':');\n        return c < 0 ? \"\" : cap.substring(c + 1).trim();\n    }\n}\n"
+        }
+      ]
+    },
+    {
+      "id": "m19-s2-pool",
+      "kind": "small",
+      "title": "Практика: лимит сессий",
+      "statement": "canStart(running, limit) true если running < limit. limit<=0 → false.",
+      "requirements": [
+        "boolean canStart(int running, int limit)"
+      ],
+      "hints": [
+        "строго меньше лимита"
+      ],
+      "explanation": "20 Chrome на ноутбуке убьют прогон. Лимит пула — часть плана.",
+      "files": [
+        {
+          "name": "SessionPool.java",
+          "content": "public class SessionPool {\n\n    public static boolean canStart(int running, int limit) {\n        return false;\n    }\n}\n"
+        }
+      ],
+      "visibleTests": [
+        {
+          "name": "SessionPoolVisibleTest.java",
+          "content": "import org.junit.jupiter.api.Test;\nimport static org.junit.jupiter.api.Assertions.*;\n\npublic class SessionPoolVisibleTest {\n\n    @Test\n    void hasSlot() {\n        assertTrue(SessionPool.canStart(3, 5));\n    }\n}\n"
+        }
+      ],
+      "tests": [
+        {
+          "filename": "SessionPoolHiddenTest.java",
+          "content": "import org.junit.jupiter.api.Test;\nimport static org.junit.jupiter.api.Assertions.*;\n\npublic class SessionPoolHiddenTest {\n\n    @Test\n    void full() {\n        assertFalse(SessionPool.canStart(5, 5));\n        assertFalse(SessionPool.canStart(0, 0));\n        assertTrue(SessionPool.canStart(0, 1));\n    }\n}\n"
+        }
+      ],
+      "solution": [
+        {
+          "name": "SessionPool.java",
+          "content": "public class SessionPool {\n\n    public static boolean canStart(int running, int limit) {\n        return limit > 0 && running < limit;\n    }\n}\n"
+        }
+      ]
+    },
+    {
+      "id": "m19-s3-gherkin",
+      "kind": "small",
+      "title": "Практика: тип шага",
+      "statement": "kind(line): Given/When/Then/And (без регистра, с пробелом после) → соответствующий тип. Иначе \"other\". And → and.",
+      "requirements": [
+        "String kind(String line)"
+      ],
+      "hints": [
+        "Пробел после ключевого слова обязателен"
+      ],
+      "explanation": "Парсер шагов Cucumber на уровне первой лексемы.",
+      "files": [
+        {
+          "name": "GherkinKind.java",
+          "content": "public class GherkinKind {\n\n    public static String kind(String line) {\n        return \"\";\n    }\n}\n"
+        }
+      ],
+      "visibleTests": [
+        {
+          "name": "GherkinKindVisibleTest.java",
+          "content": "import org.junit.jupiter.api.Test;\nimport static org.junit.jupiter.api.Assertions.*;\n\npublic class GherkinKindVisibleTest {\n\n    @Test\n    void when() {\n        assertEquals(\"when\", GherkinKind.kind(\"When он переводит 1000\"));\n    }\n}\n"
+        }
+      ],
+      "tests": [
+        {
+          "filename": "GherkinKindHiddenTest.java",
+          "content": "import org.junit.jupiter.api.Test;\nimport static org.junit.jupiter.api.Assertions.*;\n\npublic class GherkinKindHiddenTest {\n\n    @Test\n    void rest() {\n        assertEquals(\"given\", GherkinKind.kind(\"given пользователь авторизован\"));\n        assertEquals(\"other\", GherkinKind.kind(\"Feature: x\"));\n        assertEquals(\"and\", GherkinKind.kind(\"And баланс сходится\"));\n    }\n}\n"
+        }
+      ],
+      "solution": [
+        {
+          "name": "GherkinKind.java",
+          "content": "public class GherkinKind {\n\n    public static String kind(String line) {\n        if (line == null) return \"other\";\n        String s = line.trim().toLowerCase();\n        if (s.startsWith(\"given \")) return \"given\";\n        if (s.startsWith(\"when \")) return \"when\";\n        if (s.startsWith(\"then \")) return \"then\";\n        if (s.startsWith(\"and \")) return \"and\";\n        return \"other\";\n    }\n}\n"
+        }
+      ]
+    },
+    {
+      "id": "m19-s4-tech-step",
+      "kind": "small",
+      "title": "Практика: бизнес-язык",
+      "statement": "business(line) false если есть //, $(, xpath, css=. Иначе true для непустой строки.",
+      "requirements": [
+        "boolean business(String line)"
+      ],
+      "hints": [
+        "Селекторы в Gherkin запрещены"
+      ],
+      "explanation": "Ревью feature-файлов.",
+      "files": [
+        {
+          "name": "BusinessStep.java",
+          "content": "public class BusinessStep {\n\n    public static boolean business(String line) {\n        return false;\n    }\n}\n"
+        }
+      ],
+      "visibleTests": [
+        {
+          "name": "BusinessStepVisibleTest.java",
+          "content": "import org.junit.jupiter.api.Test;\nimport static org.junit.jupiter.api.Assertions.*;\n\npublic class BusinessStepVisibleTest {\n\n    @Test\n    void ok() {\n        assertTrue(BusinessStep.business(\"When он переводит 1000\"));\n    }\n}\n"
+        }
+      ],
+      "tests": [
+        {
+          "filename": "BusinessStepHiddenTest.java",
+          "content": "import org.junit.jupiter.api.Test;\nimport static org.junit.jupiter.api.Assertions.*;\n\npublic class BusinessStepHiddenTest {\n\n    @Test\n    void tech() {\n        assertFalse(BusinessStep.business(\"When кликаю //div[3]\"));\n        assertFalse(BusinessStep.business(\"\"));\n    }\n\n    @Test\n    void businessLanguage() {\n        assertTrue(BusinessStep.business(\"When он переводит 1000\"));\n    }\n}\n"
+        }
+      ],
+      "solution": [
+        {
+          "name": "BusinessStep.java",
+          "content": "public class BusinessStep {\n\n    public static boolean business(String line) {\n        if (line == null || line.isBlank()) return false;\n        String s = line.toLowerCase();\n        return !s.contains(\"//\") && !s.contains(\"$(\") && !s.contains(\"xpath\") && !s.contains(\"css=\");\n    }\n}\n"
+        }
+      ]
+    },
+    {
+      "id": "m19-b1-matrix",
+      "kind": "big",
+      "title": "Большая задача: сценарии × браузеры",
+      "statement": "plan(tests, browsers, limit) — декартово произведение test:browser в порядке тестов, внутри — браузеры. Не больше limit строк. tesы/browsers null → \"\".",
+      "requirements": [
+        "String plan(String[] tests, String[] browsers, int limit) — имена через запятую вида t@b"
+      ],
+      "hints": [
+        "Вложенные циклы test → browser",
+        "limit обрезает хвост"
+      ],
+      "explanation": "Матрица кросс-браузера с бюджетом слотов пула. В модуле 21 эти слоты станут контейнерами Selenoid.",
+      "files": [
+        {
+          "name": "BrowserPlan.java",
+          "content": "public class BrowserPlan {\n\n    public static String plan(String[] tests, String[] browsers, int limit) {\n        return \"\";\n    }\n}\n"
+        }
+      ],
+      "visibleTests": [
+        {
+          "name": "BrowserPlanVisibleTest.java",
+          "content": "import org.junit.jupiter.api.Test;\nimport static org.junit.jupiter.api.Assertions.*;\n\npublic class BrowserPlanVisibleTest {\n\n    @Test\n    void two() {\n        assertEquals(\"a@c,a@f\", BrowserPlan.plan(new String[]{\"a\"}, new String[]{\"c\",\"f\"}, 10));\n    }\n}\n"
+        }
+      ],
+      "tests": [
+        {
+          "filename": "BrowserPlanHiddenTest.java",
+          "content": "import org.junit.jupiter.api.Test;\nimport static org.junit.jupiter.api.Assertions.*;\n\npublic class BrowserPlanHiddenTest {\n\n    @Test\n    void limit() {\n        assertEquals(\"t1@c,t1@f\", BrowserPlan.plan(new String[]{\"t1\",\"t2\"}, new String[]{\"c\",\"f\"}, 2));\n        assertEquals(\"\", BrowserPlan.plan(null, new String[]{\"c\"}, 5));\n        assertEquals(\"\", BrowserPlan.plan(new String[]{\"t\"}, new String[]{\"c\"}, 0));\n    }\n}\n"
+        }
+      ],
+      "solution": [
+        {
+          "name": "BrowserPlan.java",
+          "content": "public class BrowserPlan {\n\n    public static String plan(String[] tests, String[] browsers, int limit) {\n        if (tests == null || browsers == null || limit <= 0) {\n            return \"\";\n        }\n        StringBuilder builder = new StringBuilder();\n        int n = 0;\n        for (String test : tests) {\n            for (String browser : browsers) {\n                if (n >= limit) {\n                    return builder.toString();\n                }\n                if (builder.length() > 0) {\n                    builder.append(',');\n                }\n                builder.append(test).append('@').append(browser);\n                n++;\n            }\n        }\n        return builder.toString();\n    }\n}\n"
+        }
+      ]
+    }
+  ]
 }

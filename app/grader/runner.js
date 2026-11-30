@@ -3,7 +3,7 @@ import fs from 'node:fs/promises';
 import fsSync from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
-import { config, jdkHome, junitJar } from '../config.js';
+import { config, jdkHome, junitJar, resolveLibs } from '../config.js';
 
 /**
  * Static rules run before compilation. They are deliberately shallow: they catch
@@ -156,7 +156,14 @@ export function validateSubmission(files) {
  * the same tests are re-run against a deliberately broken implementation. Tests
  * that still pass on broken code assert nothing, so the task is not credited.
  */
-export async function runSubmission({ files, hiddenTests, extraClasspath = [], expectedClasses = [], mutation = null }) {
+export async function runSubmission({
+  files,
+  hiddenTests,
+  extraClasspath = [],
+  expectedClasses = [],
+  mutation = null,
+  libs = [],
+}) {
   const java = jdkHome();
   const jar = junitJar();
   if (!java) return { ok: false, verdict: 'infra', error: 'JDK not found. Run: npm run bootstrap' };
@@ -164,6 +171,18 @@ export async function runSubmission({ files, hiddenTests, extraClasspath = [], e
 
   const invalid = validateSubmission(files);
   if (invalid) return { ok: false, verdict: 'invalid', error: invalid };
+
+  // A task may need extra jars (JDBC driver, Jackson). A missing jar is an
+  // infrastructure problem, not a student error.
+  const { jars, missing } = resolveLibs(libs);
+  if (missing.length > 0) {
+    return {
+      ok: false,
+      verdict: 'infra',
+      error: `Отсутствуют библиотеки: ${missing.join(', ')}. Запустите: npm run bootstrap`,
+    };
+  }
+  const libraries = [...jars, ...extraClasspath];
 
   const findings = checkStaticRules(files);
   const runId = safeRunId();
@@ -191,7 +210,7 @@ export async function runSubmission({ files, hiddenTests, extraClasspath = [], e
     const userClasses = files.map((f) => path.join(srcDir, f.name));
     const compile = await execute(
       javac,
-      ['-encoding', 'UTF-8', '-cp', [classpathOut, jar, ...extraClasspath].join(path.delimiter), '-d', classpathOut, ...userClasses],
+      ['-encoding', 'UTF-8', '-cp', [classpathOut, jar, ...libraries].join(path.delimiter), '-d', classpathOut, ...userClasses],
       { cwd: runDir, timeoutMs: config.limits.compileMs },
     );
 
@@ -236,7 +255,7 @@ export async function runSubmission({ files, hiddenTests, extraClasspath = [], e
 
     const testCompile = await execute(
       javac,
-      ['-encoding', 'UTF-8', '-cp', [classpathOut, jar, ...extraClasspath].join(path.delimiter), '-d', testDir, ...testSources],
+      ['-encoding', 'UTF-8', '-cp', [classpathOut, jar, ...libraries].join(path.delimiter), '-d', testDir, ...testSources],
       { cwd: runDir, timeoutMs: config.limits.compileMs },
     );
 
@@ -255,7 +274,7 @@ export async function runSubmission({ files, hiddenTests, extraClasspath = [], e
     }
 
     // 3. Run with a hard timeout and a capped heap.
-    const runCp = [classpathOut, testDir, jar, ...extraClasspath].join(path.delimiter);
+    const runCp = [classpathOut, testDir, jar, ...libraries].join(path.delimiter);
     const result = await execute(
       javaBin,
       [
@@ -293,7 +312,7 @@ export async function runSubmission({ files, hiddenTests, extraClasspath = [], e
         javaBin,
         javac,
         jar,
-        extraClasspath,
+        extraClasspath: libraries,
         runDir,
       });
     }

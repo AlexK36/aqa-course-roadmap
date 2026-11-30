@@ -116,6 +116,7 @@ export default function registerLearnRoutes(app) {
       extraClasspath: found.task.classpath ?? [],
       expectedClasses: found.task.expectedClasses ?? [],
       mutation: found.task.mutation ?? null,
+      libs: found.task.libs ?? [],
     });
 
     if (runResult.verdict === 'invalid') {

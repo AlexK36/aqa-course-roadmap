@@ -7,5 +7,332 @@
   "gradeTarget": "Middle",
   "weekLabel": "Неделя 11",
   "hours": 7,
-  "tasks": []
+  "tasks": [
+    {
+      "id": "m11-q1-view",
+      "kind": "question",
+      "title": "VIEW",
+      "prompt": "Что такое VIEW?",
+      "options": [
+        {
+          "text": "Сохранённый SELECT, к которому обращаются как к таблице",
+          "correct": true
+        },
+        {
+          "text": "Физическая копия таблицы",
+          "correct": false
+        },
+        {
+          "text": "Индекс по всем столбцам",
+          "correct": false
+        },
+        {
+          "text": "Транзакция",
+          "correct": false
+        }
+      ],
+      "explanation": "VIEW не хранит строки (обычный). Это запрос под именем. Тест может читать его как отчёт бизнеса."
+    },
+    {
+      "id": "m11-q2-tx",
+      "kind": "question",
+      "title": "Транзакция",
+      "prompt": "Зачем перевод оборачивают в транзакцию?",
+      "options": [
+        {
+          "text": "Либо оба UPDATE балансов, либо ни одного — атомарность",
+          "correct": true
+        },
+        {
+          "text": "Чтобы ускорить SELECT",
+          "correct": false
+        },
+        {
+          "text": "Транзакции нужны только в NoSQL",
+          "correct": false
+        },
+        {
+          "text": "Чтобы обойти индекс",
+          "correct": false
+        }
+      ],
+      "explanation": "Без транзакции падение между двумя UPDATE оставляет деньги «в воздухе»."
+    },
+    {
+      "id": "m11-q3-index",
+      "kind": "question",
+      "title": "Индекс",
+      "prompt": "Чем платит индекс?",
+      "options": [
+        {
+          "text": "Ускоряет поиск, замедляет INSERT/UPDATE",
+          "correct": true
+        },
+        {
+          "text": "Всегда ускоряет всё, цены нет",
+          "correct": false
+        },
+        {
+          "text": "Удаляет дубликаты",
+          "correct": false
+        },
+        {
+          "text": "Заменяет PRIMARY KEY",
+          "correct": false
+        }
+      ],
+      "explanation": "B-tree нужно поддерживать при записи. На тесте массовой вставки лишний индекс заметен."
+    },
+    {
+      "id": "m11-q4-cache-stale",
+      "kind": "question",
+      "title": "Устаревший кэш",
+      "prompt": "Тест обновил баланс SQL-ом, API отдаёт старое. Почему?",
+      "options": [
+        {
+          "text": "Попал в кэш (Redis/Hazelcast), ключ не инвалидировали",
+          "correct": true
+        },
+        {
+          "text": "SQL запрещён после старта сервера",
+          "correct": false
+        },
+        {
+          "text": "HTTP всегда свежее БД",
+          "correct": false
+        },
+        {
+          "text": "Это невозможный сценарий",
+          "correct": false
+        }
+      ],
+      "explanation": "Кэш hit после прямой правки БД — классика ложнозелёных и ложнокрасных проверок."
+    },
+    {
+      "id": "m11-q5-ttl",
+      "kind": "question",
+      "title": "TTL",
+      "prompt": "Как проверить TTL ключа в Redis?",
+      "options": [
+        {
+          "text": "Дождаться истечения (или уменьшить TTL) и убедиться, что данные снова читаются из БД",
+          "correct": true
+        },
+        {
+          "text": "Thread.sleep(сутки)",
+          "correct": false
+        },
+        {
+          "text": "TTL проверять нельзя",
+          "correct": false
+        },
+        {
+          "text": "Удалить весь Redis в каждом тесте без нужды",
+          "correct": false
+        }
+      ],
+      "explanation": "Сценарии: miss, hit, invalidate, expire. Sleep на полный TTL в CI не живут — в тесте ставят короткий TTL."
+    },
+    {
+      "id": "m11-s1-tx-status",
+      "kind": "small",
+      "title": "Практика: COMMIT и ROLLBACK",
+      "statement": "Модель транзакции: apply(\"BEGIN\"), затем операции, затем COMMIT или ROLLBACK.\nopen() после BEGIN — true. После COMMIT или ROLLBACK — false.\nrollbackNeeded() true, если был BEGIN и не было COMMIT/ROLLBACK (аварийный выход).",
+      "requirements": [
+        "Класс TxStatus",
+        "void apply(String op)",
+        "boolean open()",
+        "boolean rollbackNeeded()",
+        "Неизвестные операции игнорируйте"
+      ],
+      "hints": [
+        "Флаг open после BEGIN",
+        "rollbackNeeded — открыта и ещё не завершена"
+      ],
+      "explanation": "Модель транзакции без настоящей БД: незакрытый BEGIN в тесте — утечка соединения и грязные данные.",
+      "files": [
+        {
+          "name": "TxStatus.java",
+          "content": "public class TxStatus {\n\n    public void apply(String op) {}\n    public boolean open() { return false; }\n    public boolean rollbackNeeded() { return false; }\n}\n"
+        }
+      ],
+      "visibleTests": [
+        {
+          "name": "TxStatusVisibleTest.java",
+          "content": "import org.junit.jupiter.api.Test;\nimport static org.junit.jupiter.api.Assertions.*;\n\npublic class TxStatusVisibleTest {\n\n    @Test\n    void commitCloses() {\n        TxStatus tx = new TxStatus();\n        tx.apply(\"BEGIN\");\n        tx.apply(\"COMMIT\");\n        assertFalse(tx.open());\n    }\n}\n"
+        }
+      ],
+      "tests": [
+        {
+          "filename": "TxStatusHiddenTest.java",
+          "content": "import org.junit.jupiter.api.Test;\nimport static org.junit.jupiter.api.Assertions.*;\n\npublic class TxStatusHiddenTest {\n\n    @Test\n    void crashNeedsRollback() {\n        TxStatus tx = new TxStatus();\n        tx.apply(\"BEGIN\");\n        assertTrue(tx.open());\n        assertTrue(tx.rollbackNeeded());\n        tx.apply(\"ROLLBACK\");\n        assertFalse(tx.open());\n        assertFalse(tx.rollbackNeeded());\n    }\n\n    @Test\n    void ignoreUnknown() {\n        TxStatus tx = new TxStatus();\n        tx.apply(\"SELECT\");\n        assertFalse(tx.open());\n    }\n}\n"
+        }
+      ],
+      "solution": [
+        {
+          "name": "TxStatus.java",
+          "content": "public class TxStatus {\n\n    private boolean open;\n    private boolean ended;\n\n    public void apply(String op) {\n        if (op == null) {\n            return;\n        }\n        if (op.equals(\"BEGIN\")) {\n            open = true;\n            ended = false;\n        } else if (op.equals(\"COMMIT\") || op.equals(\"ROLLBACK\")) {\n            open = false;\n            ended = true;\n        }\n    }\n\n    public boolean open() {\n        return open;\n    }\n\n    public boolean rollbackNeeded() {\n        return open && !ended;\n    }\n}\n"
+        }
+      ]
+    },
+    {
+      "id": "m11-s2-cache",
+      "kind": "small",
+      "title": "Практика: hit / miss / TTL",
+      "statement": "Кэш баланса: put(id, value, ttl). get(id, now) возвращает значение, если now < storedAt+ttl, иначе miss и удаление.\nmiss — Integer.MIN_VALUE. invalidate(id) удаляет ключ.",
+      "requirements": [
+        "put(String id, int value, int ttl, int now)",
+        "int get(String id, int now)",
+        "void invalidate(String id)",
+        "ttl <= 0 не кладёт значение"
+      ],
+      "hints": [
+        "Храните expiresAt = now + ttl",
+        "now >= expiresAt — miss"
+      ],
+      "explanation": "Четыре сценария кэша: hit (now внутри TTL), expire, invalidate, отказ класть ttl<=0.",
+      "files": [
+        {
+          "name": "BalanceCache.java",
+          "content": "public class BalanceCache {\n\n    public void put(String id, int value, int ttl, int now) {}\n    public int get(String id, int now) { return Integer.MIN_VALUE; }\n    public void invalidate(String id) {}\n}\n"
+        }
+      ],
+      "visibleTests": [
+        {
+          "name": "BalanceCacheVisibleTest.java",
+          "content": "import org.junit.jupiter.api.Test;\nimport static org.junit.jupiter.api.Assertions.*;\n\npublic class BalanceCacheVisibleTest {\n\n    @Test\n    void hit() {\n        BalanceCache cache = new BalanceCache();\n        cache.put(\"A\", 10, 5, 0);\n        assertEquals(10, cache.get(\"A\", 4));\n    }\n}\n"
+        }
+      ],
+      "tests": [
+        {
+          "filename": "BalanceCacheHiddenTest.java",
+          "content": "import org.junit.jupiter.api.Test;\nimport static org.junit.jupiter.api.Assertions.*;\n\npublic class BalanceCacheHiddenTest {\n\n    @Test\n    void expireAndInvalidate() {\n        BalanceCache cache = new BalanceCache();\n        cache.put(\"A\", 10, 5, 0);\n        assertEquals(Integer.MIN_VALUE, cache.get(\"A\", 5));\n        cache.put(\"B\", 7, 10, 0);\n        cache.invalidate(\"B\");\n        assertEquals(Integer.MIN_VALUE, cache.get(\"B\", 1));\n        cache.put(\"C\", 1, 0, 0);\n        assertEquals(Integer.MIN_VALUE, cache.get(\"C\", 0));\n    }\n\n    @Test\n    void hitBeforeExpire() {\n        BalanceCache cache = new BalanceCache();\n        cache.put(\"A\", 42, 10, 0);\n        assertEquals(42, cache.get(\"A\", 9));\n    }\n}\n"
+        }
+      ],
+      "solution": [
+        {
+          "name": "BalanceCache.java",
+          "content": "import java.util.HashMap;\nimport java.util.Map;\n\npublic class BalanceCache {\n\n    private static final class Entry {\n        final int value;\n        final int expiresAt;\n        Entry(int value, int expiresAt) { this.value = value; this.expiresAt = expiresAt; }\n    }\n\n    private final Map<String, Entry> data = new HashMap<>();\n\n    public void put(String id, int value, int ttl, int now) {\n        if (id == null || ttl <= 0) {\n            return;\n        }\n        data.put(id, new Entry(value, now + ttl));\n    }\n\n    public int get(String id, int now) {\n        Entry entry = data.get(id);\n        if (entry == null || now >= entry.expiresAt) {\n            data.remove(id);\n            return Integer.MIN_VALUE;\n        }\n        return entry.value;\n    }\n\n    public void invalidate(String id) {\n        data.remove(id);\n    }\n}\n"
+        }
+      ]
+    },
+    {
+      "id": "m11-s3-index-choice",
+      "kind": "small",
+      "title": "Практика: нужен ли индекс",
+      "statement": "Нужен индекс, если в WHERE есть столбец, и это не PRIMARY KEY id, и таблица не крошечная (rows >= 1000).\nКолонка id всегда «уже индексирована».",
+      "requirements": [
+        "boolean needsIndex(String whereColumn, int rows)",
+        "null column → false",
+        "сравнение имени без регистра для id"
+      ],
+      "hints": [
+        "PK id уже покрыт",
+        "Порог 1000 строк"
+      ],
+      "explanation": "Грубая эвристика EXPLAIN: маленькая таблица и PK не требуют ещё один индекс в тесте.",
+      "files": [
+        {
+          "name": "IndexAdvisor.java",
+          "content": "public class IndexAdvisor {\n\n    public static boolean needsIndex(String whereColumn, int rows) {\n        return false;\n    }\n}\n"
+        }
+      ],
+      "visibleTests": [
+        {
+          "name": "IndexAdvisorVisibleTest.java",
+          "content": "import org.junit.jupiter.api.Test;\nimport static org.junit.jupiter.api.Assertions.*;\n\npublic class IndexAdvisorVisibleTest {\n\n    @Test\n    void ownerOnBigTable() {\n        assertTrue(IndexAdvisor.needsIndex(\"owner\", 5000));\n    }\n}\n"
+        }
+      ],
+      "tests": [
+        {
+          "filename": "IndexAdvisorHiddenTest.java",
+          "content": "import org.junit.jupiter.api.Test;\nimport static org.junit.jupiter.api.Assertions.*;\n\npublic class IndexAdvisorHiddenTest {\n\n    @Test\n    void rules() {\n        assertFalse(IndexAdvisor.needsIndex(\"id\", 1_000_000));\n        assertFalse(IndexAdvisor.needsIndex(\"owner\", 10));\n        assertTrue(IndexAdvisor.needsIndex(\"status\", 1000));\n        assertFalse(IndexAdvisor.needsIndex(null, 5000));\n    }\n}\n"
+        }
+      ],
+      "solution": [
+        {
+          "name": "IndexAdvisor.java",
+          "content": "public class IndexAdvisor {\n\n    public static boolean needsIndex(String whereColumn, int rows) {\n        if (whereColumn == null || whereColumn.isBlank() || rows < 1000) {\n            return false;\n        }\n        return !whereColumn.trim().equalsIgnoreCase(\"id\");\n    }\n}\n"
+        }
+      ]
+    },
+    {
+      "id": "m11-s4-view-row",
+      "kind": "small",
+      "title": "Практика: строка VIEW",
+      "statement": "VIEW v_totals: id и число переводов. Формат входных пар transferFromId. Метод totals(String accountId, String[] fromIds) считает, сколько fromIds равны accountId.",
+      "requirements": [
+        "int totals(String accountId, String[] fromIds)",
+        "null → 0"
+      ],
+      "hints": [
+        "Обычный подсчёт равенств — модель GROUP BY в VIEW"
+      ],
+      "explanation": "VIEW в голове: агрегат по from_id. В SQL это COUNT + GROUP BY.",
+      "files": [
+        {
+          "name": "ViewRow.java",
+          "content": "public class ViewRow {\n\n    public static int totals(String accountId, String[] fromIds) {\n        return 0;\n    }\n}\n"
+        }
+      ],
+      "visibleTests": [
+        {
+          "name": "ViewRowVisibleTest.java",
+          "content": "import org.junit.jupiter.api.Test;\nimport static org.junit.jupiter.api.Assertions.*;\n\npublic class ViewRowVisibleTest {\n\n    @Test\n    void counts() {\n        assertEquals(2, ViewRow.totals(\"A\", new String[] { \"A\", \"B\", \"A\" }));\n    }\n}\n"
+        }
+      ],
+      "tests": [
+        {
+          "filename": "ViewRowHiddenTest.java",
+          "content": "import org.junit.jupiter.api.Test;\nimport static org.junit.jupiter.api.Assertions.*;\n\npublic class ViewRowHiddenTest {\n\n    @Test\n    void empty() {\n        assertEquals(0, ViewRow.totals(null, new String[] { \"A\" }));\n        assertEquals(0, ViewRow.totals(\"A\", null));\n        assertEquals(0, ViewRow.totals(\"A\", new String[] { \"B\" }));\n    }\n\n    @Test\n    void countsFromIds() {\n        assertEquals(2, ViewRow.totals(\"A\", new String[] { \"A\", \"B\", \"A\" }));\n    }\n}\n"
+        }
+      ],
+      "solution": [
+        {
+          "name": "ViewRow.java",
+          "content": "public class ViewRow {\n\n    public static int totals(String accountId, String[] fromIds) {\n        if (accountId == null || fromIds == null) {\n            return 0;\n        }\n        int count = 0;\n        for (String from : fromIds) {\n            if (accountId.equals(from)) {\n                count++;\n            }\n        }\n        return count;\n    }\n}\n"
+        }
+      ]
+    },
+    {
+      "id": "m11-b1-consistency",
+      "kind": "big",
+      "title": "Большая задача: БД + кэш не расходятся",
+      "statement": "write(id, value, now) пишет в «БД» и кладёт кэш на ttl=10.\nread(id, now) сначала кэш, иначе БД (или MIN_VALUE).\nsqlUpdate(id, value) меняет только БД — кэш устаревает.\nПосле sqlUpdate read может соврать, пока не invalidate или expire (ttl 10).\nМетод stale(id, now) — true, если кэш есть и значение != БД.",
+      "requirements": [
+        "write, read, sqlUpdate, invalidate, boolean stale(id, now)",
+        "ttl кэша = 10 от момента write",
+        "sqlUpdate не трогает ttl"
+      ],
+      "hints": [
+        "read смотрит кэш только пока now < expires",
+        "stale = кэш жив и не равен БД"
+      ],
+      "explanation": "Главный баг интеграционных тестов с кэшем: прочитали hit после прямого SQL. stale() — это ассерт, который стоит писать в реальном фреймворке.",
+      "files": [
+        {
+          "name": "DbCacheConsistency.java",
+          "content": "public class DbCacheConsistency {\n\n    public void write(String id, int value, int now) {}\n    public void sqlUpdate(String id, int value) {}\n    public void invalidate(String id) {}\n    public int read(String id, int now) { return Integer.MIN_VALUE; }\n    public boolean stale(String id, int now) { return false; }\n}\n"
+        }
+      ],
+      "visibleTests": [
+        {
+          "name": "DbCacheConsistencyVisibleTest.java",
+          "content": "import org.junit.jupiter.api.Test;\nimport static org.junit.jupiter.api.Assertions.*;\n\npublic class DbCacheConsistencyVisibleTest {\n\n    @Test\n    void writeThenRead() {\n        DbCacheConsistency store = new DbCacheConsistency();\n        store.write(\"A\", 5, 0);\n        assertEquals(5, store.read(\"A\", 1));\n    }\n}\n"
+        }
+      ],
+      "tests": [
+        {
+          "filename": "DbCacheConsistencyHiddenTest.java",
+          "content": "import org.junit.jupiter.api.Test;\nimport static org.junit.jupiter.api.Assertions.*;\n\npublic class DbCacheConsistencyHiddenTest {\n\n    @Test\n    void sqlMakesStaleUntilInvalidate() {\n        DbCacheConsistency store = new DbCacheConsistency();\n        store.write(\"A\", 5, 0);\n        store.sqlUpdate(\"A\", 9);\n        assertTrue(store.stale(\"A\", 1));\n        assertEquals(5, store.read(\"A\", 1));\n        store.invalidate(\"A\");\n        assertFalse(store.stale(\"A\", 2));\n        assertEquals(9, store.read(\"A\", 2));\n    }\n\n    @Test\n    void expireReadsDb() {\n        DbCacheConsistency store = new DbCacheConsistency();\n        store.write(\"A\", 5, 0);\n        store.sqlUpdate(\"A\", 9);\n        assertEquals(9, store.read(\"A\", 10));\n        assertFalse(store.stale(\"A\", 11));\n    }\n}\n"
+        }
+      ],
+      "solution": [
+        {
+          "name": "DbCacheConsistency.java",
+          "content": "import java.util.HashMap;\nimport java.util.Map;\n\npublic class DbCacheConsistency {\n\n    private final Map<String, Integer> db = new HashMap<>();\n    private final Map<String, Integer> cache = new HashMap<>();\n    private final Map<String, Integer> expires = new HashMap<>();\n\n    public void write(String id, int value, int now) {\n        db.put(id, value);\n        cache.put(id, value);\n        expires.put(id, now + 10);\n    }\n\n    public void sqlUpdate(String id, int value) {\n        db.put(id, value);\n    }\n\n    public void invalidate(String id) {\n        cache.remove(id);\n        expires.remove(id);\n    }\n\n    public int read(String id, int now) {\n        Integer exp = expires.get(id);\n        if (exp != null && now < exp && cache.containsKey(id)) {\n            return cache.get(id);\n        }\n        cache.remove(id);\n        expires.remove(id);\n        return db.getOrDefault(id, Integer.MIN_VALUE);\n    }\n\n    public boolean stale(String id, int now) {\n        Integer exp = expires.get(id);\n        if (exp == null || now >= exp || !cache.containsKey(id) || !db.containsKey(id)) {\n            return false;\n        }\n        return !cache.get(id).equals(db.get(id));\n    }\n}\n"
+        }
+      ]
+    }
+  ]
 }

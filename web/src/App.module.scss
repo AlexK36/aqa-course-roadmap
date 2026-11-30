@@ -1,0 +1,48 @@
+:global(:root) {
+  --bg: #0f1115;
+  --panel: #161a22;
+  --panel-2: #1c212b;
+  --border: #262c38;
+  --text: #e6e9ef;
+  --muted: #8b93a3;
+  --accent: #4f8cff;
+  --accent-soft: #1e2b45;
+  --ok: #35c07a;
+  --warn: #e0a437;
+  --err: #e05a5a;
+  --radius: 10px;
+  --mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+}
+
+:global(*) {
+  box-sizing: border-box;
+}
+
+:global(html),
+:global(body),
+:global(#root) {
+  margin: 0;
+  min-height: 100%;
+}
+
+:global(body) {
+  background: var(--bg);
+  color: var(--text);
+  font: 15px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}
+
+:global(a) {
+  color: var(--accent);
+  text-decoration: none;
+}
+
+:global(a:hover) {
+  text-decoration: underline;
+}
+
+.boot {
+  display: grid;
+  place-items: center;
+  min-height: 60vh;
+  color: var(--muted);
+}

@@ -53,6 +53,35 @@ export function jdkHome() {
   return null;
 }
 
+/**
+ * Named library sets a task can request via `"libs": ["sqlite"]` in module.json.
+ * Resolved to jars inside .tools/lib; a missing jar disables the task loudly
+ * instead of failing every submission with a confusing compile error.
+ */
+export const LIBRARY_SETS = {
+  junit: ['junit-console.jar'],
+  sqlite: ['sqlite-jdbc.jar'],
+  jackson: ['jackson-databind-2.18.2.jar', 'jackson-core-2.18.2.jar', 'jackson-annotations-2.18.2.jar'],
+};
+
+export function resolveLibs(names = []) {
+  const jars = [];
+  const missing = [];
+  for (const name of names) {
+    const files = LIBRARY_SETS[name];
+    if (!files) {
+      missing.push(`unknown library set "${name}"`);
+      continue;
+    }
+    for (const file of files) {
+      const full = path.join(config.toolsDir, 'lib', file);
+      if (fs.existsSync(full)) jars.push(full);
+      else missing.push(file);
+    }
+  }
+  return { jars, missing };
+}
+
 export function junitJar() {
   const jar = path.join(config.toolsDir, 'lib', 'junit-console.jar');
   return fs.existsSync(jar) ? jar : null;

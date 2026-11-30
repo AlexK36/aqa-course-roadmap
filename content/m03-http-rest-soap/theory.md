@@ -130,6 +130,21 @@ Big-задача — мини-клиент API: сборка запроса, р�
 - Работа с Postman/SOAP UI на уровне готовой коллекции и нового запроса.
 - Понимание разницы HTTP и HTTPS и что такое принципы шифрования вызовов.
 
+## Документация и видео
+
+HTTP — это спецификация, а не «магия браузера». После модуля вы должны уметь открыть MDN и найти код ответа или заголовок за 30 секунд.
+
+| Тип | Ресурс |
+|---|---|
+| Документация | [MDN: HTTP overview](https://developer.mozilla.org/en-US/docs/Web/HTTP) |
+| Документация | [MDN: HTTP response status codes](https://developer.mozilla.org/en-US/docs/Web/HTTP/Status) |
+| Документация | [RFC 9110 — HTTP Semantics](https://www.rfc-editor.org/rfc/rfc9110) |
+| Инструмент | [Postman Learning Center](https://learning.postman.com/docs/getting-started/overview/) |
+| Инструмент | [cURL manual](https://curl.se/docs/manpage.html) |
+| SOAP | [W3C SOAP 1.2 primer](https://www.w3.org/TR/soap12-part0/) |
+
+@video 6JzPr_8bMbk HTTP для начинающих за 25 минут — Влад Мишустин. Методы, URL, коды. После просмотра повторите те же запросы через cURL на стенде курса (`/bench`).
+
 ## Чек-лист выхода из модуля
 
 - [ ] Объясняю разницу 401 и 403 без подсказок.

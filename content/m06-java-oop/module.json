@@ -7,5 +7,371 @@
   "gradeTarget": "Junior+",
   "weekLabel": "Неделя 6",
   "hours": 8,
-  "tasks": []
+  "tasks": [
+    {
+      "id": "m06-q1-encapsulation",
+      "kind": "question",
+      "title": "Инкапсуляция",
+      "prompt": "Зачем поля класса делают private, а доступ дают через методы?",
+      "options": [
+        {
+          "text": "Чтобы менять внутреннее устройство, не ломая тех, кто класс использует",
+          "correct": true
+        },
+        {
+          "text": "Чтобы поля нельзя было прочитать вообще",
+          "correct": false
+        },
+        {
+          "text": "Чтобы ускорить работу программы",
+          "correct": false
+        },
+        {
+          "text": "Чтобы наследование работало",
+          "correct": false
+        }
+      ],
+      "explanation": "Инкапсуляция — это граница. Класс обещает контракт (методы), а как устроено внутри — его дело. Можно добавить проверку в setter или поменять тип поля, не меняя вызывающий код."
+    },
+    {
+      "id": "m06-q2-interface-vs-abstract",
+      "kind": "question",
+      "title": "Интерфейс и абстрактный класс",
+      "prompt": "Чем интерфейс принципиально отличается от абстрактного класса?",
+      "options": [
+        {
+          "text": "Класс может реализовать много интерфейсов, но наследовать только один класс",
+          "correct": true
+        },
+        {
+          "text": "Интерфейс не может содержать методов",
+          "correct": false
+        },
+        {
+          "text": "Абстрактный класс быстрее интерфейса",
+          "correct": false
+        },
+        {
+          "text": "Интерфейс нельзя реализовать в тестах",
+          "correct": false
+        }
+      ],
+      "explanation": "Java разрешает только одиночное наследование классов, но множественную реализацию интерфейсов. Поэтому интерфейс — способ описать «умеет делать» независимо от иерархии."
+    },
+    {
+      "id": "m06-q3-collection-choice",
+      "kind": "question",
+      "title": "Выбор коллекции",
+      "prompt": "Нужно хранить уникальные значения и быстро проверять, есть ли элемент. Что выбрать?",
+      "options": [
+        {
+          "text": "Set — гарантирует уникальность, contains работает быстро",
+          "correct": true
+        },
+        {
+          "text": "List — потому что он быстрее всех",
+          "correct": false
+        },
+        {
+          "text": "Map — потому что он хранит пары",
+          "correct": false
+        },
+        {
+          "text": "Массив — потому что он проще",
+          "correct": false
+        }
+      ],
+      "explanation": "Set хранит уникальные элементы, а contains у HashSet в среднем O(1). List позволяет дубликаты и проверяет contains перебором. Map нужен, когда есть ключ и значение."
+    },
+    {
+      "id": "m06-q4-checked-exception",
+      "kind": "question",
+      "title": "Checked и unchecked исключения",
+      "prompt": "Чем checked-исключение отличается от unchecked?",
+      "options": [
+        {
+          "text": "Checked компилятор требует обработать или объявить, unchecked — нет",
+          "correct": true
+        },
+        {
+          "text": "Checked всегда серьёзнее по последствиям",
+          "correct": false
+        },
+        {
+          "text": "Unchecked нельзя поймать через catch",
+          "correct": false
+        },
+        {
+          "text": "Checked не бывает в реальных проектах",
+          "correct": false
+        }
+      ],
+      "explanation": "Checked (наследники Exception, кроме RuntimeException) обязательны к обработке: IOException, SQLException. Unchecked (RuntimeException) — логические ошибки: NullPointerException, IllegalArgumentException."
+    },
+    {
+      "id": "m06-q5-polymorphism",
+      "kind": "question",
+      "title": "Полиморфизм",
+      "prompt": "В чём практическая польза полиморфизма для тестов?",
+      "options": [
+        {
+          "text": "Можно подменить реальный сервис моком через общий интерфейс",
+          "correct": true
+        },
+        {
+          "text": "Позволяет писать меньше строк",
+          "correct": false
+        },
+        {
+          "text": "Ускоряет выполнение тестов",
+          "correct": false
+        },
+        {
+          "text": "Даёт доступ к приватным полям",
+          "correct": false
+        }
+      ],
+      "explanation": "Полиморфизм — основа моков: тест работает с интерфейсом, а в проде подставлен реальный сервис, в тесте — заглушка. Именно так появится Wiremock в модуле 16."
+    },
+    {
+      "id": "m06-s1-collections-basics",
+      "kind": "small",
+      "title": "Практика: уникальные значения через Set",
+      "statement": "Соберите уникальные значения из массива и верните их количество.",
+      "requirements": [
+        "Класс UniqueCounter, метод countUnique(int[] values)",
+        "Используйте Set<Integer> — он хранит только уникальные значения",
+        "null или пустой массив → 0",
+        "Верните размер набора"
+      ],
+      "files": [
+        {
+          "name": "UniqueCounter.java",
+          "content": "import java.util.HashSet;\nimport java.util.Set;\n\npublic class UniqueCounter {\n\n    public static int countUnique(int[] values) {\n        // TODO\n        return 0;\n    }\n}\n"
+        }
+      ],
+      "visibleTests": [
+        {
+          "name": "UniqueCounterVisibleTest.java",
+          "content": "import org.junit.jupiter.api.Test;\nimport static org.junit.jupiter.api.Assertions.*;\n\npublic class UniqueCounterVisibleTest {\n\n    @Test\n    void countsUniques() {\n        assertEquals(3, UniqueCounter.countUnique(new int[] { 1, 2, 2, 3, 1 }));\n    }\n}\n"
+        }
+      ],
+      "tests": [
+        {
+          "filename": "UniqueCounterHiddenTest.java",
+          "content": "import org.junit.jupiter.api.Test;\nimport static org.junit.jupiter.api.Assertions.*;\n\npublic class UniqueCounterHiddenTest {\n\n    @Test\n    void countsUniques() {\n        assertEquals(3, UniqueCounter.countUnique(new int[] { 1, 2, 2, 3, 1 }));\n        assertEquals(1, UniqueCounter.countUnique(new int[] { 5, 5, 5 }));\n    }\n\n    @Test\n    void emptyInputs() {\n        assertEquals(0, UniqueCounter.countUnique(new int[] {}));\n        assertEquals(0, UniqueCounter.countUnique(null));\n    }\n\n    @Test\n    void negativeValuesKept() {\n        assertEquals(2, UniqueCounter.countUnique(new int[] { -1, -1, 0 }));\n    }\n}\n"
+        }
+      ],
+      "solution": [
+        {
+          "name": "UniqueCounter.java",
+          "content": "import java.util.HashSet;\nimport java.util.Set;\n\npublic class UniqueCounter {\n\n    public static int countUnique(int[] values) {\n        if (values == null || values.length == 0) {\n            return 0;\n        }\n        Set<Integer> unique = new HashSet<>();\n        for (int value : values) {\n            unique.add(value);\n        }\n        return unique.size();\n    }\n}\n"
+        }
+      ],
+      "hints": [
+        "Set<Integer> — дженерик: в угловых скобках тип элементов",
+        "add вернёт false, если элемент уже был, но нам достаточно size()",
+        "for-each по массиву: for (int value : values)"
+      ],
+      "explanation": "Первое использование коллекций. Обратите внимание: задача, которая в модуле 5 требовала ручного копирования, здесь решается тремя строками — это и есть смысл коллекций."
+    },
+    {
+      "id": "m06-s2-map-grouping",
+      "kind": "small",
+      "title": "Практика: подсчёт частот через Map",
+      "statement": "Посчитайте, сколько раз каждое слово встречается в массиве. Верните Map, где ключ — слово, значение — количество.",
+      "requirements": [
+        "Класс WordCounter, метод counts(String[] words)",
+        "Используйте Map<String, Integer>",
+        "null или пустой массив → пустая map (не null)",
+        "Слова сравнивайте как есть, без приведения регистра (это будет в задании на улучшение)"
+      ],
+      "files": [
+        {
+          "name": "WordCounter.java",
+          "content": "import java.util.HashMap;\nimport java.util.Map;\n\npublic class WordCounter {\n\n    public static Map<String, Integer> counts(String[] words) {\n        // TODO\n        return new HashMap<>();\n    }\n}\n"
+        }
+      ],
+      "visibleTests": [
+        {
+          "name": "WordCounterVisibleTest.java",
+          "content": "import org.junit.jupiter.api.Test;\nimport java.util.Map;\nimport static org.junit.jupiter.api.Assertions.*;\n\npublic class WordCounterVisibleTest {\n\n    @Test\n    void countsSingleWord() {\n        assertEquals(Map.of(\"ok\", 2), WordCounter.counts(new String[] { \"ok\", \"ok\" }));\n    }\n}\n"
+        }
+      ],
+      "tests": [
+        {
+          "filename": "WordCounterHiddenTest.java",
+          "content": "import org.junit.jupiter.api.Test;\nimport java.util.Map;\nimport static org.junit.jupiter.api.Assertions.*;\n\npublic class WordCounterHiddenTest {\n\n    @Test\n    void countsWords() {\n        Map<String, Integer> result = WordCounter.counts(new String[] { \"a\", \"b\", \"a\", \"c\", \"a\" });\n        assertEquals(3, result.get(\"a\"));\n        assertEquals(1, result.get(\"b\"));\n        assertEquals(1, result.get(\"c\"));\n        assertEquals(3, result.size());\n    }\n\n    @Test\n    void emptyInputs() {\n        assertTrue(WordCounter.counts(new String[] {}).isEmpty());\n        assertTrue(WordCounter.counts(null).isEmpty());\n    }\n\n    @Test\n    void mapIsNotNull() {\n        assertNotNull(WordCounter.counts(null));\n    }\n}\n"
+        }
+      ],
+      "solution": [
+        {
+          "name": "WordCounter.java",
+          "content": "import java.util.HashMap;\nimport java.util.Map;\n\npublic class WordCounter {\n\n    public static Map<String, Integer> counts(String[] words) {\n        Map<String, Integer> result = new HashMap<>();\n        if (words == null) {\n            return result;\n        }\n        for (String word : words) {\n            Integer current = result.get(word);\n            result.put(word, current == null ? 1 : current + 1);\n        }\n        return result;\n    }\n}\n"
+        }
+      ],
+      "hints": [
+        "get(key) вернёт null, если ключа ещё нет",
+        "Современная альтернатива: result.merge(word, 1, Integer::sum)",
+        "Никогда не возвращайте null вместо пустой коллекции — это ломает вызывающий код"
+      ],
+      "explanation": "Основная операция с Map — «прочитать, увеличить, записать». Запомните merge: он делает это в одну строку."
+    },
+    {
+      "id": "m06-s3-interface-payment",
+      "kind": "small",
+      "title": "Практика: интерфейс и две реализации",
+      "statement": "Опишите интерфейс платёжного метода и две реализации, чтобы тест мог подменить одну другой.",
+      "requirements": [
+        "Интерфейс PaymentMethod с методом String pay(int amount)",
+        "Класс CardPayment возвращает \"CARD: \" плюс сумма",
+        "Класс BalancePayment возвращает \"BALANCE: \" плюс сумма",
+        "Оба класса реализуют PaymentMethod через implements",
+        "Отрицательная сумма у обоих → IllegalArgumentException"
+      ],
+      "files": [
+        {
+          "name": "PaymentMethod.java",
+          "content": "public interface PaymentMethod {\n\n    String pay(int amount);\n}\n"
+        },
+        {
+          "name": "CardPayment.java",
+          "content": "public class CardPayment implements PaymentMethod {\n\n    @Override\n    public String pay(int amount) {\n        // TODO\n        return \"\";\n    }\n}\n"
+        },
+        {
+          "name": "BalancePayment.java",
+          "content": "public class BalancePayment implements PaymentMethod {\n\n    @Override\n    public String pay(int amount) {\n        // TODO\n        return \"\";\n    }\n}\n"
+        }
+      ],
+      "visibleTests": [
+        {
+          "name": "PaymentVisibleTest.java",
+          "content": "import org.junit.jupiter.api.Test;\nimport static org.junit.jupiter.api.Assertions.*;\n\npublic class PaymentVisibleTest {\n\n    @Test\n    void cardPayment() {\n        assertEquals(\"CARD: 100\", new CardPayment().pay(100));\n    }\n}\n"
+        }
+      ],
+      "tests": [
+        {
+          "filename": "PaymentHiddenTest.java",
+          "content": "import org.junit.jupiter.api.Test;\nimport static org.junit.jupiter.api.Assertions.*;\n\npublic class PaymentHiddenTest {\n\n    @Test\n    void bothImplementationsWork() {\n        assertEquals(\"CARD: 100\", new CardPayment().pay(100));\n        assertEquals(\"BALANCE: 100\", new BalancePayment().pay(100));\n    }\n\n    @Test\n    void polymorphismThroughInterface() {\n        PaymentMethod method = new CardPayment();\n        assertEquals(\"CARD: 5\", method.pay(5));\n        method = new BalancePayment();\n        assertEquals(\"BALANCE: 5\", method.pay(5));\n    }\n\n    @Test\n    void negativeRejected() {\n        assertThrows(IllegalArgumentException.class, () -> new CardPayment().pay(-1));\n        assertThrows(IllegalArgumentException.class, () -> new BalancePayment().pay(-1));\n    }\n\n    @Test\n    void zeroAllowed() {\n        assertEquals(\"CARD: 0\", new CardPayment().pay(0));\n    }\n}\n"
+        }
+      ],
+      "solution": [
+        {
+          "name": "CardPayment.java",
+          "content": "public class CardPayment implements PaymentMethod {\n\n    @Override\n    public String pay(int amount) {\n        if (amount < 0) {\n            throw new IllegalArgumentException(\"amount must not be negative\");\n        }\n        return \"CARD: \" + amount;\n    }\n}\n"
+        },
+        {
+          "name": "BalancePayment.java",
+          "content": "public class BalancePayment implements PaymentMethod {\n\n    @Override\n    public String pay(int amount) {\n        if (amount < 0) {\n            throw new IllegalArgumentException(\"amount must not be negative\");\n        }\n        return \"BALANCE: \" + amount;\n    }\n}\n"
+        }
+      ],
+      "hints": [
+        "@Override — подсказка компилятору: метод переопределяет интерфейсный",
+        "Переменная типа PaymentMethod может хранить любой класс, который его реализует",
+        "Именно это и есть полиморфизм: вызов решается по фактическому типу"
+      ],
+      "explanation": "Здесь вы впервые используете интерфейс, и hidden-тест проверяет полиморфизм: одна переменная хранит разные реализации. Через полгода на этом же принципе будут построены моки."
+    },
+    {
+      "id": "m06-s4-exceptions",
+      "kind": "small",
+      "title": "Практика: свои исключения и try/catch",
+      "statement": "Реализуйте разбор возраста из строки с собственным исключением при ошибке.",
+      "requirements": [
+        "Класс InvalidAgeException наследует RuntimeException и хранит сообщение",
+        "Класс AgeParser, метод parse(String text) возвращает int",
+        "null или пустая строка → бросить InvalidAgeException с текстом \"empty\"",
+        "Нечисловой текст → InvalidAgeException с текстом \"not a number\"",
+        "Возраст вне диапазона 0..150 → InvalidAgeException с текстом \"out of range\"",
+        "Число в диапазоне → вернуть его"
+      ],
+      "files": [
+        {
+          "name": "InvalidAgeException.java",
+          "content": "public class InvalidAgeException extends RuntimeException {\n\n    public InvalidAgeException(String message) {\n        super(message);\n    }\n}\n"
+        },
+        {
+          "name": "AgeParser.java",
+          "content": "public class AgeParser {\n\n    public static int parse(String text) {\n        // TODO\n        return 0;\n    }\n}\n"
+        }
+      ],
+      "visibleTests": [
+        {
+          "name": "AgeParserVisibleTest.java",
+          "content": "import org.junit.jupiter.api.Test;\nimport static org.junit.jupiter.api.Assertions.*;\n\npublic class AgeParserVisibleTest {\n\n    @Test\n    void parsesValidAge() {\n        assertEquals(25, AgeParser.parse(\"25\"));\n    }\n}\n"
+        }
+      ],
+      "tests": [
+        {
+          "filename": "AgeParserHiddenTest.java",
+          "content": "import org.junit.jupiter.api.Test;\nimport static org.junit.jupiter.api.Assertions.*;\n\npublic class AgeParserHiddenTest {\n\n    @Test\n    void parsesValid() {\n        assertEquals(0, AgeParser.parse(\"0\"));\n        assertEquals(25, AgeParser.parse(\"25\"));\n        assertEquals(150, AgeParser.parse(\"150\"));\n    }\n\n    @Test\n    void emptyRejected() {\n        InvalidAgeException error = assertThrows(InvalidAgeException.class, () -> AgeParser.parse(null));\n        assertEquals(\"empty\", error.getMessage());\n        assertEquals(\"empty\", assertThrows(InvalidAgeException.class, () -> AgeParser.parse(\"  \")).getMessage());\n    }\n\n    @Test\n    void nonNumericRejected() {\n        assertEquals(\"not a number\",\n            assertThrows(InvalidAgeException.class, () -> AgeParser.parse(\"abc\")).getMessage());\n    }\n\n    @Test\n    void outOfRangeRejected() {\n        assertEquals(\"out of range\",\n            assertThrows(InvalidAgeException.class, () -> AgeParser.parse(\"151\")).getMessage());\n        assertEquals(\"out of range\",\n            assertThrows(InvalidAgeException.class, () -> AgeParser.parse(\"-1\")).getMessage());\n    }\n}\n"
+        }
+      ],
+      "solution": [
+        {
+          "name": "AgeParser.java",
+          "content": "public class AgeParser {\n\n    public static int parse(String text) {\n        if (text == null || text.trim().isEmpty()) {\n            throw new InvalidAgeException(\"empty\");\n        }\n        int value;\n        try {\n            value = Integer.parseInt(text.trim());\n        } catch (NumberFormatException error) {\n            throw new InvalidAgeException(\"not a number\");\n        }\n        if (value < 0 || value > 150) {\n            throw new InvalidAgeException(\"out of range\");\n        }\n        return value;\n    }\n}\n"
+        }
+      ],
+      "hints": [
+        "Integer.parseInt бросает NumberFormatException на нечисловом тексте",
+        "Ловите именно её и переводите в своё исключение",
+        "Порядок важен: пустота → число → диапазон; иначе отрицательное число не дойдёт до проверки диапазона"
+      ],
+      "explanation": "Своё исключение даёт тесту точный контракт: assertThrows(InvalidAgeException.class, ...) плюс проверка сообщения. Так тест отличает вашу ошибку валидации от случайного падения."
+    },
+    {
+      "id": "m06-b1-account-service",
+      "kind": "big",
+      "title": "Большая задача: сервис счетов на коллекциях",
+      "statement": "Реализуйте сервис, который управляет несколькими счетами, ведёт историю операций и умеет считать сводку.\n\nЭто та же задача, что в модуле 5, но теперь состояние хранится в Map, а история — в List. Сравните объём кода.",
+      "requirements": [
+        "Класс Account с полями id и balance, конструктор и геттеры",
+        "Класс AccountService, хранящий Map<String, Account>",
+        "Метод addAccount(String id, int initialBalance) — создать счёт; повторный id → IllegalArgumentException",
+        "Метод deposit(String id, int amount) — вернуть true при успехе; неизвестный id → false",
+        "Метод withdraw(String id, int amount) — только при достаточном балансе",
+        "Метод balance(String id) — баланс или -1, если счёта нет",
+        "Метод history(String id) — List<String> операций в формате \"INCOME +100\" / \"WITHDRAW -50\"",
+        "Метод totalBalance() — сумма балансов всех счетов",
+        "Нулевые и отрицательные суммы отклоняются",
+        "Запрещены System.out и Thread.sleep"
+      ],
+      "files": [
+        {
+          "name": "Account.java",
+          "content": "public class Account {\n\n    private final String id;\n    private int balance;\n    private final java.util.List<String> history = new java.util.ArrayList<>();\n\n    public Account(String id, int balance) {\n        this.id = id;\n        this.balance = balance;\n    }\n\n    public String getId() {\n        return id;\n    }\n\n    public int getBalance() {\n        return balance;\n    }\n\n    public void setBalance(int balance) {\n        this.balance = balance;\n    }\n\n    public java.util.List<String> getHistory() {\n        return history;\n    }\n}\n"
+        },
+        {
+          "name": "AccountService.java",
+          "content": "import java.util.ArrayList;\nimport java.util.HashMap;\nimport java.util.List;\nimport java.util.Map;\n\npublic class AccountService {\n\n    private final Map<String, Account> accounts = new HashMap<>();\n\n    public void addAccount(String id, int initialBalance) {\n        // TODO\n    }\n\n    public boolean deposit(String id, int amount) {\n        // TODO\n        return false;\n    }\n\n    public boolean withdraw(String id, int amount) {\n        // TODO\n        return false;\n    }\n\n    public int balance(String id) {\n        // TODO\n        return -1;\n    }\n\n    public List<String> history(String id) {\n        // TODO\n        return new ArrayList<>();\n    }\n\n    public int totalBalance() {\n        // TODO\n        return 0;\n    }\n}\n"
+        }
+      ],
+      "visibleTests": [
+        {
+          "name": "AccountServiceVisibleTest.java",
+          "content": "import org.junit.jupiter.api.Test;\nimport static org.junit.jupiter.api.Assertions.*;\n\npublic class AccountServiceVisibleTest {\n\n    @Test\n    void depositWorks() {\n        AccountService service = new AccountService();\n        service.addAccount(\"A\", 100);\n        assertTrue(service.deposit(\"A\", 50));\n        assertEquals(150, service.balance(\"A\"));\n    }\n}\n"
+        }
+      ],
+      "tests": [
+        {
+          "filename": "AccountServiceHiddenTest.java",
+          "content": "import org.junit.jupiter.api.Test;\nimport java.util.List;\nimport static org.junit.jupiter.api.Assertions.*;\n\npublic class AccountServiceHiddenTest {\n\n    private AccountService newService() {\n        AccountService service = new AccountService();\n        service.addAccount(\"A\", 100);\n        service.addAccount(\"B\", 50);\n        return service;\n    }\n\n    @Test\n    void accountsAreIndependent() {\n        AccountService service = newService();\n        service.deposit(\"A\", 100);\n        assertEquals(200, service.balance(\"A\"));\n        assertEquals(50, service.balance(\"B\"));\n    }\n\n    @Test\n    void duplicateAccountRejected() {\n        AccountService service = newService();\n        assertThrows(IllegalArgumentException.class, () -> service.addAccount(\"A\", 0));\n    }\n\n    @Test\n    void unknownAccountHandled() {\n        AccountService service = newService();\n        assertFalse(service.deposit(\"X\", 10));\n        assertFalse(service.withdraw(\"X\", 10));\n        assertEquals(-1, service.balance(\"X\"));\n        assertTrue(service.history(\"X\").isEmpty());\n    }\n\n    @Test\n    void withdrawRules() {\n        AccountService service = newService();\n        assertTrue(service.withdraw(\"A\", 100));\n        assertEquals(0, service.balance(\"A\"));\n        assertFalse(service.withdraw(\"A\", 1));\n        assertFalse(service.withdraw(\"A\", 0));\n        assertFalse(service.withdraw(\"A\", -5));\n    }\n\n    @Test\n    void historyRecorded() {\n        AccountService service = newService();\n        service.deposit(\"A\", 100);\n        service.withdraw(\"A\", 40);\n        assertEquals(List.of(\"INCOME +100\", \"WITHDRAW -40\"), service.history(\"A\"));\n    }\n\n    @Test\n    void totalBalanceSumsAll() {\n        AccountService service = newService();\n        assertEquals(150, service.totalBalance());\n        service.deposit(\"A\", 50);\n        assertEquals(200, service.totalBalance());\n    }\n}\n"
+        }
+      ],
+      "solution": [
+        {
+          "name": "AccountService.java",
+          "content": "import java.util.ArrayList;\nimport java.util.HashMap;\nimport java.util.List;\nimport java.util.Map;\n\npublic class AccountService {\n\n    private final Map<String, Account> accounts = new HashMap<>();\n\n    public void addAccount(String id, int initialBalance) {\n        if (accounts.containsKey(id)) {\n            throw new IllegalArgumentException(\"account already exists: \" + id);\n        }\n        accounts.put(id, new Account(id, initialBalance));\n    }\n\n    public boolean deposit(String id, int amount) {\n        Account account = accounts.get(id);\n        if (account == null || amount <= 0) {\n            return false;\n        }\n        account.setBalance(account.getBalance() + amount);\n        account.getHistory().add(\"INCOME +\" + amount);\n        return true;\n    }\n\n    public boolean withdraw(String id, int amount) {\n        Account account = accounts.get(id);\n        if (account == null || amount <= 0 || amount > account.getBalance()) {\n            return false;\n        }\n        account.setBalance(account.getBalance() - amount);\n        account.getHistory().add(\"WITHDRAW -\" + amount);\n        return true;\n    }\n\n    public int balance(String id) {\n        Account account = accounts.get(id);\n        return account == null ? -1 : account.getBalance();\n    }\n\n    public List<String> history(String id) {\n        Account account = accounts.get(id);\n        return account == null ? new ArrayList<>() : new ArrayList<>(account.getHistory());\n    }\n\n    public int totalBalance() {\n        int total = 0;\n        for (Account account : accounts.values()) {\n            total += account.getBalance();\n        }\n        return total;\n    }\n}\n"
+        }
+      ],
+      "hints": [
+        "containsKey перед put — единственный способ отличить существующий счёт от нового в HashMap",
+        "get вернёт null для неизвестного id: проверяйте это первым делом",
+        "history возвращайте копией — иначе вызывающий код сможет изменить внутреннее состояние",
+        "totalBalance: цикл по accounts.values()"
+      ],
+      "explanation": "Та же бизнес-логика, что в модуле 5, но код короче втрое: Map заменяет поиск по массиву, List — ручное расширение. Это и есть ответ на вопрос «зачем нужны коллекции»."
+    }
+  ]
 }

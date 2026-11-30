@@ -24,13 +24,34 @@ function renderMarkdown(markdown) {
   let listType = null;
   const closeList = () => { if (listType) { out.push(`</${listType}>`); listType = null; } };
 
+  const youtubeId = (raw) => {
+    const value = String(raw || '').trim();
+    const fromUrl = value.match(/(?:youtu\.be\/|youtube(?:-nocookie)?\.com\/(?:watch\?v=|embed\/|shorts\/))([A-Za-z0-9_-]{11})/);
+    if (fromUrl) return fromUrl[1];
+    if (/^[A-Za-z0-9_-]{11}$/.test(value)) return value;
+    return null;
+  };
   const inline = (text) => escapeHtml(text)
     .replace(/`([^`]+)`/g, '<code>$1</code>')
     .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
-    .replace(/\*([^*]+)\*/g, '<em>$1</em>');
+    .replace(/\*([^*]+)\*/g, '<em>$1</em>')
+    .replace(/\[([^\]]+)\]\((https?:[^)]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>');
 
   while (index < lines.length) {
     const line = lines[index];
+
+    const video = line.match(/^@video\s+(\S+)(?:\s+(.*))?$/);
+    if (video) {
+      const id = youtubeId(video[1]);
+      if (id) {
+        closeList();
+        const title = (video[2] || '').trim();
+        const caption = title ? `<figcaption>${escapeHtml(title)}</figcaption>` : '';
+        out.push(`<figure class="video"><iframe src="https://www.youtube-nocookie.com/embed/${id}" title="${escapeHtml(title || 'Video')}" allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen loading="lazy" referrerpolicy="strict-origin-when-cross-origin"></iframe>${caption}</figure>`);
+        index++;
+        continue;
+      }
+    }
 
     if (line.trimStart().startsWith('```')) {
       closeList();
@@ -137,6 +158,9 @@ th{background:var(--panel2)}
 blockquote{margin:16px 0;padding:12px 18px;border-left:3px solid var(--accent);background:#1e2b45;border-radius:0 8px 8px 0}
 hr{border:none;border-top:1px solid var(--border);margin:28px 0}
 ul,ol{padding-left:24px}
+.video{margin:16px 0 20px;background:#0b0e13;border:1px solid var(--border);border-radius:8px;overflow:hidden}
+.video iframe{display:block;width:100%;aspect-ratio:16/9;border:0;background:#000}
+.video figcaption{padding:8px 12px;font-size:13px;color:var(--muted)}
 footer{margin-top:60px;padding-top:22px;border-top:1px solid var(--border);color:var(--muted);font-size:13.5px}
 `;
 
@@ -179,7 +203,7 @@ function build() {
 
   const indexBody = `
 <h1>Роадмап AQA: с нуля до оффера в финтех</h1>
-<p class="lead">24 модуля по одному в неделю. От техник тест-дизайна до своего фреймворка
+<p class="lead">25 модулей по одному в неделю. От техник тест-дизайна до своего фреймворка
 автоматизации, CI и микросервисов.</p>
 <div>
   <span class="chip">${content.modules.length} модулей</span>
@@ -232,8 +256,10 @@ ${module.tasks.length ? `<h2>Задания модуля</h2><ul class="tasks">$
     );
   }
 
-  // A static export must never contain grading material.
-  const forbidden = ['HiddenTest', '"solution"', 'junit-console'];
+  // A static export must never contain grading material. Note that assertEquals in
+  // theory text is legitimate teaching material, so only real leaks are forbidden:
+  // hidden test class names, the grader jar, and the solution payload key.
+  const forbidden = ['HiddenTest', '"solution"', 'junit-console', 'reference-solution'];
   let leaks = 0;
   const walk = (dir) => {
     for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {

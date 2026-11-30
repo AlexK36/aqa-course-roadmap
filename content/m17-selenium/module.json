@@ -7,5 +7,320 @@
   "gradeTarget": "Junior+",
   "weekLabel": "Неделя 17",
   "hours": 8,
-  "tasks": []
+  "tasks": [
+    {
+      "id": "m17-q1-locator",
+      "kind": "question",
+      "title": "Локаторы",
+      "prompt": "Какой локатор стабильнее?",
+      "options": [
+        {
+          "text": "data-testid / id, не div/div[3]/span[2]",
+          "correct": true
+        },
+        {
+          "text": "Всегда полный XPath от html",
+          "correct": false
+        },
+        {
+          "text": "Только имя CSS-класса анимации",
+          "correct": false
+        },
+        {
+          "text": "По координатам клика",
+          "correct": false
+        }
+      ],
+      "explanation": "Вёрстка меняется. Просите data-testid."
+    },
+    {
+      "id": "m17-q2-wait",
+      "kind": "question",
+      "title": "Ожидания",
+      "prompt": "Чем explicit wait лучше Thread.sleep?",
+      "options": [
+        {
+          "text": "Ждёт условие до таймаута и идёт дальше; sleep всегда стоит фиксированное время и всё равно флаки",
+          "correct": true
+        },
+        {
+          "text": "Sleep надёжнее",
+          "correct": false
+        },
+        {
+          "text": "Implicit wait заменяет всё",
+          "correct": false
+        },
+        {
+          "text": "Ждать нельзя",
+          "correct": false
+        }
+      ],
+      "explanation": "elementToBeClickable, не «поспать 5 секунд»."
+    },
+    {
+      "id": "m17-q3-iframe",
+      "kind": "question",
+      "title": "iframe",
+      "prompt": "Элемент в iframe «не находится». Что сделать?",
+      "options": [
+        {
+          "text": "switchTo().frame(...) , потом defaultContent()",
+          "correct": true
+        },
+        {
+          "text": "Увеличить sleep",
+          "correct": false
+        },
+        {
+          "text": "Сменить браузер",
+          "correct": false
+        },
+        {
+          "text": "Локатор всегда видит iframe сам",
+          "correct": false
+        }
+      ],
+      "explanation": "Поиск идёт в текущем контексте. Без switch элемента нет в DOM поиска."
+    },
+    {
+      "id": "m17-q4-implicit",
+      "kind": "question",
+      "title": "implicit",
+      "prompt": "Почему implicit wait мешает explicit?",
+      "options": [
+        {
+          "text": "Таймауты складываются непредсказуемо; в новых проектах implicit = 0",
+          "correct": true
+        },
+        {
+          "text": "Так быстрее",
+          "correct": false
+        },
+        {
+          "text": "Так требует W3C",
+          "correct": false
+        },
+        {
+          "text": "implicit отключает драйвер",
+          "correct": false
+        }
+      ],
+      "explanation": "Один явный wait с понятным условием."
+    },
+    {
+      "id": "m17-q5-flaky",
+      "kind": "question",
+      "title": "Flaky UI",
+      "prompt": "Частая причина мигания кнопки?",
+      "options": [
+        {
+          "text": "Клик до clickable: перекрыл спиннер, анимация, другой тест с теми же данными",
+          "correct": true
+        },
+        {
+          "text": "JUnit 5 запрещает UI",
+          "correct": false
+        },
+        {
+          "text": "Chrome нельзя автоматизировать",
+          "correct": false
+        },
+        {
+          "text": "Allure виноват",
+          "correct": false
+        }
+      ],
+      "explanation": "Лечение: wait, изоляция, стабильный локатор."
+    },
+    {
+      "id": "m17-s1-locator-rank",
+      "kind": "small",
+      "title": "Практика: качество локатора",
+      "statement": "score(kind): id=3, css=2, xpath=1, иначе 0. Лучше больше. kind без регистра.",
+      "requirements": [
+        "int score(String kind)"
+      ],
+      "hints": [
+        "testid как id"
+      ],
+      "explanation": "Эвристика ревью: id/testid > css > хрупкий xpath.",
+      "files": [
+        {
+          "name": "LocatorRank.java",
+          "content": "public class LocatorRank {\n\n    public static int score(String kind) {\n        return 0;\n    }\n}\n"
+        }
+      ],
+      "visibleTests": [
+        {
+          "name": "LocatorRankVisibleTest.java",
+          "content": "import org.junit.jupiter.api.Test;\nimport static org.junit.jupiter.api.Assertions.*;\n\npublic class LocatorRankVisibleTest {\n\n    @Test\n    void idBest() {\n        assertTrue(LocatorRank.score(\"id\") > LocatorRank.score(\"xpath\"));\n    }\n}\n"
+        }
+      ],
+      "tests": [
+        {
+          "filename": "LocatorRankHiddenTest.java",
+          "content": "import org.junit.jupiter.api.Test;\nimport static org.junit.jupiter.api.Assertions.*;\n\npublic class LocatorRankHiddenTest {\n\n    @Test\n    void all() {\n        assertEquals(3, LocatorRank.score(\"testid\"));\n        assertEquals(2, LocatorRank.score(\"CSS\"));\n        assertEquals(1, LocatorRank.score(\"xpath\"));\n        assertEquals(0, LocatorRank.score(\"coords\"));\n    }\n}\n"
+        }
+      ],
+      "solution": [
+        {
+          "name": "LocatorRank.java",
+          "content": "public class LocatorRank {\n\n    public static int score(String kind) {\n        if (kind == null) return 0;\n        String k = kind.toLowerCase();\n        if (k.equals(\"id\") || k.equals(\"testid\")) return 3;\n        if (k.equals(\"css\")) return 2;\n        if (k.equals(\"xpath\")) return 1;\n        return 0;\n    }\n}\n"
+        }
+      ]
+    },
+    {
+      "id": "m17-s2-wait",
+      "kind": "small",
+      "title": "Практика: условие ожидания",
+      "statement": "ready(present, visible, enabled, spinnerGone) — клик разрешён когда все true.",
+      "requirements": [
+        "boolean clickable(boolean present, boolean visible, boolean enabled, boolean spinnerGone)"
+      ],
+      "hints": [
+        "elementToBeClickable ≈ visible+enabled, плюс нет оверлея"
+      ],
+      "explanation": "Спиннер — четвёртая галочка, которую забывают.",
+      "files": [
+        {
+          "name": "WaitUntil.java",
+          "content": "public class WaitUntil {\n\n    public static boolean clickable(boolean present, boolean visible, boolean enabled, boolean spinnerGone) {\n        return false;\n    }\n}\n"
+        }
+      ],
+      "visibleTests": [
+        {
+          "name": "WaitUntilVisibleTest.java",
+          "content": "import org.junit.jupiter.api.Test;\nimport static org.junit.jupiter.api.Assertions.*;\n\npublic class WaitUntilVisibleTest {\n\n    @Test\n    void ok() {\n        assertTrue(WaitUntil.clickable(true, true, true, true));\n    }\n}\n"
+        }
+      ],
+      "tests": [
+        {
+          "filename": "WaitUntilHiddenTest.java",
+          "content": "import org.junit.jupiter.api.Test;\nimport static org.junit.jupiter.api.Assertions.*;\n\npublic class WaitUntilHiddenTest {\n\n    @Test\n    void spinner() {\n        assertFalse(WaitUntil.clickable(true, true, true, false));\n        assertFalse(WaitUntil.clickable(true, true, false, true));\n    }\n\n    @Test\n    void allFlagsClickable() {\n        assertTrue(WaitUntil.clickable(true, true, true, true));\n    }\n}\n"
+        }
+      ],
+      "solution": [
+        {
+          "name": "WaitUntil.java",
+          "content": "public class WaitUntil {\n\n    public static boolean clickable(boolean present, boolean visible, boolean enabled, boolean spinnerGone) {\n        return present && visible && enabled && spinnerGone;\n    }\n}\n"
+        }
+      ]
+    },
+    {
+      "id": "m17-s3-css-xpath",
+      "kind": "small",
+      "title": "Практика: CSS или XPath",
+      "statement": "kind(sel): если начинается с // или ( — xpath, если с # . [ или буква/точка — css. Пусто → unknown.",
+      "requirements": [
+        "String kind(String selector)"
+      ],
+      "hints": [
+        "// → xpath, иначе css для практических селекторов UI"
+      ],
+      "explanation": "Быстрый линтер локаторов в ревью.",
+      "files": [
+        {
+          "name": "SelectorKind.java",
+          "content": "public class SelectorKind {\n\n    public static String kind(String selector) {\n        return \"\";\n    }\n}\n"
+        }
+      ],
+      "visibleTests": [
+        {
+          "name": "SelectorKindVisibleTest.java",
+          "content": "import org.junit.jupiter.api.Test;\nimport static org.junit.jupiter.api.Assertions.*;\n\npublic class SelectorKindVisibleTest {\n\n    @Test\n    void xpath() {\n        assertEquals(\"xpath\", SelectorKind.kind(\"//button\"));\n    }\n}\n"
+        }
+      ],
+      "tests": [
+        {
+          "filename": "SelectorKindHiddenTest.java",
+          "content": "import org.junit.jupiter.api.Test;\nimport static org.junit.jupiter.api.Assertions.*;\n\npublic class SelectorKindHiddenTest {\n\n    @Test\n    void css() {\n        assertEquals(\"css\", SelectorKind.kind(\"#amount\"));\n        assertEquals(\"css\", SelectorKind.kind(\"[data-testid=pay]\"));\n        assertEquals(\"unknown\", SelectorKind.kind(\" \"));\n    }\n}\n"
+        }
+      ],
+      "solution": [
+        {
+          "name": "SelectorKind.java",
+          "content": "public class SelectorKind {\n\n    public static String kind(String selector) {\n        if (selector == null || selector.isBlank()) {\n            return \"unknown\";\n        }\n        String s = selector.trim();\n        if (s.startsWith(\"//\") || s.startsWith(\"(\") || s.startsWith(\"./\")) {\n            return \"xpath\";\n        }\n        return \"css\";\n    }\n}\n"
+        }
+      ]
+    },
+    {
+      "id": "m17-s4-iframe",
+      "kind": "small",
+      "title": "Практика: стек iframe",
+      "statement": "enter() увеличивает глубину, leave() уменьшает не ниже 0. inFrame() true если глубина > 0.",
+      "requirements": [
+        "void enter()",
+        "void leave()",
+        "boolean inFrame()",
+        "int depth()"
+      ],
+      "hints": [
+        "leave не уходит в минус — это defaultContent"
+      ],
+      "explanation": "Вложенные iframe: сколько enter, столько leave.",
+      "files": [
+        {
+          "name": "FrameStack.java",
+          "content": "public class FrameStack {\n\n    public void enter() {}\n    public void leave() {}\n    public boolean inFrame() { return false; }\n    public int depth() { return 0; }\n}\n"
+        }
+      ],
+      "visibleTests": [
+        {
+          "name": "FrameStackVisibleTest.java",
+          "content": "import org.junit.jupiter.api.Test;\nimport static org.junit.jupiter.api.Assertions.*;\n\npublic class FrameStackVisibleTest {\n\n    @Test\n    void nested() {\n        FrameStack f = new FrameStack();\n        f.enter();\n        assertTrue(f.inFrame());\n    }\n}\n"
+        }
+      ],
+      "tests": [
+        {
+          "filename": "FrameStackHiddenTest.java",
+          "content": "import org.junit.jupiter.api.Test;\nimport static org.junit.jupiter.api.Assertions.*;\n\npublic class FrameStackHiddenTest {\n\n    @Test\n    void leaveToDefault() {\n        FrameStack f = new FrameStack();\n        f.enter();\n        f.enter();\n        f.leave();\n        assertEquals(1, f.depth());\n        f.leave();\n        f.leave();\n        assertEquals(0, f.depth());\n        assertFalse(f.inFrame());\n    }\n}\n"
+        }
+      ],
+      "solution": [
+        {
+          "name": "FrameStack.java",
+          "content": "public class FrameStack {\n\n    private int depth;\n\n    public void enter() { depth++; }\n    public void leave() { if (depth > 0) depth--; }\n    public boolean inFrame() { return depth > 0; }\n    public int depth() { return depth; }\n}\n"
+        }
+      ]
+    },
+    {
+      "id": "m17-b1-flow",
+      "kind": "big",
+      "title": "Большая задача: шаг без sleep",
+      "statement": "step(present, visible, enabled, spinnerGone, timeoutLeft): если timeoutLeft <= 0 → \"TIMEOUT\". Если не clickable → \"WAIT\". Иначе \"CLICK\".",
+      "requirements": [
+        "String step(boolean present, boolean visible, boolean enabled, boolean spinnerGone, int timeoutLeft)"
+      ],
+      "hints": [
+        "timeoutLeft <= 0 → TIMEOUT",
+        "clickable = все четыре флага"
+      ],
+      "explanation": "Планировщик явного ожидания: пока не clickable и есть бюджет — WAIT, иначе CLICK или TIMEOUT.",
+      "files": [
+        {
+          "name": "UiStep.java",
+          "content": "public class UiStep {\n\n    public static String step(boolean present, boolean visible, boolean enabled, boolean spinnerGone, int timeoutLeft) {\n        return \"\";\n    }\n}\n"
+        }
+      ],
+      "visibleTests": [
+        {
+          "name": "UiStepVisibleTest.java",
+          "content": "import org.junit.jupiter.api.Test;\nimport static org.junit.jupiter.api.Assertions.*;\n\npublic class UiStepVisibleTest {\n\n    @Test\n    void click() {\n        assertEquals(\"CLICK\", UiStep.step(true, true, true, true, 5));\n    }\n}\n"
+        }
+      ],
+      "tests": [
+        {
+          "filename": "UiStepHiddenTest.java",
+          "content": "import org.junit.jupiter.api.Test;\nimport static org.junit.jupiter.api.Assertions.*;\n\npublic class UiStepHiddenTest {\n\n    @Test\n    void waitAndTimeout() {\n        assertEquals(\"WAIT\", UiStep.step(true, true, true, false, 3));\n        assertEquals(\"TIMEOUT\", UiStep.step(true, true, true, true, 0));\n        assertEquals(\"TIMEOUT\", UiStep.step(false, false, false, false, -1));\n    }\n}\n"
+        }
+      ],
+      "solution": [
+        {
+          "name": "UiStep.java",
+          "content": "public class UiStep {\n\n    public static String step(boolean present, boolean visible, boolean enabled, boolean spinnerGone, int timeoutLeft) {\n        if (timeoutLeft <= 0) {\n            return \"TIMEOUT\";\n        }\n        if (!(present && visible && enabled && spinnerGone)) {\n            return \"WAIT\";\n        }\n        return \"CLICK\";\n    }\n}\n"
+        }
+      ]
+    }
+  ]
 }

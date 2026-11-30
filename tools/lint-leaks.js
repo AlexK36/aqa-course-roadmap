@@ -21,10 +21,11 @@ const RULES = [
 ];
 
 const SKIP_DIRS = new Set([
-  'node_modules', '.git', '.tools', '.npm-cache', 'data', 'tmp', 'runs', 'dist-site', 'vendor',
+  'node_modules', '.git', '.tools', '.npm-cache', 'data', 'tmp', 'runs', 'dist-site', 'dist', 'vendor',
 ]);
 const TEXT_EXT = new Set([
-  '.js', '.mjs', '.cjs', '.json', '.md', '.css', '.html', '.txt', '.yml', '.yaml', '.java', '.sql', '.sh',
+  '.js', '.mjs', '.cjs', '.json', '.md', '.css', '.scss', '.html', '.txt', '.yml', '.yaml',
+  '.java', '.sql', '.sh', '.ts', '.tsx',
 ]);
 
 /** Vendor bundles contain third-party code: scan them by name only, not content. */

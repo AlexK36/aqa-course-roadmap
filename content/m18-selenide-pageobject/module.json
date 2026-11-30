@@ -7,5 +7,318 @@
   "gradeTarget": "Middle",
   "weekLabel": "Неделя 18",
   "hours": 8,
-  "tasks": []
+  "tasks": [
+    {
+      "id": "m18-q1-pom",
+      "kind": "question",
+      "title": "PageObject",
+      "prompt": "Что не должно быть в тестовом методе?",
+      "options": [
+        {
+          "text": "CSS/XPath и низкоуровневые sendKeys — это страница",
+          "correct": true
+        },
+        {
+          "text": "@DisplayName",
+          "correct": false
+        },
+        {
+          "text": "Вызов page.loginAs",
+          "correct": false
+        },
+        {
+          "text": "@Tag",
+          "correct": false
+        }
+      ],
+      "explanation": "Тест говорит языком бизнеса. Локаторы прячет PageObject."
+    },
+    {
+      "id": "m18-q2-selenide",
+      "kind": "question",
+      "title": "Selenide",
+      "prompt": "Чем Selenide помогает против Selenium «в лоб»?",
+      "options": [
+        {
+          "text": "Короткие $ / should* с встроенным ожиданием и скриншотом при падении",
+          "correct": true
+        },
+        {
+          "text": "Selenide не использует WebDriver",
+          "correct": false
+        },
+        {
+          "text": "Не нужно понимать локаторы",
+          "correct": false
+        },
+        {
+          "text": "Отменяет модуль 17",
+          "correct": false
+        }
+      ],
+      "explanation": "Обёртка, не замена протокола."
+    },
+    {
+      "id": "m18-q3-step",
+      "kind": "question",
+      "title": "Allure Step",
+      "prompt": "Какой текст шага правильный?",
+      "options": [
+        {
+          "text": "«Перевёл 1000 со счёта ACC-1»",
+          "correct": true
+        },
+        {
+          "text": "«клик div.btn»",
+          "correct": false
+        },
+        {
+          "text": "Пустой @Step",
+          "correct": false
+        },
+        {
+          "text": "Только stacktrace",
+          "correct": false
+        }
+      ],
+      "explanation": "Отчёт читает человек, не CSS."
+    },
+    {
+      "id": "m18-q4-component",
+      "kind": "question",
+      "title": "Компонент",
+      "prompt": "Когда выделять компонент, а не страницу?",
+      "options": [
+        {
+          "text": "Повторяющийся виджет: шапка, карточка счёта, модалка",
+          "correct": true
+        },
+        {
+          "text": "Каждый input — отдельный компонент обязательно",
+          "correct": false
+        },
+        {
+          "text": "Компоненты запрещены",
+          "correct": false
+        },
+        {
+          "text": "Только для API",
+          "correct": false
+        }
+      ],
+      "explanation": "Header на каждой странице — один класс."
+    },
+    {
+      "id": "m18-q5-api-login",
+      "kind": "question",
+      "title": "Слои тестового проекта",
+      "prompt": "Можно ли логиниться API-ем в UI-тесте?",
+      "options": [
+        {
+          "text": "Да: быстрее и стабильнее, UI проверяет целевую форму",
+          "correct": true
+        },
+        {
+          "text": "Нет, e2e обязан кликать логин всегда",
+          "correct": false
+        },
+        {
+          "text": "API в UI-проекте запрещён",
+          "correct": false
+        },
+        {
+          "text": "Только через SOAP",
+          "correct": false
+        }
+      ],
+      "explanation": "Пирамида: не гоняйте полный UI ради сессии."
+    },
+    {
+      "id": "m18-s1-owner",
+      "kind": "small",
+      "title": "Практика: чей код?",
+      "statement": "owner(line): если строка содержит $ / css / xpath / # — \"page\", если assert / should — \"test\", иначе \"either\". Без регистра.",
+      "requirements": [
+        "String owner(String line)"
+      ],
+      "hints": [
+        "Локаторы → page",
+        "assert/should → test"
+      ],
+      "explanation": "Линтер ревью PageObject.",
+      "files": [
+        {
+          "name": "CodeOwner.java",
+          "content": "public class CodeOwner {\n\n    public static String owner(String line) {\n        return \"\";\n    }\n}\n"
+        }
+      ],
+      "visibleTests": [
+        {
+          "name": "CodeOwnerVisibleTest.java",
+          "content": "import org.junit.jupiter.api.Test;\nimport static org.junit.jupiter.api.Assertions.*;\n\npublic class CodeOwnerVisibleTest {\n\n    @Test\n    void locatorsOnPage() {\n        assertEquals(\"page\", CodeOwner.owner(\"$(\\\"#login\\\")\"));\n    }\n}\n"
+        }
+      ],
+      "tests": [
+        {
+          "filename": "CodeOwnerHiddenTest.java",
+          "content": "import org.junit.jupiter.api.Test;\nimport static org.junit.jupiter.api.Assertions.*;\n\npublic class CodeOwnerHiddenTest {\n\n    @Test\n    void assertsInTest() {\n        assertEquals(\"test\", CodeOwner.owner(\"assertEquals(200, status)\"));\n        assertEquals(\"either\", CodeOwner.owner(\"return next;\"));\n    }\n}\n"
+        }
+      ],
+      "solution": [
+        {
+          "name": "CodeOwner.java",
+          "content": "public class CodeOwner {\n\n    public static String owner(String line) {\n        if (line == null) return \"either\";\n        String s = line.toLowerCase();\n        if (s.contains(\"$(\") || s.contains(\"css\") || s.contains(\"xpath\") || s.contains(\"#\")) {\n            return \"page\";\n        }\n        if (s.contains(\"assert\") || s.contains(\"should\")) {\n            return \"test\";\n        }\n        return \"either\";\n    }\n}\n"
+        }
+      ]
+    },
+    {
+      "id": "m18-s2-step-name",
+      "kind": "small",
+      "title": "Практика: имя шага Allure",
+      "statement": "ok(name) false если name пустой, содержит // или $( или xpath. Иначе true.",
+      "requirements": [
+        "boolean ok(String name)"
+      ],
+      "hints": [
+        "Технические селекторы в шаге запрещены"
+      ],
+      "explanation": "@Step — чек-лист для человека.",
+      "files": [
+        {
+          "name": "StepName.java",
+          "content": "public class StepName {\n\n    public static boolean ok(String name) {\n        return false;\n    }\n}\n"
+        }
+      ],
+      "visibleTests": [
+        {
+          "name": "StepNameVisibleTest.java",
+          "content": "import org.junit.jupiter.api.Test;\nimport static org.junit.jupiter.api.Assertions.*;\n\npublic class StepNameVisibleTest {\n\n    @Test\n    void business() {\n        assertTrue(StepName.ok(\"Логин как ivan\"));\n    }\n}\n"
+        }
+      ],
+      "tests": [
+        {
+          "filename": "StepNameHiddenTest.java",
+          "content": "import org.junit.jupiter.api.Test;\nimport static org.junit.jupiter.api.Assertions.*;\n\npublic class StepNameHiddenTest {\n\n    @Test\n    void technical() {\n        assertFalse(StepName.ok(\"клик $(#btn)\"));\n        assertFalse(StepName.ok(\"\"));\n        assertFalse(StepName.ok(\"//button\"));\n    }\n\n    @Test\n    void businessName() {\n        assertTrue(StepName.ok(\"Логин как ivan\"));\n    }\n}\n"
+        }
+      ],
+      "solution": [
+        {
+          "name": "StepName.java",
+          "content": "public class StepName {\n\n    public static boolean ok(String name) {\n        if (name == null || name.isBlank()) {\n            return false;\n        }\n        String s = name.toLowerCase();\n        return !s.contains(\"//\") && !s.contains(\"$(\") && !s.contains(\"xpath\");\n    }\n}\n"
+        }
+      ]
+    },
+    {
+      "id": "m18-s3-attach",
+      "kind": "small",
+      "title": "Практика: что класть при падении",
+      "statement": "needScreenshot(kind) true для ui. needBody true для api. kind без регистра.",
+      "requirements": [
+        "boolean needScreenshot(String kind)",
+        "boolean needBody(String kind)"
+      ],
+      "hints": [
+        "UI → скриншот, API → тело ответа"
+      ],
+      "explanation": "Allure attachment зависит от слоя.",
+      "files": [
+        {
+          "name": "OnFail.java",
+          "content": "public class OnFail {\n\n    public static boolean needScreenshot(String kind) { return false; }\n    public static boolean needBody(String kind) { return false; }\n}\n"
+        }
+      ],
+      "visibleTests": [
+        {
+          "name": "OnFailVisibleTest.java",
+          "content": "import org.junit.jupiter.api.Test;\nimport static org.junit.jupiter.api.Assertions.*;\n\npublic class OnFailVisibleTest {\n\n    @Test\n    void ui() {\n        assertTrue(OnFail.needScreenshot(\"ui\"));\n    }\n}\n"
+        }
+      ],
+      "tests": [
+        {
+          "filename": "OnFailHiddenTest.java",
+          "content": "import org.junit.jupiter.api.Test;\nimport static org.junit.jupiter.api.Assertions.*;\n\npublic class OnFailHiddenTest {\n\n    @Test\n    void api() {\n        assertTrue(OnFail.needBody(\"API\"));\n        assertFalse(OnFail.needScreenshot(\"api\"));\n        assertFalse(OnFail.needBody(\"ui\"));\n    }\n}\n"
+        }
+      ],
+      "solution": [
+        {
+          "name": "OnFail.java",
+          "content": "public class OnFail {\n\n    public static boolean needScreenshot(String kind) {\n        return kind != null && kind.equalsIgnoreCase(\"ui\");\n    }\n\n    public static boolean needBody(String kind) {\n        return kind != null && kind.equalsIgnoreCase(\"api\");\n    }\n}\n"
+        }
+      ]
+    },
+    {
+      "id": "m18-s4-chain",
+      "kind": "small",
+      "title": "Практика: возврат следующей страницы",
+      "statement": "login успешен если user и pass непустые. Тогда next = \"transfer\", иначе остаёмся \"login\".",
+      "requirements": [
+        "String afterLogin(String user, String pass)"
+      ],
+      "hints": [
+        "Метод страницы возвращает следующую или this"
+      ],
+      "explanation": "Fluent PageObject: loginAs → TransferPage.",
+      "files": [
+        {
+          "name": "PageChain.java",
+          "content": "public class PageChain {\n\n    public static String afterLogin(String user, String pass) {\n        return \"login\";\n    }\n}\n"
+        }
+      ],
+      "visibleTests": [
+        {
+          "name": "PageChainVisibleTest.java",
+          "content": "import org.junit.jupiter.api.Test;\nimport static org.junit.jupiter.api.Assertions.*;\n\npublic class PageChainVisibleTest {\n\n    @Test\n    void ok() {\n        assertEquals(\"transfer\", PageChain.afterLogin(\"ivan\", \"secret\"));\n    }\n}\n"
+        }
+      ],
+      "tests": [
+        {
+          "filename": "PageChainHiddenTest.java",
+          "content": "import org.junit.jupiter.api.Test;\nimport static org.junit.jupiter.api.Assertions.*;\n\npublic class PageChainHiddenTest {\n\n    @Test\n    void stay() {\n        assertEquals(\"login\", PageChain.afterLogin(\"\", \"x\"));\n        assertEquals(\"login\", PageChain.afterLogin(\"u\", null));\n    }\n\n    @Test\n    void successGoesToTransfer() {\n        assertEquals(\"transfer\", PageChain.afterLogin(\"ivan\", \"secret\"));\n    }\n}\n"
+        }
+      ],
+      "solution": [
+        {
+          "name": "PageChain.java",
+          "content": "public class PageChain {\n\n    public static String afterLogin(String user, String pass) {\n        if (user == null || user.isBlank() || pass == null || pass.isBlank()) {\n            return \"login\";\n        }\n        return \"transfer\";\n    }\n}\n"
+        }
+      ]
+    },
+    {
+      "id": "m18-b1-report",
+      "kind": "big",
+      "title": "Большая задача: сценарий как шаги",
+      "statement": "story(steps[]) склеивает только ok-имена через \" → \". Пустые/технические (StepName.ok=false) пропускает. Если ни одного — \"\".",
+      "requirements": [
+        "String story(String[] steps)"
+      ],
+      "hints": [
+        "Скопируйте правило StepName.ok — класса нет в этом задании"
+      ],
+      "explanation": "Allure должен читаться как сценарий без технических шагов.",
+      "files": [
+        {
+          "name": "AllureStory.java",
+          "content": "public class AllureStory {\n\n    public static String story(String[] steps) {\n        return \"\";\n    }\n}\n"
+        }
+      ],
+      "visibleTests": [
+        {
+          "name": "AllureStoryVisibleTest.java",
+          "content": "import org.junit.jupiter.api.Test;\nimport static org.junit.jupiter.api.Assertions.*;\n\npublic class AllureStoryVisibleTest {\n\n    @Test\n    void joins() {\n        assertEquals(\"Логин → Перевод\", AllureStory.story(new String[] {\"Логин\", \"Перевод\"}));\n    }\n}\n"
+        }
+      ],
+      "tests": [
+        {
+          "filename": "AllureStoryHiddenTest.java",
+          "content": "import org.junit.jupiter.api.Test;\nimport static org.junit.jupiter.api.Assertions.*;\n\npublic class AllureStoryHiddenTest {\n\n    @Test\n    void skipsTechnical() {\n        assertEquals(\"Логин\", AllureStory.story(new String[] {\"Логин\", \"$(#x)\", \"\"}));\n        assertEquals(\"\", AllureStory.story(new String[] {\"//a\"}));\n        assertEquals(\"\", AllureStory.story(null));\n    }\n}\n"
+        }
+      ],
+      "solution": [
+        {
+          "name": "AllureStory.java",
+          "content": "public class AllureStory {\n\n    public static String story(String[] steps) {\n        if (steps == null) {\n            return \"\";\n        }\n        StringBuilder builder = new StringBuilder();\n        for (String step : steps) {\n            if (step == null || step.isBlank()) {\n                continue;\n            }\n            String s = step.toLowerCase();\n            if (s.contains(\"//\") || s.contains(\"$(\") || s.contains(\"xpath\")) {\n                continue;\n            }\n            if (builder.length() > 0) {\n                builder.append(\" → \");\n            }\n            builder.append(step);\n        }\n        return builder.toString();\n    }\n}\n"
+        }
+      ]
+    }
+  ]
 }

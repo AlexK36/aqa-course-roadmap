@@ -7,5 +7,336 @@
   "gradeTarget": "Junior+",
   "weekLabel": "Неделя 10",
   "hours": 7,
-  "tasks": []
+  "tasks": [
+    {
+      "id": "m10-q1-where-null",
+      "kind": "question",
+      "title": "NULL в WHERE",
+      "prompt": "Почему `WHERE blocked = NULL` не находит заблокированные счета?",
+      "options": [
+        {
+          "text": "Сравнение с NULL даёт UNKNOWN; нужно `IS NULL`",
+          "correct": true
+        },
+        {
+          "text": "NULL равно 0, условие просто отфильтрует нули",
+          "correct": false
+        },
+        {
+          "text": "Так пишут всегда, это стандарт",
+          "correct": false
+        },
+        {
+          "text": "blocked не может быть NULL по определению SQL",
+          "correct": false
+        }
+      ],
+      "explanation": "NULL — «значения нет». Любое = NULL не истинно. Для пустоты только IS NULL / IS NOT NULL."
+    },
+    {
+      "id": "m10-q2-join-types",
+      "kind": "question",
+      "title": "INNER vs LEFT",
+      "prompt": "Нужны все счета, даже без переводов. Какой JOIN?",
+      "options": [
+        {
+          "text": "FROM accounts a LEFT JOIN transfers t ON t.from_id = a.id",
+          "correct": true
+        },
+        {
+          "text": "INNER JOIN — он всегда полнее",
+          "correct": false
+        },
+        {
+          "text": "JOIN без ON — так проще",
+          "correct": false
+        },
+        {
+          "text": "FULL JOIN, SQLite его любит",
+          "correct": false
+        }
+      ],
+      "explanation": "LEFT сохраняет левую таблицу. INNER оставит только счета, у которых есть перевод. JOIN без ON — декартово произведение."
+    },
+    {
+      "id": "m10-q3-having",
+      "kind": "question",
+      "title": "WHERE и HAVING",
+      "prompt": "Чем HAVING отличается от WHERE?",
+      "options": [
+        {
+          "text": "WHERE фильтрует строки до группировки, HAVING — уже группы (агрегаты)",
+          "correct": true
+        },
+        {
+          "text": "Это синонимы",
+          "correct": false
+        },
+        {
+          "text": "HAVING нельзя использовать с GROUP BY",
+          "correct": false
+        },
+        {
+          "text": "WHERE работает только с JOIN",
+          "correct": false
+        }
+      ],
+      "explanation": "WHERE currency = 'RUB' отсекает строки. HAVING SUM(balance) > 0 отсекает группы."
+    },
+    {
+      "id": "m10-q4-exists",
+      "kind": "question",
+      "title": "EXISTS",
+      "prompt": "Зачем EXISTS, если есть IN (SELECT id FROM ...)?",
+      "options": [
+        {
+          "text": "EXISTS останавливается на первой найденной строке и хорошо выражает «есть хотя бы один»",
+          "correct": true
+        },
+        {
+          "text": "IN всегда быстрее, EXISTS устарел",
+          "correct": false
+        },
+        {
+          "text": "EXISTS меняет данные",
+          "correct": false
+        },
+        {
+          "text": "EXISTS работает только в MySQL",
+          "correct": false
+        }
+      ],
+      "explanation": "Семантика «существует связанная строка». На больших подзапросах часто эффективнее IN. На собеседовании ждут оба варианта."
+    },
+    {
+      "id": "m10-q5-api-db",
+      "kind": "question",
+      "title": "Проверка перевода",
+      "prompt": "API вернул 201 на перевод. Чего недостаточно, если проверить только JSON?",
+      "options": [
+        {
+          "text": "Строка в transfers и изменение балансов в accounts",
+          "correct": true
+        },
+        {
+          "text": "Цвета кнопки в UI",
+          "correct": false
+        },
+        {
+          "text": "Версии JDK на агенте CI",
+          "correct": false
+        },
+        {
+          "text": "Ничего: 201 всегда значит, что БД записала",
+          "correct": false
+        }
+      ],
+      "explanation": "Сервис может ответить успехом и не закоммитить транзакцию, записать одну таблицу из двух, отдать кэш. SQL — независимый свидетель."
+    },
+    {
+      "id": "m10-s1-select",
+      "kind": "small",
+      "title": "Практика: SELECT по балансу",
+      "statement": "По соединению SQLite верните id счетов с balance >= min, по возрастанию id. Используйте SQL, не фильтр в Java.",
+      "requirements": [
+        "Класс AccountQueries",
+        "List<String> idsWithMinBalance(Connection conn, int min) throws SQLException",
+        "Пустой результат — пустой список, не null",
+        "PreparedStatement, не склейка min в строку"
+      ],
+      "libs": ["sqlite"],
+      "files": [
+        {
+          "name": "AccountQueries.java",
+          "content": "import java.sql.Connection;\nimport java.sql.SQLException;\nimport java.util.ArrayList;\nimport java.util.List;\n\npublic class AccountQueries {\n\n    public static List<String> idsWithMinBalance(Connection conn, int min) throws SQLException {\n        return new ArrayList<>();\n    }\n}\n"
+        }
+      ],
+      "visibleTests": [
+        {
+          "name": "AccountQueriesVisibleTest.java",
+          "content": "import org.junit.jupiter.api.Test;\nimport java.sql.*;\nimport java.util.List;\nimport static org.junit.jupiter.api.Assertions.*;\n\npublic class AccountQueriesVisibleTest {\n\n    @Test\n    void findsRich() throws Exception {\n        try (Connection conn = DriverManager.getConnection(\"jdbc:sqlite::memory:\")) {\n            conn.createStatement().executeUpdate(\"CREATE TABLE accounts(id TEXT, balance INTEGER)\");\n            conn.createStatement().executeUpdate(\"INSERT INTO accounts VALUES ('A', 10), ('B', 50)\");\n            assertEquals(List.of(\"B\"), AccountQueries.idsWithMinBalance(conn, 50));\n        }\n    }\n}\n"
+        }
+      ],
+      "tests": [
+        {
+          "filename": "AccountQueriesHiddenTest.java",
+          "content": "import org.junit.jupiter.api.Test;\nimport java.sql.*;\nimport java.util.List;\nimport static org.junit.jupiter.api.Assertions.*;\n\npublic class AccountQueriesHiddenTest {\n\n    private Connection seed() throws SQLException {\n        Connection conn = DriverManager.getConnection(\"jdbc:sqlite::memory:\");\n        conn.createStatement().executeUpdate(\"CREATE TABLE accounts(id TEXT, balance INTEGER)\");\n        conn.createStatement().executeUpdate(\"INSERT INTO accounts VALUES ('ACC-2', 5), ('ACC-1', 100), ('ACC-3', 100)\");\n        return conn;\n    }\n\n    @Test\n    void orderedIds() throws Exception {\n        try (Connection conn = seed()) {\n            assertEquals(List.of(\"ACC-1\", \"ACC-3\"), AccountQueries.idsWithMinBalance(conn, 100));\n            assertTrue(AccountQueries.idsWithMinBalance(conn, 1000).isEmpty());\n        }\n    }\n}\n"
+        }
+      ],
+      "solution": [
+        {
+          "name": "AccountQueries.java",
+          "content": "import java.sql.Connection;\nimport java.sql.PreparedStatement;\nimport java.sql.ResultSet;\nimport java.sql.SQLException;\nimport java.util.ArrayList;\nimport java.util.List;\n\npublic class AccountQueries {\n\n    public static List<String> idsWithMinBalance(Connection conn, int min) throws SQLException {\n        List<String> ids = new ArrayList<>();\n        try (PreparedStatement statement = conn.prepareStatement(\n                \"SELECT id FROM accounts WHERE balance >= ? ORDER BY id\")) {\n            statement.setInt(1, min);\n            try (ResultSet rows = statement.executeQuery()) {\n                while (rows.next()) {\n                    ids.add(rows.getString(1));\n                }\n            }\n        }\n        return ids;\n    }\n}\n"
+        }
+      ],
+      "hints": [
+        "PreparedStatement и ? для min",
+        "ORDER BY id — скрытый тест проверяет порядок"
+      ],
+      "explanation": "Первый настоящий SELECT в JDBC. Склейка min в SQL — путь к инъекции и к сломанным кавычкам."
+    },
+    {
+      "id": "m10-s2-join",
+      "kind": "small",
+      "title": "Практика: JOIN перевода и владельца",
+      "statement": "Верните строки `transferId:owner` для COMPLETED переводов, INNER JOIN accounts по from_id, порядок по transfer id.",
+      "requirements": [
+        "Класс TransferJoins",
+        "List<String> completedFromOwners(Connection conn) throws SQLException"
+      ],
+      "libs": ["sqlite"],
+      "files": [
+        {
+          "name": "TransferJoins.java",
+          "content": "import java.sql.Connection;\nimport java.sql.SQLException;\nimport java.util.ArrayList;\nimport java.util.List;\n\npublic class TransferJoins {\n\n    public static List<String> completedFromOwners(Connection conn) throws SQLException {\n        return new ArrayList<>();\n    }\n}\n"
+        }
+      ],
+      "visibleTests": [
+        {
+          "name": "TransferJoinsVisibleTest.java",
+          "content": "import org.junit.jupiter.api.Test;\nimport java.sql.*;\nimport java.util.List;\nimport static org.junit.jupiter.api.Assertions.*;\n\npublic class TransferJoinsVisibleTest {\n\n    @Test\n    void joinsOwner() throws Exception {\n        try (Connection conn = DriverManager.getConnection(\"jdbc:sqlite::memory:\")) {\n            conn.createStatement().executeUpdate(\"CREATE TABLE accounts(id TEXT, owner TEXT)\");\n            conn.createStatement().executeUpdate(\"CREATE TABLE transfers(id TEXT, from_id TEXT, status TEXT)\");\n            conn.createStatement().executeUpdate(\"INSERT INTO accounts VALUES ('A', 'Ivan')\");\n            conn.createStatement().executeUpdate(\"INSERT INTO transfers VALUES ('T1', 'A', 'COMPLETED')\");\n            assertEquals(List.of(\"T1:Ivan\"), TransferJoins.completedFromOwners(conn));\n        }\n    }\n}\n"
+        }
+      ],
+      "tests": [
+        {
+          "filename": "TransferJoinsHiddenTest.java",
+          "content": "import org.junit.jupiter.api.Test;\nimport java.sql.*;\nimport java.util.List;\nimport static org.junit.jupiter.api.Assertions.*;\n\npublic class TransferJoinsHiddenTest {\n\n    @Test\n    void skipsFailedAndOrders() throws Exception {\n        try (Connection conn = DriverManager.getConnection(\"jdbc:sqlite::memory:\")) {\n            conn.createStatement().executeUpdate(\"CREATE TABLE accounts(id TEXT, owner TEXT)\");\n            conn.createStatement().executeUpdate(\"CREATE TABLE transfers(id TEXT, from_id TEXT, status TEXT)\");\n            conn.createStatement().executeUpdate(\"INSERT INTO accounts VALUES ('A', 'Ivan'), ('B', 'Oleg')\");\n            conn.createStatement().executeUpdate(\"INSERT INTO transfers VALUES ('T2', 'B', 'COMPLETED'), ('T1', 'A', 'FAILED'), ('T3', 'A', 'COMPLETED')\");\n            assertEquals(List.of(\"T2:Oleg\", \"T3:Ivan\"), TransferJoins.completedFromOwners(conn));\n        }\n    }\n}\n"
+        }
+      ],
+      "solution": [
+        {
+          "name": "TransferJoins.java",
+          "content": "import java.sql.Connection;\nimport java.sql.ResultSet;\nimport java.sql.SQLException;\nimport java.sql.Statement;\nimport java.util.ArrayList;\nimport java.util.List;\n\npublic class TransferJoins {\n\n    public static List<String> completedFromOwners(Connection conn) throws SQLException {\n        List<String> rows = new ArrayList<>();\n        String sql = \"SELECT t.id, a.owner FROM transfers t \"\n            + \"INNER JOIN accounts a ON a.id = t.from_id \"\n            + \"WHERE t.status = 'COMPLETED' ORDER BY t.id\";\n        try (Statement statement = conn.createStatement();\n             ResultSet result = statement.executeQuery(sql)) {\n            while (result.next()) {\n                rows.add(result.getString(1) + \":\" + result.getString(2));\n            }\n        }\n        return rows;\n    }\n}\n"
+        }
+      ],
+      "hints": [
+        "INNER JOIN accounts ON accounts.id = transfers.from_id",
+        "WHERE status = 'COMPLETED' ORDER BY t.id"
+      ],
+      "explanation": "Так проверяют, что перевод принадлежит реальному счёту, а не «висячему» from_id."
+    },
+    {
+      "id": "m10-s3-group",
+      "kind": "small",
+      "title": "Практика: GROUP BY валюты",
+      "statement": "Верните `currency:count:sum` по таблице accounts, сортировка по currency. Счета с NULL currency пропускайте (WHERE currency IS NOT NULL).",
+      "requirements": [
+        "Класс BalanceByCurrency",
+        "List<String> report(Connection conn) throws SQLException"
+      ],
+      "libs": ["sqlite"],
+      "files": [
+        {
+          "name": "BalanceByCurrency.java",
+          "content": "import java.sql.Connection;\nimport java.sql.SQLException;\nimport java.util.ArrayList;\nimport java.util.List;\n\npublic class BalanceByCurrency {\n\n    public static List<String> report(Connection conn) throws SQLException {\n        return new ArrayList<>();\n    }\n}\n"
+        }
+      ],
+      "visibleTests": [
+        {
+          "name": "BalanceByCurrencyVisibleTest.java",
+          "content": "import org.junit.jupiter.api.Test;\nimport java.sql.*;\nimport java.util.List;\nimport static org.junit.jupiter.api.Assertions.*;\n\npublic class BalanceByCurrencyVisibleTest {\n\n    @Test\n    void groups() throws Exception {\n        try (Connection conn = DriverManager.getConnection(\"jdbc:sqlite::memory:\")) {\n            conn.createStatement().executeUpdate(\"CREATE TABLE accounts(currency TEXT, balance INTEGER)\");\n            conn.createStatement().executeUpdate(\"INSERT INTO accounts VALUES ('RUB', 10), ('RUB', 5)\");\n            assertEquals(List.of(\"RUB:2:15\"), BalanceByCurrency.report(conn));\n        }\n    }\n}\n"
+        }
+      ],
+      "tests": [
+        {
+          "filename": "BalanceByCurrencyHiddenTest.java",
+          "content": "import org.junit.jupiter.api.Test;\nimport java.sql.*;\nimport java.util.List;\nimport static org.junit.jupiter.api.Assertions.*;\n\npublic class BalanceByCurrencyHiddenTest {\n\n    @Test\n    void twoCurrenciesSkipNull() throws Exception {\n        try (Connection conn = DriverManager.getConnection(\"jdbc:sqlite::memory:\")) {\n            conn.createStatement().executeUpdate(\"CREATE TABLE accounts(currency TEXT, balance INTEGER)\");\n            conn.createStatement().executeUpdate(\"INSERT INTO accounts VALUES ('USD', 3), ('RUB', 1), (NULL, 9), ('USD', 2)\");\n            assertEquals(List.of(\"RUB:1:1\", \"USD:2:5\"), BalanceByCurrency.report(conn));\n        }\n    }\n}\n"
+        }
+      ],
+      "solution": [
+        {
+          "name": "BalanceByCurrency.java",
+          "content": "import java.sql.Connection;\nimport java.sql.ResultSet;\nimport java.sql.SQLException;\nimport java.sql.Statement;\nimport java.util.ArrayList;\nimport java.util.List;\n\npublic class BalanceByCurrency {\n\n    public static List<String> report(Connection conn) throws SQLException {\n        List<String> rows = new ArrayList<>();\n        String sql = \"SELECT currency, COUNT(*), SUM(balance) FROM accounts \"\n            + \"WHERE currency IS NOT NULL GROUP BY currency ORDER BY currency\";\n        try (Statement statement = conn.createStatement();\n             ResultSet result = statement.executeQuery(sql)) {\n            while (result.next()) {\n                rows.add(result.getString(1) + \":\" + result.getInt(2) + \":\" + result.getInt(3));\n            }\n        }\n        return rows;\n    }\n}\n"
+        }
+      ],
+      "hints": [
+        "GROUP BY currency, COUNT(*), SUM(balance)",
+        "WHERE currency IS NOT NULL, не HAVING"
+      ],
+      "explanation": "Агрегат, которым проверяют «сумма RUB на витрине совпала с БД»."
+    },
+    {
+      "id": "m10-s4-exists",
+      "kind": "small",
+      "title": "Практика: счета без переводов",
+      "statement": "Верните id счетов, у которых нет ни одной строки в transfers (ни from_id, ни to_id), по возрастанию id. Подзапрос EXISTS или LEFT JOIN.",
+      "requirements": [
+        "Класс IdleAccounts",
+        "List<String> withoutTransfers(Connection conn) throws SQLException"
+      ],
+      "libs": ["sqlite"],
+      "files": [
+        {
+          "name": "IdleAccounts.java",
+          "content": "import java.sql.Connection;\nimport java.sql.SQLException;\nimport java.util.ArrayList;\nimport java.util.List;\n\npublic class IdleAccounts {\n\n    public static List<String> withoutTransfers(Connection conn) throws SQLException {\n        return new ArrayList<>();\n    }\n}\n"
+        }
+      ],
+      "visibleTests": [
+        {
+          "name": "IdleAccountsVisibleTest.java",
+          "content": "import org.junit.jupiter.api.Test;\nimport java.sql.*;\nimport java.util.List;\nimport static org.junit.jupiter.api.Assertions.*;\n\npublic class IdleAccountsVisibleTest {\n\n    @Test\n    void findsIdle() throws Exception {\n        try (Connection conn = DriverManager.getConnection(\"jdbc:sqlite::memory:\")) {\n            conn.createStatement().executeUpdate(\"CREATE TABLE accounts(id TEXT)\");\n            conn.createStatement().executeUpdate(\"CREATE TABLE transfers(from_id TEXT, to_id TEXT)\");\n            conn.createStatement().executeUpdate(\"INSERT INTO accounts VALUES ('A'), ('B')\");\n            conn.createStatement().executeUpdate(\"INSERT INTO transfers VALUES ('A', 'A')\");\n            assertEquals(List.of(\"B\"), IdleAccounts.withoutTransfers(conn));\n        }\n    }\n}\n"
+        }
+      ],
+      "tests": [
+        {
+          "filename": "IdleAccountsHiddenTest.java",
+          "content": "import org.junit.jupiter.api.Test;\nimport java.sql.*;\nimport java.util.List;\nimport static org.junit.jupiter.api.Assertions.*;\n\npublic class IdleAccountsHiddenTest {\n\n    @Test\n    void toIdAlsoCounts() throws Exception {\n        try (Connection conn = DriverManager.getConnection(\"jdbc:sqlite::memory:\")) {\n            conn.createStatement().executeUpdate(\"CREATE TABLE accounts(id TEXT)\");\n            conn.createStatement().executeUpdate(\"CREATE TABLE transfers(from_id TEXT, to_id TEXT)\");\n            conn.createStatement().executeUpdate(\"INSERT INTO accounts VALUES ('C'), ('A'), ('B')\");\n            conn.createStatement().executeUpdate(\"INSERT INTO transfers VALUES ('A', 'B')\");\n            assertEquals(List.of(\"C\"), IdleAccounts.withoutTransfers(conn));\n        }\n    }\n}\n"
+        }
+      ],
+      "solution": [
+        {
+          "name": "IdleAccounts.java",
+          "content": "import java.sql.Connection;\nimport java.sql.ResultSet;\nimport java.sql.SQLException;\nimport java.sql.Statement;\nimport java.util.ArrayList;\nimport java.util.List;\n\npublic class IdleAccounts {\n\n    public static List<String> withoutTransfers(Connection conn) throws SQLException {\n        List<String> ids = new ArrayList<>();\n        String sql = \"SELECT id FROM accounts a WHERE NOT EXISTS (\"\n            + \"SELECT 1 FROM transfers t WHERE t.from_id = a.id OR t.to_id = a.id\"\n            + \") ORDER BY id\";\n        try (Statement statement = conn.createStatement();\n             ResultSet result = statement.executeQuery(sql)) {\n            while (result.next()) {\n                ids.add(result.getString(1));\n            }\n        }\n        return ids;\n    }\n}\n"
+        }
+      ],
+      "hints": [
+        "NOT EXISTS (SELECT 1 FROM transfers t WHERE t.from_id = a.id OR t.to_id = a.id)",
+        "Счёт только как получатель тоже «занят»"
+      ],
+      "explanation": "Классический LEFT JOIN ... WHERE t.id IS NULL / NOT EXISTS. На собеседовании дают именно «найти без связанных строк»."
+    },
+    {
+      "id": "m10-b1-transfer-invariant",
+      "kind": "big",
+      "title": "Большая задача: инвариант перевода",
+      "statement": "Таблицы accounts(id, balance) и transfers(id, from_id, to_id, amount, status).\n\nМетод consistent(conn, transferId) возвращает true, только если:\n- перевод COMPLETED;\n- from и to существуют и различны;\n- amount > 0;\n- с учётом ВСЕХ COMPLETED переводов балансы неотрицательны (модель: начальный баланс в таблице — текущий, уже после проводок — тогда просто balance >= 0 у обоих участников).\n\nУпростим: считаем, что balance уже «как в БД после операции». Проверяем: перевод completed, счета есть, from != to, amount > 0, оба balance >= 0.\n\nМетод completedCount(conn, fromId) — число COMPLETED исходящих.",
+      "requirements": [
+        "Класс TransferInvariant",
+        "boolean consistent(Connection conn, String transferId) throws SQLException",
+        "int completedCount(Connection conn, String fromId) throws SQLException",
+        "Неизвестный перевод → false / 0"
+      ],
+      "libs": ["sqlite"],
+      "files": [
+        {
+          "name": "TransferInvariant.java",
+          "content": "import java.sql.Connection;\nimport java.sql.SQLException;\n\npublic class TransferInvariant {\n\n    public static boolean consistent(Connection conn, String transferId) throws SQLException {\n        return false;\n    }\n\n    public static int completedCount(Connection conn, String fromId) throws SQLException {\n        return 0;\n    }\n}\n"
+        }
+      ],
+      "visibleTests": [
+        {
+          "name": "TransferInvariantVisibleTest.java",
+          "content": "import org.junit.jupiter.api.Test;\nimport java.sql.*;\nimport static org.junit.jupiter.api.Assertions.*;\n\npublic class TransferInvariantVisibleTest {\n\n    @Test\n    void happyPath() throws Exception {\n        try (Connection conn = DriverManager.getConnection(\"jdbc:sqlite::memory:\")) {\n            seed(conn);\n            assertTrue(TransferInvariant.consistent(conn, \"T1\"));\n        }\n    }\n\n    static void seed(Connection conn) throws SQLException {\n        conn.createStatement().executeUpdate(\"CREATE TABLE accounts(id TEXT, balance INTEGER)\");\n        conn.createStatement().executeUpdate(\"CREATE TABLE transfers(id TEXT, from_id TEXT, to_id TEXT, amount INTEGER, status TEXT)\");\n        conn.createStatement().executeUpdate(\"INSERT INTO accounts VALUES ('A', 100), ('B', 50)\");\n        conn.createStatement().executeUpdate(\"INSERT INTO transfers VALUES ('T1', 'A', 'B', 10, 'COMPLETED')\");\n    }\n}\n"
+        }
+      ],
+      "tests": [
+        {
+          "filename": "TransferInvariantHiddenTest.java",
+          "content": "import org.junit.jupiter.api.Test;\nimport java.sql.*;\nimport static org.junit.jupiter.api.Assertions.*;\n\npublic class TransferInvariantHiddenTest {\n\n    private Connection db() throws SQLException {\n        Connection conn = DriverManager.getConnection(\"jdbc:sqlite::memory:\");\n        conn.createStatement().executeUpdate(\"CREATE TABLE accounts(id TEXT, balance INTEGER)\");\n        conn.createStatement().executeUpdate(\"CREATE TABLE transfers(id TEXT, from_id TEXT, to_id TEXT, amount INTEGER, status TEXT)\");\n        conn.createStatement().executeUpdate(\"INSERT INTO accounts VALUES ('A', 100), ('B', 0), ('C', -1)\");\n        conn.createStatement().executeUpdate(\"INSERT INTO transfers VALUES \"\n            + \"('T1', 'A', 'B', 10, 'COMPLETED'),\"\n            + \"('T2', 'A', 'A', 10, 'COMPLETED'),\"\n            + \"('T3', 'A', 'B', 10, 'FAILED'),\"\n            + \"('T4', 'A', 'Z', 10, 'COMPLETED'),\"\n            + \"('T5', 'A', 'B', 0, 'COMPLETED'),\"\n            + \"('T6', 'A', 'C', 1, 'COMPLETED')\");\n        return conn;\n    }\n\n    @Test\n    void rules() throws Exception {\n        try (Connection conn = db()) {\n            assertTrue(TransferInvariant.consistent(conn, \"T1\"));\n            assertFalse(TransferInvariant.consistent(conn, \"T2\"));\n            assertFalse(TransferInvariant.consistent(conn, \"T3\"));\n            assertFalse(TransferInvariant.consistent(conn, \"T4\"));\n            assertFalse(TransferInvariant.consistent(conn, \"T5\"));\n            assertFalse(TransferInvariant.consistent(conn, \"T6\"));\n            assertFalse(TransferInvariant.consistent(conn, \"NOPE\"));\n            assertEquals(5, TransferInvariant.completedCount(conn, \"A\"));\n            assertEquals(0, TransferInvariant.completedCount(conn, \"B\"));\n        }\n    }\n}\n"
+        }
+      ],
+      "solution": [
+        {
+          "name": "TransferInvariant.java",
+          "content": "import java.sql.Connection;\nimport java.sql.PreparedStatement;\nimport java.sql.ResultSet;\nimport java.sql.SQLException;\n\npublic class TransferInvariant {\n\n    public static boolean consistent(Connection conn, String transferId) throws SQLException {\n        String sql = \"SELECT t.status, t.from_id, t.to_id, t.amount, fa.balance, ta.balance \"\n            + \"FROM transfers t \"\n            + \"LEFT JOIN accounts fa ON fa.id = t.from_id \"\n            + \"LEFT JOIN accounts ta ON ta.id = t.to_id \"\n            + \"WHERE t.id = ?\";\n        try (PreparedStatement statement = conn.prepareStatement(sql)) {\n            statement.setString(1, transferId);\n            try (ResultSet row = statement.executeQuery()) {\n                if (!row.next()) {\n                    return false;\n                }\n                String status = row.getString(1);\n                String from = row.getString(2);\n                String to = row.getString(3);\n                int amount = row.getInt(4);\n                int fromBal = row.getInt(5);\n                boolean fromMissing = row.wasNull();\n                int toBal = row.getInt(6);\n                boolean toMissing = row.wasNull();\n                if (!\"COMPLETED\".equals(status) || fromMissing || toMissing) {\n                    return false;\n                }\n                if (from.equals(to) || amount <= 0 || fromBal < 0 || toBal < 0) {\n                    return false;\n                }\n                return true;\n            }\n        }\n    }\n\n    public static int completedCount(Connection conn, String fromId) throws SQLException {\n        try (PreparedStatement statement = conn.prepareStatement(\n                \"SELECT COUNT(*) FROM transfers WHERE from_id = ? AND status = 'COMPLETED'\")) {\n            statement.setString(1, fromId);\n            try (ResultSet row = statement.executeQuery()) {\n                return row.next() ? row.getInt(1) : 0;\n            }\n        }\n    }\n}\n"
+        }
+      ],
+      "hints": [
+        "LEFT JOIN обоих счетов: если счёта нет, баланс будет NULL — wasNull()",
+        "Проверяйте status, from != to, amount > 0, оба balance >= 0",
+        "COUNT(*) с WHERE from_id и status"
+      ],
+      "explanation": "Интеграционная проверка перевода одним запросом с двумя JOIN. T6 падает из-за отрицательного баланса получателя — инвариант «после операции нет минуса»."
+    }
+  ]
 }

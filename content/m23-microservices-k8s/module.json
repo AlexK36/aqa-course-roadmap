@@ -7,5 +7,317 @@
   "gradeTarget": "Middle+",
   "weekLabel": "Неделя 23",
   "hours": 7,
-  "tasks": []
+  "tasks": [
+    {
+      "id": "m23-q1-pod",
+      "kind": "question",
+      "title": "Pod",
+      "prompt": "Что такое pod?",
+      "options": [
+        {
+          "text": "Минимальная единица запуска: один или несколько контейнеров с общей сетью",
+          "correct": true
+        },
+        {
+          "text": "Синоним виртуальной машины",
+          "correct": false
+        },
+        {
+          "text": "Только Ingress",
+          "correct": false
+        },
+        {
+          "text": "Таблица БД",
+          "correct": false
+        }
+      ],
+      "explanation": "Реплики — несколько подов Deployment."
+    },
+    {
+      "id": "m23-q2-svc",
+      "kind": "question",
+      "title": "Service",
+      "prompt": "Зачем Service, если есть IP пода?",
+      "options": [
+        {
+          "text": "IP пода смертный; Service даёт стабильный DNS на поды",
+          "correct": true
+        },
+        {
+          "text": "Service рисует UI",
+          "correct": false
+        },
+        {
+          "text": "Без Service kubectl не работает",
+          "correct": false
+        },
+        {
+          "text": "Это Kafka",
+          "correct": false
+        }
+      ],
+      "explanation": "accounts.qa.svc — имя для тестов внутри кластера."
+    },
+    {
+      "id": "m23-q3-ready",
+      "kind": "question",
+      "title": "Readiness",
+      "prompt": "Почему во время выката тесты ловят 502?",
+      "options": [
+        {
+          "text": "Пока readiness красный, трафик не должен идти; на границе выката бывают обрывы",
+          "correct": true
+        },
+        {
+          "text": "Kubernetes запрещает HTTP",
+          "correct": false
+        },
+        {
+          "text": "Это всегда баг кода",
+          "correct": false
+        },
+        {
+          "text": "Readiness не связан с трафиком",
+          "correct": false
+        }
+      ],
+      "explanation": "wait rollout status или ретраи 502/503 на время deploy."
+    },
+    {
+      "id": "m23-q4-logs",
+      "kind": "question",
+      "title": "Где искать причину 500 в кластере",
+      "prompt": "Куда смотреть при 500 сервиса?",
+      "options": [
+        {
+          "text": "kubectl logs / describe: OOMKill, probe failed, stacktrace приложения",
+          "correct": true
+        },
+        {
+          "text": "Только Allure скриншот",
+          "correct": false
+        },
+        {
+          "text": "Только код 500 без логов",
+          "correct": false
+        },
+        {
+          "text": "В WSDL",
+          "correct": false
+        }
+      ],
+      "explanation": "describe показывает events — часто ответ «почему 503»."
+    },
+    {
+      "id": "m23-q5-cache",
+      "kind": "question",
+      "title": "Кэш на QA",
+      "prompt": "После ручного SQL API врёт. Что проверить?",
+      "options": [
+        {
+          "text": "Redis/Hazelcast: stale hit, сброс ключа или рестарт осторожно",
+          "correct": true
+        },
+        {
+          "text": "Это невозможно в K8s",
+          "correct": false
+        },
+        {
+          "text": "Нужно переустановить кластер",
+          "correct": false
+        },
+        {
+          "text": "Только UI виноват",
+          "correct": false
+        }
+      ],
+      "explanation": "Модуль 11 + 23: кэш рядом с подами."
+    },
+    {
+      "id": "m23-s1-layer",
+      "kind": "small",
+      "title": "Практика: кто ответил",
+      "statement": "layer(status, header): header gateway → GATEWAY, service → SERVICE, пусто+404 → INGRESS, 502/503 → GATEWAY, иначе SERVICE.",
+      "requirements": [
+        "String layer(int status, String viaHeader)"
+      ],
+      "hints": [
+        "Заголовок важнее кода"
+      ],
+      "explanation": "Локализация: ingress / gateway / service.",
+      "files": [
+        {
+          "name": "FailLayer.java",
+          "content": "public class FailLayer {\n\n    public static String layer(int status, String viaHeader) {\n        return \"\";\n    }\n}\n"
+        }
+      ],
+      "visibleTests": [
+        {
+          "name": "FailLayerVisibleTest.java",
+          "content": "import org.junit.jupiter.api.Test;\nimport static org.junit.jupiter.api.Assertions.*;\n\npublic class FailLayerVisibleTest {\n\n    @Test\n    void gw() {\n        assertEquals(\"GATEWAY\", FailLayer.layer(200, \"gateway\"));\n    }\n}\n"
+        }
+      ],
+      "tests": [
+        {
+          "filename": "FailLayerHiddenTest.java",
+          "content": "import org.junit.jupiter.api.Test;\nimport static org.junit.jupiter.api.Assertions.*;\n\npublic class FailLayerHiddenTest {\n\n    @Test\n    void rest() {\n        assertEquals(\"INGRESS\", FailLayer.layer(404, null));\n        assertEquals(\"GATEWAY\", FailLayer.layer(503, null));\n        assertEquals(\"SERVICE\", FailLayer.layer(500, \"service-accounts\"));\n    }\n}\n"
+        }
+      ],
+      "solution": [
+        {
+          "name": "FailLayer.java",
+          "content": "public class FailLayer {\n\n    public static String layer(int status, String viaHeader) {\n        if (viaHeader != null) {\n            String v = viaHeader.toLowerCase();\n            if (v.contains(\"gateway\")) return \"GATEWAY\";\n            if (v.contains(\"service\")) return \"SERVICE\";\n        }\n        if (status == 404) return \"INGRESS\";\n        if (status == 502 || status == 503) return \"GATEWAY\";\n        return \"SERVICE\";\n    }\n}\n"
+        }
+      ]
+    },
+    {
+      "id": "m23-s2-oom",
+      "kind": "small",
+      "title": "Практика: причина из лога",
+      "statement": "hint(log): содержит OOMKilled → OOM, probe failed → PROBE, Exception/Error → APP, иначе UNKNOWN. Без регистра.",
+      "requirements": [
+        "String hint(String log)"
+      ],
+      "hints": [
+        "Порядок: OOM, probe, app"
+      ],
+      "explanation": "describe/logs → причина, не гадание.",
+      "files": [
+        {
+          "name": "LogHint.java",
+          "content": "public class LogHint {\n\n    public static String hint(String log) {\n        return \"\";\n    }\n}\n"
+        }
+      ],
+      "visibleTests": [
+        {
+          "name": "LogHintVisibleTest.java",
+          "content": "import org.junit.jupiter.api.Test;\nimport static org.junit.jupiter.api.Assertions.*;\n\npublic class LogHintVisibleTest {\n\n    @Test\n    void oom() {\n        assertEquals(\"OOM\", LogHint.hint(\"Reason: OOMKilled\"));\n    }\n}\n"
+        }
+      ],
+      "tests": [
+        {
+          "filename": "LogHintHiddenTest.java",
+          "content": "import org.junit.jupiter.api.Test;\nimport static org.junit.jupiter.api.Assertions.*;\n\npublic class LogHintHiddenTest {\n\n    @Test\n    void app() {\n        assertEquals(\"APP\", LogHint.hint(\"NullPointerException at x\"));\n        assertEquals(\"PROBE\", LogHint.hint(\"Liveness probe failed\"));\n        assertEquals(\"UNKNOWN\", LogHint.hint(\"ready\"));\n    }\n}\n"
+        }
+      ],
+      "solution": [
+        {
+          "name": "LogHint.java",
+          "content": "public class LogHint {\n\n    public static String hint(String log) {\n        if (log == null) return \"UNKNOWN\";\n        String s = log.toLowerCase();\n        if (s.contains(\"oomkilled\") || s.contains(\"oom\")) return \"OOM\";\n        if (s.contains(\"probe failed\") || s.contains(\"unhealthy\")) return \"PROBE\";\n        if (s.contains(\"exception\") || s.contains(\"error\")) return \"APP\";\n        return \"UNKNOWN\";\n    }\n}\n"
+        }
+      ]
+    },
+    {
+      "id": "m23-s3-rollout",
+      "kind": "small",
+      "title": "Практика: ждать выкат",
+      "statement": "wait(readyReplicas, desired, progressing) → WAIT если progressing или ready < desired, иначе READY. desired<=0 → WAIT.",
+      "requirements": [
+        "String wait(int readyReplicas, int desired, boolean progressing)"
+      ],
+      "hints": [
+        "progressing важнее равенства реплик"
+      ],
+      "explanation": "kubectl rollout status в одном флаге.",
+      "files": [
+        {
+          "name": "Rollout.java",
+          "content": "public class Rollout {\n\n    public static String wait(int readyReplicas, int desired, boolean progressing) {\n        return \"\";\n    }\n}\n"
+        }
+      ],
+      "visibleTests": [
+        {
+          "name": "RolloutVisibleTest.java",
+          "content": "import org.junit.jupiter.api.Test;\nimport static org.junit.jupiter.api.Assertions.*;\n\npublic class RolloutVisibleTest {\n\n    @Test\n    void ready() {\n        assertEquals(\"READY\", Rollout.wait(2, 2, false));\n    }\n}\n"
+        }
+      ],
+      "tests": [
+        {
+          "filename": "RolloutHiddenTest.java",
+          "content": "import org.junit.jupiter.api.Test;\nimport static org.junit.jupiter.api.Assertions.*;\n\npublic class RolloutHiddenTest {\n\n    @Test\n    void waitMore() {\n        assertEquals(\"WAIT\", Rollout.wait(1, 2, false));\n        assertEquals(\"WAIT\", Rollout.wait(2, 2, true));\n    }\n}\n"
+        }
+      ],
+      "solution": [
+        {
+          "name": "Rollout.java",
+          "content": "public class Rollout {\n\n    public static String wait(int readyReplicas, int desired, boolean progressing) {\n        if (desired <= 0 || progressing || readyReplicas < desired) {\n            return \"WAIT\";\n        }\n        return \"READY\";\n    }\n}\n"
+        }
+      ]
+    },
+    {
+      "id": "m23-s4-stale",
+      "kind": "small",
+      "title": "Практика: stale после SQL",
+      "statement": "stale(updatedVia, cacheHit) true если updatedVia=sql и cacheHit.",
+      "requirements": [
+        "boolean stale(String updatedVia, boolean cacheHit)"
+      ],
+      "hints": [
+        "Прямой SQL + hit = ложь"
+      ],
+      "explanation": "Не проверяйте API сразу после правки БД, не сбросив ключ.",
+      "files": [
+        {
+          "name": "K8sCache.java",
+          "content": "public class K8sCache {\n\n    public static boolean stale(String updatedVia, boolean cacheHit) {\n        return false;\n    }\n}\n"
+        }
+      ],
+      "visibleTests": [
+        {
+          "name": "K8sCacheVisibleTest.java",
+          "content": "import org.junit.jupiter.api.Test;\nimport static org.junit.jupiter.api.Assertions.*;\n\npublic class K8sCacheVisibleTest {\n\n    @Test\n    void yes() {\n        assertTrue(K8sCache.stale(\"sql\", true));\n    }\n}\n"
+        }
+      ],
+      "tests": [
+        {
+          "filename": "K8sCacheHiddenTest.java",
+          "content": "import org.junit.jupiter.api.Test;\nimport static org.junit.jupiter.api.Assertions.*;\n\npublic class K8sCacheHiddenTest {\n\n    @Test\n    void no() {\n        assertFalse(K8sCache.stale(\"api\", true));\n        assertFalse(K8sCache.stale(\"sql\", false));\n    }\n\n    @Test\n    void sqlHitIsStale() {\n        assertTrue(K8sCache.stale(\"sql\", true));\n    }\n}\n"
+        }
+      ],
+      "solution": [
+        {
+          "name": "K8sCache.java",
+          "content": "public class K8sCache {\n\n    public static boolean stale(String updatedVia, boolean cacheHit) {\n        return cacheHit && updatedVia != null && updatedVia.equalsIgnoreCase(\"sql\");\n    }\n}\n"
+        }
+      ]
+    },
+    {
+      "id": "m23-b1-localize",
+      "kind": "big",
+      "title": "Большая задача: слой падения",
+      "statement": "locate(status, via, log): если log hint OOM/PROBE — этот слой (OOM/PROBE). Иначе FailLayer.layer(status, via).",
+      "requirements": [
+        "String locate(int status, String via, String log)"
+      ],
+      "hints": [
+        "Сначала OOM/PROBE/APP из лога",
+        "потом via, потом код 404/502/503"
+      ],
+      "explanation": "Локализатор: сначала инфраструктурный hint лога, потом HTTP-слой.",
+      "files": [
+        {
+          "name": "Localize.java",
+          "content": "public class Localize {\n\n    public static String locate(int status, String via, String log) {\n        return \"\";\n    }\n}\n"
+        }
+      ],
+      "visibleTests": [
+        {
+          "name": "LocalizeVisibleTest.java",
+          "content": "import org.junit.jupiter.api.Test;\nimport static org.junit.jupiter.api.Assertions.*;\n\npublic class LocalizeVisibleTest {\n\n    @Test\n    void oomWins() {\n        assertEquals(\"OOM\", Localize.locate(200, \"gateway\", \"OOMKilled\"));\n    }\n}\n"
+        }
+      ],
+      "tests": [
+        {
+          "filename": "LocalizeHiddenTest.java",
+          "content": "import org.junit.jupiter.api.Test;\nimport static org.junit.jupiter.api.Assertions.*;\n\npublic class LocalizeHiddenTest {\n\n    @Test\n    void httpLayer() {\n        assertEquals(\"INGRESS\", Localize.locate(404, null, \"ready\"));\n        assertEquals(\"APP\", Localize.locate(500, \"service\", \"NullPointerException\"));\n        assertEquals(\"GATEWAY\", Localize.locate(503, null, \"\"));\n    }\n}\n"
+        }
+      ],
+      "solution": [
+        {
+          "name": "Localize.java",
+          "content": "public class Localize {\n\n    public static String locate(int status, String via, String log) {\n        if (log != null) {\n            String s = log.toLowerCase();\n            if (s.contains(\"oomkilled\") || s.contains(\"oom\")) return \"OOM\";\n            if (s.contains(\"probe failed\") || s.contains(\"unhealthy\")) return \"PROBE\";\n            if (s.contains(\"exception\") || s.contains(\"error\")) return \"APP\";\n        }\n        if (via != null) {\n            String v = via.toLowerCase();\n            if (v.contains(\"gateway\")) return \"GATEWAY\";\n            if (v.contains(\"service\")) return \"SERVICE\";\n        }\n        if (status == 404) return \"INGRESS\";\n        if (status == 502 || status == 503) return \"GATEWAY\";\n        return \"SERVICE\";\n    }\n}\n"
+        }
+      ]
+    }
+  ]
 }

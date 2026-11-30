@@ -124,6 +124,20 @@ Big-задача — мини-движок трёхстороннего слия
 - Понимание разницы merge и rebase и когда что применять.
 - Работа с Bitbucket/GitHub: ветки, PR, ревью.
 
+## Документация и видео
+
+Git учится руками. После теории создайте пустой репозиторий, сделайте две ветки и устройте себе конфликт — это полезнее любой шпаргалки.
+
+| Тип | Ресурс |
+|---|---|
+| Книга | [Pro Git (официальная, бесплатная)](https://git-scm.com/book/en/v2) — главы 1–3 и 7 |
+| Документация | [git-scm.com: Reference](https://git-scm.com/docs) |
+| Практика | [Atlassian: Comparing workflows](https://www.atlassian.com/git/tutorials/comparing-workflows) |
+| Практика | [GitHub: About pull requests](https://docs.github.com/en/pull-requests/collaborating-with-pull-requests) |
+| Хостинг | [Bitbucket: pull requests](https://support.atlassian.com/bitbucket-cloud/docs/pull-requests/) |
+
+@video O00FTZDxD0o Git и GitHub для начинающих — Богдан Стащук. Смотрите главы про коммиты, ветки и слияние. GitHub здесь как хостинг: в работе часто Bitbucket, команды те же.
+
 ## Чек-лист выхода из модуля
 
 - [ ] Объясняю, что такое ветка в git с точки зрения объектов.

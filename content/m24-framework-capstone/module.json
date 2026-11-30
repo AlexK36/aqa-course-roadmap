@@ -7,5 +7,319 @@
   "gradeTarget": "Senior",
   "weekLabel": "Неделя 24",
   "hours": 12,
-  "tasks": []
+  "tasks": [
+    {
+      "id": "m24-q1-layers",
+      "kind": "question",
+      "title": "Слои и зависимости фреймворка",
+      "prompt": "Кто от кого зависит?",
+      "options": [
+        {
+          "text": "Тесты → фасады → клиенты → конфиг. UI может звать API-логин, API не тащит Selenium",
+          "correct": true
+        },
+        {
+          "text": "Все классы в Utils",
+          "correct": false
+        },
+        {
+          "text": "Selenium в API-тестах обязателен",
+          "correct": false
+        },
+        {
+          "text": "Конфиг зависит от тестов",
+          "correct": false
+        }
+      ],
+      "explanation": "Направление зависимостей — архитектура, которую защищаете на собеседовании."
+    },
+    {
+      "id": "m24-q2-flaky",
+      "kind": "question",
+      "title": "Flaky rate",
+      "prompt": "Что такое flaky rate?",
+      "options": [
+        {
+          "text": "Доля тестов, которые на одном коммите бывают и зелёные, и красные",
+          "correct": true
+        },
+        {
+          "text": "Просто pass rate",
+          "correct": false
+        },
+        {
+          "text": "Число assert",
+          "correct": false
+        },
+        {
+          "text": "Время пайплайна",
+          "correct": false
+        }
+      ],
+      "explanation": "Pass rate без флаков врёт."
+    },
+    {
+      "id": "m24-q3-antipattern",
+      "kind": "question",
+      "title": "Антипаттерн",
+      "prompt": "Что нельзя нести в портфолио?",
+      "options": [
+        {
+          "text": "Thread.sleep, System.out, singleton-драйвер, God Utils, копипаста spec",
+          "correct": true
+        },
+        {
+          "text": "PageObject",
+          "correct": false
+        },
+        {
+          "text": "Теги smoke",
+          "correct": false
+        },
+        {
+          "text": "Allure step",
+          "correct": false
+        }
+      ],
+      "explanation": "Ревьюер это увидит за минуту."
+    },
+    {
+      "id": "m24-q4-smoke",
+      "kind": "question",
+      "title": "Smoke",
+      "prompt": "Что входит в smoke выпускного проекта?",
+      "options": [
+        {
+          "text": "Критичный путь (логин/перевод) быстро, не весь UI×браузеры",
+          "correct": true
+        },
+        {
+          "text": "Все тесты мира",
+          "correct": false
+        },
+        {
+          "text": "Только вопросы без практики",
+          "correct": false
+        },
+        {
+          "text": "Только Docker",
+          "correct": false
+        }
+      ],
+      "explanation": "PR < 15 минут — критерий курса."
+    },
+    {
+      "id": "m24-q5-interview",
+      "kind": "question",
+      "title": "Собеседование",
+      "prompt": "Чем открывать разговор?",
+      "options": [
+        {
+          "text": "Репозиторий: слои, Allure из CI, как чинили флаки, SQL JOIN, путь кнопки в микросервисах",
+          "correct": true
+        },
+        {
+          "text": "Пересказ определений ISTQB без проекта",
+          "correct": false
+        },
+        {
+          "text": "Список сертификатов без кода",
+          "correct": false
+        },
+        {
+          "text": "Скрин зелёного main без отчёта",
+          "correct": false
+        }
+      ],
+      "explanation": "Критерий готовности — в ROADMAP.md."
+    },
+    {
+      "id": "m24-s1-layer",
+      "kind": "small",
+      "title": "Практика: слой класса",
+      "statement": "layer(name): *Test → tests, Page/Component → ui, Client/Spec → api, Config → config, иначе support.",
+      "requirements": [
+        "String layer(String className)"
+      ],
+      "hints": [
+        "По суффиксу/содержимому имени"
+      ],
+      "explanation": "Быстрая карта репозитория.",
+      "files": [
+        {
+          "name": "ClassLayer.java",
+          "content": "public class ClassLayer {\n\n    public static String layer(String className) {\n        return \"\";\n    }\n}\n"
+        }
+      ],
+      "visibleTests": [
+        {
+          "name": "ClassLayerVisibleTest.java",
+          "content": "import org.junit.jupiter.api.Test;\nimport static org.junit.jupiter.api.Assertions.*;\n\npublic class ClassLayerVisibleTest {\n\n    @Test\n    void testClass() {\n        assertEquals(\"tests\", ClassLayer.layer(\"TransferTest\"));\n    }\n}\n"
+        }
+      ],
+      "tests": [
+        {
+          "filename": "ClassLayerHiddenTest.java",
+          "content": "import org.junit.jupiter.api.Test;\nimport static org.junit.jupiter.api.Assertions.*;\n\npublic class ClassLayerHiddenTest {\n\n    @Test\n    void rest() {\n        assertEquals(\"ui\", ClassLayer.layer(\"LoginPage\"));\n        assertEquals(\"api\", ClassLayer.layer(\"AccountsClient\"));\n        assertEquals(\"config\", ClassLayer.layer(\"EnvConfig\"));\n        assertEquals(\"support\", ClassLayer.layer(\"Waits\"));\n    }\n}\n"
+        }
+      ],
+      "solution": [
+        {
+          "name": "ClassLayer.java",
+          "content": "public class ClassLayer {\n\n    public static String layer(String className) {\n        if (className == null) return \"support\";\n        if (className.endsWith(\"Test\")) return \"tests\";\n        if (className.contains(\"Page\") || className.contains(\"Component\")) return \"ui\";\n        if (className.contains(\"Client\") || className.contains(\"Spec\")) return \"api\";\n        if (className.contains(\"Config\")) return \"config\";\n        return \"support\";\n    }\n}\n"
+        }
+      ]
+    },
+    {
+      "id": "m24-s2-flaky",
+      "kind": "small",
+      "title": "Практика: flaky rate",
+      "statement": "rate(flakyTests, total) — проценты вниз. total<=0 → 0. flaky <0 как 0.",
+      "requirements": [
+        "int rate(int flakyTests, int total)"
+      ],
+      "hints": [
+        "Целочисленное деление"
+      ],
+      "explanation": "1 флаки из 10 = 10%. Цель smoke — около нуля.",
+      "files": [
+        {
+          "name": "FlakyRate.java",
+          "content": "public class FlakyRate {\n\n    public static int rate(int flakyTests, int total) {\n        return 0;\n    }\n}\n"
+        }
+      ],
+      "visibleTests": [
+        {
+          "name": "FlakyRateVisibleTest.java",
+          "content": "import org.junit.jupiter.api.Test;\nimport static org.junit.jupiter.api.Assertions.*;\n\npublic class FlakyRateVisibleTest {\n\n    @Test\n    void ten() {\n        assertEquals(10, FlakyRate.rate(1, 10));\n    }\n}\n"
+        }
+      ],
+      "tests": [
+        {
+          "filename": "FlakyRateHiddenTest.java",
+          "content": "import org.junit.jupiter.api.Test;\nimport static org.junit.jupiter.api.Assertions.*;\n\npublic class FlakyRateHiddenTest {\n\n    @Test\n    void edges() {\n        assertEquals(0, FlakyRate.rate(0, 8));\n        assertEquals(0, FlakyRate.rate(5, 0));\n        assertEquals(33, FlakyRate.rate(1, 3));\n    }\n}\n"
+        }
+      ],
+      "solution": [
+        {
+          "name": "FlakyRate.java",
+          "content": "public class FlakyRate {\n\n    public static int rate(int flakyTests, int total) {\n        if (total <= 0) return 0;\n        int f = Math.max(flakyTests, 0);\n        return (f * 100) / total;\n    }\n}\n"
+        }
+      ]
+    },
+    {
+      "id": "m24-s3-anti",
+      "kind": "small",
+      "title": "Практика: найти антипаттерн",
+      "statement": "flag(code) true если есть Thread.sleep, System.out, printStackTrace (как в правилах курса).",
+      "requirements": [
+        "boolean flag(String code)"
+      ],
+      "hints": [
+        "Три запрета раннера курса"
+      ],
+      "explanation": "То, что отчёт grader уже режет — в портфолио тоже нельзя.",
+      "files": [
+        {
+          "name": "AntiPattern.java",
+          "content": "public class AntiPattern {\n\n    public static boolean flag(String code) {\n        return false;\n    }\n}\n"
+        }
+      ],
+      "visibleTests": [
+        {
+          "name": "AntiPatternVisibleTest.java",
+          "content": "import org.junit.jupiter.api.Test;\nimport static org.junit.jupiter.api.Assertions.*;\n\npublic class AntiPatternVisibleTest {\n\n    @Test\n    void sleep() {\n        assertTrue(AntiPattern.flag(\"Thread.sleep(1000);\"));\n    }\n}\n"
+        }
+      ],
+      "tests": [
+        {
+          "filename": "AntiPatternHiddenTest.java",
+          "content": "import org.junit.jupiter.api.Test;\nimport static org.junit.jupiter.api.Assertions.*;\n\npublic class AntiPatternHiddenTest {\n\n    @Test\n    void clean() {\n        assertFalse(AntiPattern.flag(\"await().until(ok);\"));\n        assertTrue(AntiPattern.flag(\"System.out.println(x)\"));\n    }\n}\n"
+        }
+      ],
+      "solution": [
+        {
+          "name": "AntiPattern.java",
+          "content": "public class AntiPattern {\n\n    public static boolean flag(String code) {\n        if (code == null) return false;\n        return code.contains(\"Thread.sleep\") || code.contains(\"System.out\")\n            || code.contains(\"printStackTrace\");\n    }\n}\n"
+        }
+      ]
+    },
+    {
+      "id": "m24-s4-smoke-fit",
+      "kind": "small",
+      "title": "Практика: состав smoke",
+      "statement": "accept(tag, ms, budgetLeft) — tag smoke/api и ms <= budgetLeft. ui только если ms <= 5000 и budget хватает.",
+      "requirements": [
+        "boolean accept(String tag, int ms, int budgetLeft)"
+      ],
+      "hints": [
+        "ui в smoke только короткий"
+      ],
+      "explanation": "Политика набора на PR.",
+      "files": [
+        {
+          "name": "SmokeFit.java",
+          "content": "public class SmokeFit {\n\n    public static boolean accept(String tag, int ms, int budgetLeft) {\n        return false;\n    }\n}\n"
+        }
+      ],
+      "visibleTests": [
+        {
+          "name": "SmokeFitVisibleTest.java",
+          "content": "import org.junit.jupiter.api.Test;\nimport static org.junit.jupiter.api.Assertions.*;\n\npublic class SmokeFitVisibleTest {\n\n    @Test\n    void api() {\n        assertTrue(SmokeFit.accept(\"api\", 1000, 15_000));\n    }\n}\n"
+        }
+      ],
+      "tests": [
+        {
+          "filename": "SmokeFitHiddenTest.java",
+          "content": "import org.junit.jupiter.api.Test;\nimport static org.junit.jupiter.api.Assertions.*;\n\npublic class SmokeFitHiddenTest {\n\n    @Test\n    void uiCap() {\n        assertTrue(SmokeFit.accept(\"ui\", 4000, 10_000));\n        assertFalse(SmokeFit.accept(\"ui\", 8000, 10_000));\n        assertFalse(SmokeFit.accept(\"nightly\", 10, 10_000));\n        assertFalse(SmokeFit.accept(\"api\", 20, 10));\n    }\n}\n"
+        }
+      ],
+      "solution": [
+        {
+          "name": "SmokeFit.java",
+          "content": "public class SmokeFit {\n\n    public static boolean accept(String tag, int ms, int budgetLeft) {\n        if (tag == null || ms < 0 || ms > budgetLeft) return false;\n        String t = tag.toLowerCase();\n        if (t.equals(\"smoke\") || t.equals(\"api\")) return true;\n        if (t.equals(\"ui\")) return ms <= 5000;\n        return false;\n    }\n}\n"
+        }
+      ]
+    },
+    {
+      "id": "m24-b1-score",
+      "kind": "big",
+      "title": "Большая задача: готовность фреймворка",
+      "statement": "score(flags): flags — набор через запятую. Каждый из spec, pageobject, ci, allure, nosleep, isolation даёт 1 балл (макс 6). holes() — отсутствующие из этого списка через запятую в этом порядке.\nИтог: points() и holes().",
+      "requirements": [
+        "конструктор FrameworkScore(String flagsCsv)",
+        "int points()",
+        "String holes()"
+      ],
+      "hints": [
+        "Порядок дыр фиксированный",
+        "trim/lower keys"
+      ],
+      "explanation": "Чек-лист выпускного репозитория: 6/6 — можно идти на собеседование. Дыры — план на неделю.",
+      "files": [
+        {
+          "name": "FrameworkScore.java",
+          "content": "public class FrameworkScore {\n\n    public FrameworkScore(String flagsCsv) {}\n    public int points() { return 0; }\n    public String holes() { return \"\"; }\n}\n"
+        }
+      ],
+      "visibleTests": [
+        {
+          "name": "FrameworkScoreVisibleTest.java",
+          "content": "import org.junit.jupiter.api.Test;\nimport static org.junit.jupiter.api.Assertions.*;\n\npublic class FrameworkScoreVisibleTest {\n\n    @Test\n    void full() {\n        assertEquals(6, new FrameworkScore(\"spec,pageobject,ci,allure,nosleep,isolation\").points());\n    }\n}\n"
+        }
+      ],
+      "tests": [
+        {
+          "filename": "FrameworkScoreHiddenTest.java",
+          "content": "import org.junit.jupiter.api.Test;\nimport static org.junit.jupiter.api.Assertions.*;\n\npublic class FrameworkScoreHiddenTest {\n\n    @Test\n    void holes() {\n        FrameworkScore s = new FrameworkScore(\"spec, ci, allure\");\n        assertEquals(3, s.points());\n        assertEquals(\"pageobject,nosleep,isolation\", s.holes());\n        assertEquals(\"spec,pageobject,ci,allure,nosleep,isolation\", new FrameworkScore(null).holes());\n    }\n}\n"
+        }
+      ],
+      "solution": [
+        {
+          "name": "FrameworkScore.java",
+          "content": "public class FrameworkScore {\n\n    private static final String[] ALL = {\"spec\", \"pageobject\", \"ci\", \"allure\", \"nosleep\", \"isolation\"};\n    private final boolean[] have = new boolean[ALL.length];\n\n    public FrameworkScore(String flagsCsv) {\n        if (flagsCsv == null) return;\n        String bag = \",\" + flagsCsv.replace(\" \", \"\").toLowerCase() + \",\";\n        for (int i = 0; i < ALL.length; i++) {\n            have[i] = bag.contains(\",\" + ALL[i] + \",\");\n        }\n    }\n\n    public int points() {\n        int n = 0;\n        for (boolean h : have) {\n            if (h) n++;\n        }\n        return n;\n    }\n\n    public String holes() {\n        StringBuilder b = new StringBuilder();\n        for (int i = 0; i < ALL.length; i++) {\n            if (!have[i]) {\n                if (b.length() > 0) b.append(',');\n                b.append(ALL[i]);\n            }\n        }\n        return b.toString();\n    }\n}\n"
+        }
+      ]
+    }
+  ]
 }

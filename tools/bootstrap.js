@@ -14,7 +14,33 @@ import { config, jdkHome, junitJar } from '../app/config.js';
 
 const ADOPTIUM = 'https://api.adoptium.net/v3/assets/latest/21/hotspot';
 const JUNIT_VERSION = '1.11.4';
-const JUNIT_URL = `https://repo1.maven.org/maven2/org/junit/platform/junit-platform-console-standalone/${JUNIT_VERSION}/junit-platform-console-standalone-${JUNIT_VERSION}.jar`;
+
+/**
+ * Jars the course needs, by .tools/lib file name. JUnit is the test engine;
+ * sqlite-jdbc lets SQL modules run real queries; Jackson is used from module 9.
+ */
+const JARS = [
+  {
+    file: 'junit-console.jar',
+    url: `https://repo1.maven.org/maven2/org/junit/platform/junit-platform-console-standalone/${JUNIT_VERSION}/junit-platform-console-standalone-${JUNIT_VERSION}.jar`,
+  },
+  {
+    file: 'sqlite-jdbc.jar',
+    url: 'https://repo1.maven.org/maven2/org/xerial/sqlite-jdbc/3.47.1.0/sqlite-jdbc-3.47.1.0.jar',
+  },
+  {
+    file: 'jackson-databind-2.18.2.jar',
+    url: 'https://repo1.maven.org/maven2/com/fasterxml/jackson/core/jackson-databind/2.18.2/jackson-databind-2.18.2.jar',
+  },
+  {
+    file: 'jackson-core-2.18.2.jar',
+    url: 'https://repo1.maven.org/maven2/com/fasterxml/jackson/core/jackson-core/2.18.2/jackson-core-2.18.2.jar',
+  },
+  {
+    file: 'jackson-annotations-2.18.2.jar',
+    url: 'https://repo1.maven.org/maven2/com/fasterxml/jackson/core/jackson-annotations/2.18.2/jackson-annotations-2.18.2.jar',
+  },
+];
 
 function platformQuery() {
   const arch = process.arch === 'arm64' ? 'aarch64' : 'x64';
@@ -88,20 +114,23 @@ async function ensureJdk() {
   console.log(`JDK installed: ${jdkHome()}`);
 }
 
-async function ensureJunit() {
-  if (junitJar()) {
-    console.log(`JUnit present: ${junitJar()}`);
-    return;
+async function ensureJars() {
+  for (const jar of JARS) {
+    const target = path.join(config.toolsDir, 'lib', jar.file);
+    if (fs.existsSync(target)) {
+      console.log(`present: ${jar.file}`);
+      continue;
+    }
+    console.log(`downloading ${jar.file}…`);
+    await download(jar.url, target);
+    console.log(`  done: ${jar.file}`);
   }
-  console.log(`Downloading JUnit console ${JUNIT_VERSION}…`);
-  await download(JUNIT_URL, path.join(config.toolsDir, 'lib', 'junit-console.jar'));
-  console.log(`JUnit installed: ${junitJar()}`);
 }
 
 async function main() {
   await fsp.mkdir(config.toolsDir, { recursive: true });
   await ensureJdk();
-  await ensureJunit();
+  await ensureJars();
 
   await new Promise((resolve) => {
     execFile(path.join(jdkHome(), 'bin', 'java'), ['-version'], (error, stdout, stderr) => {

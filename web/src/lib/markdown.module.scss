@@ -1,0 +1,21 @@
+.video {
+  margin: 16px 0 20px;
+  background: #0b0e13;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  overflow: hidden;
+
+  iframe {
+    display: block;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    border: 0;
+    background: #000;
+  }
+
+  figcaption {
+    padding: 8px 12px;
+    font-size: 13px;
+    color: var(--muted);
+  }
+}

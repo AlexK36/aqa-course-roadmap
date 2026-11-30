@@ -10,6 +10,7 @@ import registerAuthRoutes from './routes/auth.js';
 import registerLearnRoutes from './routes/learn.js';
 import registerAdminRoutes from './routes/admin.js';
 import { registerStatic } from './static.js';
+import { registerViteDev, isViteDev } from './vite-dev.js';
 import { registerBench } from '../bench/routes.js';
 import { syncContentToDb } from './sync.js';
 
@@ -52,12 +53,20 @@ export async function buildServer({ logger = false } = {}) {
     (request, body, done) => done(null, body),
   );
 
-  registerBench(app);
-  registerStatic(app, config.webDir);
-
   registerAuthRoutes(app);
   registerLearnRoutes(app);
   registerAdminRoutes(app);
+  registerBench(app);
+
+  if (isViteDev()) {
+    await registerViteDev(app);
+  } else {
+    const distDir = path.join(config.root, 'web', 'dist');
+    if (!fs.existsSync(path.join(distDir, 'index.html'))) {
+      app.log.warn('web/dist is missing. Run `npm run build` or start with `npm run dev`.');
+    }
+    registerStatic(app, distDir);
+  }
 
   app.get('/api/health', async () => ({
     ok: true,
@@ -74,7 +83,11 @@ export async function buildServer({ logger = false } = {}) {
     if (request.url.startsWith('/api/')) {
       return reply.code(404).send({ error: 'Not found' });
     }
-    return reply.type('text/html').send(fs.createReadStream(path.join(config.webDir, 'index.html')));
+    const index = path.join(config.root, 'web', 'dist', 'index.html');
+    if (!fs.existsSync(index)) {
+      return reply.code(503).send({ error: 'Frontend is not built. Run npm run build or npm run dev.' });
+    }
+    return reply.type('text/html').send(fs.createReadStream(index));
   });
 
   app.setErrorHandler((error, request, reply) => {

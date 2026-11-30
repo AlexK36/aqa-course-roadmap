@@ -124,6 +124,7 @@ async function gradingChecks(ready) {
         files: mergeSolution(task.files, task.solution),
         hiddenTests: task.tests,
         mutation: task.mutation ?? null,
+        libs: task.libs ?? [],
       });
       check(`task ${task.id}: reference solution passes`, solution.ok === true,
         solution.verdict + (solution.compilerOutput ? ` | ${String(solution.compilerOutput).slice(0, 180)}` : ''));
@@ -132,14 +133,49 @@ async function gradingChecks(ready) {
         files: task.files,
         hiddenTests: task.tests,
         mutation: task.mutation ?? null,
+        libs: task.libs ?? [],
       });
       const starterScore = scorePractice(starter).score;
       check(`task ${task.id}: starter does not pass`, starterScore < 100, `${starterScore}%`);
     }
   }
 
-  check('all questions graded', questionCount === ready.length * 5, `${questionCount} questions`);
-  check('all practice tasks graded', practiceCount === ready.length * 5, `${practiceCount} runs`);
+  // Modules may carry more than the baseline five of a kind; the contract is "at least".
+  const minimumQuestions = ready.length * 5;
+  const minimumPractice = ready.length * 5;
+  check('every question graded', questionCount >= minimumQuestions, `${questionCount} questions (min ${minimumQuestions})`);
+  check('every practice task graded', practiceCount >= minimumPractice, `${practiceCount} runs (min ${minimumPractice})`);
+}
+
+/**
+ * Content is authored in bulk, so a copy-pasted task can silently appear twice.
+ * Duplicate ids are caught by the loader; duplicate meanings are not.
+ */
+function duplicateChecks(ready) {
+  console.log('\n== Content uniqueness ==');
+  const seenTitles = new Map();
+  const seenPrompts = new Map();
+  const clashes = [];
+
+  for (const module of ready) {
+    for (const task of module.tasks) {
+      const titleKey = task.title.trim().toLowerCase();
+      const promptKey = (task.prompt ?? task.statement ?? '').trim().toLowerCase().slice(0, 160);
+      if (seenTitles.has(titleKey)) {
+        clashes.push(`title "${task.title}" in ${module.id} also in ${seenTitles.get(titleKey)}`);
+      } else {
+        seenTitles.set(titleKey, module.id);
+      }
+      if (promptKey.length > 40) {
+        if (seenPrompts.has(promptKey)) {
+          clashes.push(`same prompt in ${module.id} (${task.id}) and ${seenPrompts.get(promptKey)}`);
+        } else {
+          seenPrompts.set(promptKey, `${module.id} (${task.id})`);
+        }
+      }
+    }
+  }
+  check('no duplicated task titles or prompts', clashes.length === 0, clashes.join('; ') || 'unique');
 }
 
 function cleanupChecks() {
@@ -346,6 +382,7 @@ async function main() {
   progressionChecks(ready);
   if (hasToolchain) {
     await gradingChecks(ready);
+    duplicateChecks(ready);
     cleanupChecks();
   } else {
     check('grading skipped: toolchain missing', false, 'run npm run bootstrap');

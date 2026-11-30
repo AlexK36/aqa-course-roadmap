@@ -95,6 +95,19 @@ Big-задача — триаж дефектов: фильтрация по не
 - Умение создавать документацию по аналогии с существующей на проекте.
 - Понимание, где хранятся дефекты и документация на проекте.
 
+## Документация и видео
+
+Документацию учат на практике в трекере, а не в конспекте. Создайте бесплатный аккаунт и пройдите один цикл: задача → дефект → прогон.
+
+| Тип | Ресурс |
+|---|---|
+| Документация | [Jira Software: create and work with issues](https://support.atlassian.com/jira-software-cloud/docs/what-is-an-issue/) |
+| Документация | [Confluence: pages, templates, Jira macros](https://support.atlassian.com/confluence-cloud/docs/get-started-with-confluence-cloud/) |
+| Стандарт | [ISTQB: test documentation and defect management](https://www.istqb.org/certifications/certified-tester-foundation-level) |
+| Практика | [TestIT / Allure TestOps обзор TMS](https://qameta.io/allure-testops/) — как выглядят современные TMS |
+
+@video 6YrgKBTzb5o Тестировщик с нуля. Урок 10: баг-репорт в Jira, Severity/Priority, жизненный цикл дефекта — Artsiom Rusau. Повторите оформление на своей учебной задаче.
+
 ## Чек-лист выхода из модуля
 
 - [ ] Пишу баг-репорт, по которому коллега воспроизводит дефект без вопросов.

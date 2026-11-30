@@ -7,5 +7,316 @@
   "gradeTarget": "Middle",
   "weekLabel": "Неделя 20",
   "hours": 7,
-  "tasks": []
+  "tasks": [
+    {
+      "id": "m20-q1-pr",
+      "kind": "question",
+      "title": "PR vs nightly",
+      "prompt": "Что гонять на merge request?",
+      "options": [
+        {
+          "text": "Короткий smoke; полный набор — ночью или по кнопке",
+          "correct": true
+        },
+        {
+          "text": "Все UI на пяти браузерах в каждом MR",
+          "correct": false
+        },
+        {
+          "text": "Ничего, только локально",
+          "correct": false
+        },
+        {
+          "text": "Только lint без тестов",
+          "correct": false
+        }
+      ],
+      "explanation": "Бюджет MR — минуты, не часы."
+    },
+    {
+      "id": "m20-q2-artifacts",
+      "kind": "question",
+      "title": "Артефакты",
+      "prompt": "Когда публиковать Allure?",
+      "options": [
+        {
+          "text": "always: и на fail, иначе отчёта нет как раз когда он нужен",
+          "correct": true
+        },
+        {
+          "text": "Только на success",
+          "correct": false
+        },
+        {
+          "text": "Никогда, логи достаточны",
+          "correct": false
+        },
+        {
+          "text": "Только локально",
+          "correct": false
+        }
+      ],
+      "explanation": "artifacts: when: always."
+    },
+    {
+      "id": "m20-q3-secrets",
+      "kind": "question",
+      "title": "Секреты в пайплайне GitLab",
+      "prompt": "Где пароль тестового пользователя в GitLab?",
+      "options": [
+        {
+          "text": "CI/CD Variables masked/protected, не в yaml и не в git",
+          "correct": true
+        },
+        {
+          "text": "В .gitlab-ci.yml открытым текстом",
+          "correct": false
+        },
+        {
+          "text": "В Dockerfile ENV",
+          "correct": false
+        },
+        {
+          "text": "В имени job",
+          "correct": false
+        }
+      ],
+      "explanation": "Утечка секрета из пайплайна — инцидент, не «ну так удобнее»."
+    },
+    {
+      "id": "m20-q4-flaky-retry",
+      "kind": "question",
+      "title": "Retry всего сьютa",
+      "prompt": "Почему глобальный retry 3 раза вреден?",
+      "options": [
+        {
+          "text": "Маскирует флаки и дефекты продукта, зелёный MR врёт",
+          "correct": true
+        },
+        {
+          "text": "Так требует GitLab",
+          "correct": false
+        },
+        {
+          "text": "Ретрай запрещён только для API",
+          "correct": false
+        },
+        {
+          "text": "Retry ускоряет пайплайн",
+          "correct": false
+        }
+      ],
+      "explanation": "Карантин @Tag(\"flaky\") и тикет, не три прогона всех тестов."
+    },
+    {
+      "id": "m20-q5-block",
+      "kind": "question",
+      "title": "Блокер мержа",
+      "prompt": "Какой job должен блокировать merge?",
+      "options": [
+        {
+          "text": "Smoke автотестов и сборка; nightly — нет",
+          "correct": true
+        },
+        {
+          "text": "Все job включая 2-часовой UI",
+          "correct": false
+        },
+        {
+          "text": "Никакой job не блокирует",
+          "correct": false
+        },
+        {
+          "text": "Только уведомление в чат",
+          "correct": false
+        }
+      ],
+      "explanation": "allow_failure: false на smoke."
+    },
+    {
+      "id": "m20-s1-stage",
+      "kind": "small",
+      "title": "Практика: порядок стадий",
+      "statement": "index(name): build=0, test=1, report=2, иначе -1. Без регистра.",
+      "requirements": [
+        "int index(String stage)"
+      ],
+      "hints": [
+        "Три известные стадии пайплайна автотестов"
+      ],
+      "explanation": "stages: [build, test, report] — порядок в GitLab CI.",
+      "files": [
+        {
+          "name": "StageOrder.java",
+          "content": "public class StageOrder {\n\n    public static int index(String stage) {\n        return -1;\n    }\n}\n"
+        }
+      ],
+      "visibleTests": [
+        {
+          "name": "StageOrderVisibleTest.java",
+          "content": "import org.junit.jupiter.api.Test;\nimport static org.junit.jupiter.api.Assertions.*;\n\npublic class StageOrderVisibleTest {\n\n    @Test\n    void testAfterBuild() {\n        assertTrue(StageOrder.index(\"test\") > StageOrder.index(\"build\"));\n    }\n}\n"
+        }
+      ],
+      "tests": [
+        {
+          "filename": "StageOrderHiddenTest.java",
+          "content": "import org.junit.jupiter.api.Test;\nimport static org.junit.jupiter.api.Assertions.*;\n\npublic class StageOrderHiddenTest {\n\n    @Test\n    void unknown() {\n        assertEquals(-1, StageOrder.index(\"deploy\"));\n        assertEquals(2, StageOrder.index(\"REPORT\"));\n    }\n}\n"
+        }
+      ],
+      "solution": [
+        {
+          "name": "StageOrder.java",
+          "content": "public class StageOrder {\n\n    public static int index(String stage) {\n        if (stage == null) return -1;\n        String s = stage.toLowerCase();\n        if (s.equals(\"build\")) return 0;\n        if (s.equals(\"test\")) return 1;\n        if (s.equals(\"report\")) return 2;\n        return -1;\n    }\n}\n"
+        }
+      ]
+    },
+    {
+      "id": "m20-s2-secret",
+      "kind": "small",
+      "title": "Практика: секрет или нет",
+      "statement": "secret(name) true если имя содержит password, token, secret, key (без регистра).",
+      "requirements": [
+        "boolean secret(String name)"
+      ],
+      "hints": [
+        "Эвристика ревью yaml: такие имена — masked variables"
+      ],
+      "explanation": "BASE_URI можно в git. TOKEN — нет.",
+      "files": [
+        {
+          "name": "CiVar.java",
+          "content": "public class CiVar {\n\n    public static boolean secret(String name) {\n        return false;\n    }\n}\n"
+        }
+      ],
+      "visibleTests": [
+        {
+          "name": "CiVarVisibleTest.java",
+          "content": "import org.junit.jupiter.api.Test;\nimport static org.junit.jupiter.api.Assertions.*;\n\npublic class CiVarVisibleTest {\n\n    @Test\n    void token() {\n        assertTrue(CiVar.secret(\"API_TOKEN\"));\n    }\n}\n"
+        }
+      ],
+      "tests": [
+        {
+          "filename": "CiVarHiddenTest.java",
+          "content": "import org.junit.jupiter.api.Test;\nimport static org.junit.jupiter.api.Assertions.*;\n\npublic class CiVarHiddenTest {\n\n    @Test\n    void plain() {\n        assertFalse(CiVar.secret(\"BASE_URI\"));\n        assertTrue(CiVar.secret(\"db_password\"));\n        assertFalse(CiVar.secret(null));\n    }\n}\n"
+        }
+      ],
+      "solution": [
+        {
+          "name": "CiVar.java",
+          "content": "public class CiVar {\n\n    public static boolean secret(String name) {\n        if (name == null) return false;\n        String s = name.toLowerCase();\n        return s.contains(\"password\") || s.contains(\"token\") || s.contains(\"secret\") || s.contains(\"key\");\n    }\n}\n"
+        }
+      ]
+    },
+    {
+      "id": "m20-s3-rules",
+      "kind": "small",
+      "title": "Практика: rules MR",
+      "statement": "runOn(source, job): smoke на merge_request_event и push в main. nightly только на schedule. source: mr/push-main/schedule/other.",
+      "requirements": [
+        "boolean runOn(String source, String job)"
+      ],
+      "hints": [
+        "smoke ≠ nightly"
+      ],
+      "explanation": "Модель rules: if CI_PIPELINE_SOURCE.",
+      "files": [
+        {
+          "name": "JobWhen.java",
+          "content": "public class JobWhen {\n\n    public static boolean runOn(String source, String job) {\n        return false;\n    }\n}\n"
+        }
+      ],
+      "visibleTests": [
+        {
+          "name": "JobWhenVisibleTest.java",
+          "content": "import org.junit.jupiter.api.Test;\nimport static org.junit.jupiter.api.Assertions.*;\n\npublic class JobWhenVisibleTest {\n\n    @Test\n    void smokeOnMr() {\n        assertTrue(JobWhen.runOn(\"mr\", \"smoke\"));\n    }\n}\n"
+        }
+      ],
+      "tests": [
+        {
+          "filename": "JobWhenHiddenTest.java",
+          "content": "import org.junit.jupiter.api.Test;\nimport static org.junit.jupiter.api.Assertions.*;\n\npublic class JobWhenHiddenTest {\n\n    @Test\n    void nightly() {\n        assertFalse(JobWhen.runOn(\"mr\", \"nightly\"));\n        assertTrue(JobWhen.runOn(\"schedule\", \"nightly\"));\n        assertFalse(JobWhen.runOn(\"mr\", \"other\"));\n    }\n}\n"
+        }
+      ],
+      "solution": [
+        {
+          "name": "JobWhen.java",
+          "content": "public class JobWhen {\n\n    public static boolean runOn(String source, String job) {\n        if (source == null || job == null) return false;\n        String j = job.toLowerCase();\n        if (j.equals(\"smoke\")) {\n            return source.equals(\"mr\") || source.equals(\"push-main\");\n        }\n        if (j.equals(\"nightly\")) {\n            return source.equals(\"schedule\");\n        }\n        return false;\n    }\n}\n"
+        }
+      ]
+    },
+    {
+      "id": "m20-s4-junit-time",
+      "kind": "small",
+      "title": "Практика: уложились в MR",
+      "statement": "fits(totalMs, budgetMs) true если totalMs <= budgetMs и оба >= 0.",
+      "requirements": [
+        "boolean fits(int totalMs, int budgetMs)"
+      ],
+      "hints": [
+        "MR-бюджет как в модуле 7 SmokePlan"
+      ],
+      "explanation": "15 минут на smoke — число, которое защищают на ревью пайплайна.",
+      "files": [
+        {
+          "name": "Budget.java",
+          "content": "public class Budget {\n\n    public static boolean fits(int totalMs, int budgetMs) {\n        return false;\n    }\n}\n"
+        }
+      ],
+      "visibleTests": [
+        {
+          "name": "BudgetVisibleTest.java",
+          "content": "import org.junit.jupiter.api.Test;\nimport static org.junit.jupiter.api.Assertions.*;\n\npublic class BudgetVisibleTest {\n\n    @Test\n    void ok() {\n        assertTrue(Budget.fits(14_000, 15_000));\n    }\n}\n"
+        }
+      ],
+      "tests": [
+        {
+          "filename": "BudgetHiddenTest.java",
+          "content": "import org.junit.jupiter.api.Test;\nimport static org.junit.jupiter.api.Assertions.*;\n\npublic class BudgetHiddenTest {\n\n    @Test\n    void over() {\n        assertFalse(Budget.fits(16_000, 15_000));\n        assertFalse(Budget.fits(-1, 10));\n    }\n\n    @Test\n    void underBudget() {\n        assertTrue(Budget.fits(14000, 15000));\n    }\n}\n"
+        }
+      ],
+      "solution": [
+        {
+          "name": "Budget.java",
+          "content": "public class Budget {\n\n    public static boolean fits(int totalMs, int budgetMs) {\n        return totalMs >= 0 && budgetMs >= 0 && totalMs <= budgetMs;\n    }\n}\n"
+        }
+      ]
+    },
+    {
+      "id": "m20-b1-plan",
+      "kind": "big",
+      "title": "Большая задача: что войдёт в MR",
+      "statement": "Каждая job строка tag:name:ms. Берём tag=smoke в порядке, пока сумма <= budget. Как SmokePlan модуля 7.",
+      "requirements": [
+        "String select(String[] jobs, int budgetMs)"
+      ],
+      "hints": [
+        "Не влез — continue, не break"
+      ],
+      "explanation": "Тот же greedy, что в модуле 7, уже как модель .gitlab-ci.yml.",
+      "files": [
+        {
+          "name": "PipelinePick.java",
+          "content": "public class PipelinePick {\n\n    public static String select(String[] jobs, int budgetMs) {\n        return \"\";\n    }\n}\n"
+        }
+      ],
+      "visibleTests": [
+        {
+          "name": "PipelinePickVisibleTest.java",
+          "content": "import org.junit.jupiter.api.Test;\nimport static org.junit.jupiter.api.Assertions.*;\n\npublic class PipelinePickVisibleTest {\n\n    @Test\n    void pick() {\n        assertEquals(\"login\", PipelinePick.select(new String[]{\"smoke:login:1000\",\"ui:full:99999\"}, 5000));\n    }\n}\n"
+        }
+      ],
+      "tests": [
+        {
+          "filename": "PipelinePickHiddenTest.java",
+          "content": "import org.junit.jupiter.api.Test;\nimport static org.junit.jupiter.api.Assertions.*;\n\npublic class PipelinePickHiddenTest {\n\n    @Test\n    void skipTooBig() {\n        assertEquals(\"b,c\", PipelinePick.select(new String[]{\"smoke:a:4001\",\"smoke:b:3000\",\"SMOKE:c:1000\"}, 4000));\n        assertEquals(\"\", PipelinePick.select(null, 100));\n    }\n}\n"
+        }
+      ],
+      "solution": [
+        {
+          "name": "PipelinePick.java",
+          "content": "public class PipelinePick {\n\n    public static String select(String[] jobs, int budgetMs) {\n        if (jobs == null || budgetMs < 0) return \"\";\n        StringBuilder names = new StringBuilder();\n        int used = 0;\n        for (String row : jobs) {\n            if (row == null) continue;\n            String[] parts = row.split(\":\", -1);\n            if (parts.length != 3) continue;\n            if (!parts[0].trim().equalsIgnoreCase(\"smoke\")) continue;\n            String name = parts[1].trim();\n            if (name.isEmpty()) continue;\n            int ms;\n            try { ms = Integer.parseInt(parts[2].trim()); } catch (NumberFormatException e) { continue; }\n            if (ms < 0 || used + ms > budgetMs) continue;\n            if (names.length() > 0) names.append(',');\n            names.append(name);\n            used += ms;\n        }\n        return names.toString();\n    }\n}\n"
+        }
+      ]
+    }
+  ]
 }

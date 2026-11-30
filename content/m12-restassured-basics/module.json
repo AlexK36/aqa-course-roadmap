@@ -7,5 +7,324 @@
   "gradeTarget": "Junior+",
   "weekLabel": "Неделя 12",
   "hours": 7,
-  "tasks": []
+  "tasks": [
+    {
+      "id": "m12-q1-gwt",
+      "kind": "question",
+      "title": "given/when/then",
+      "prompt": "Что кладут в given, when и then?",
+      "options": [
+        {
+          "text": "given — предусловия, when — вызов, then — проверки",
+          "correct": true
+        },
+        {
+          "text": "Всё равно, это косметика",
+          "correct": false
+        },
+        {
+          "text": "given — проверки",
+          "correct": false
+        },
+        {
+          "text": "when — только GET",
+          "correct": false
+        }
+      ],
+      "explanation": "Читаемый DSL RestAssured повторяет BDD: подготовка, действие, ожидание."
+    },
+    {
+      "id": "m12-q2-spec",
+      "kind": "question",
+      "title": "RequestSpecification",
+      "prompt": "Зачем выносить RequestSpecification?",
+      "options": [
+        {
+          "text": "Чтобы baseUri, заголовки и content-type не копировались в каждом тесте",
+          "correct": true
+        },
+        {
+          "text": "Чтобы отключить HTTPS",
+          "correct": false
+        },
+        {
+          "text": "Спецификация заменяет then",
+          "correct": false
+        },
+        {
+          "text": "Это класс JUnit",
+          "correct": false
+        }
+      ],
+      "explanation": "Смена префикса API правится в одном builder, не в сотне тестов."
+    },
+    {
+      "id": "m12-q3-extract",
+      "kind": "question",
+      "title": "extract",
+      "prompt": "Как передать id из POST в следующий GET?",
+      "options": [
+        {
+          "text": "then().extract().path(\"id\") и pathParam/get с этим id в том же тесте",
+          "correct": true
+        },
+        {
+          "text": "Static-поле между тестовыми методами",
+          "correct": false
+        },
+        {
+          "text": "Захардкодить id из прошлого прогона",
+          "correct": false
+        },
+        {
+          "text": "Нельзя: RestAssured не читает тело",
+          "correct": false
+        }
+      ],
+      "explanation": "Цепочка внутри одного теста. Shared static — флаки при параллели."
+    },
+    {
+      "id": "m12-q4-log",
+      "kind": "question",
+      "title": "Логирование запросов и ответов",
+      "prompt": "Когда логировать запрос/ответ?",
+      "options": [
+        {
+          "text": "log().ifValidationFails() или вручную при отладке, не all() на каждый прогон в CI",
+          "correct": true
+        },
+        {
+          "text": "Всегда log().all() в CI",
+          "correct": false
+        },
+        {
+          "text": "Никогда",
+          "correct": false
+        },
+        {
+          "text": "Только System.out",
+          "correct": false
+        }
+      ],
+      "explanation": "Постоянный all() на тысяче тестов утопит артефакт и скрывает сигнал."
+    },
+    {
+      "id": "m12-q5-status-only",
+      "kind": "question",
+      "title": "Проверки",
+      "prompt": "Почему мало statusCode(200)?",
+      "options": [
+        {
+          "text": "Тело может быть пустым, с неверным типом или бизнес-ошибкой при 200",
+          "correct": true
+        },
+        {
+          "text": "Код ответа всегда врёт",
+          "correct": false
+        },
+        {
+          "text": "RestAssured не умеет читать тело",
+          "correct": false
+        },
+        {
+          "text": "200 гарантирует схему",
+          "correct": false
+        }
+      ],
+      "explanation": "Модуль 3: проверяйте схему и инварианты, не только статус."
+    },
+    {
+      "id": "m12-s1-url",
+      "kind": "small",
+      "title": "Практика: сборка URL",
+      "statement": "baseUri + path: срежьте хвостовые / у базы, path обязан начинаться с /. Иначе пустая строка.",
+      "requirements": [
+        "String url(String baseUri, String path)",
+        "null → \"\""
+      ],
+      "hints": [
+        "while endsWith(\"/\")",
+        "path.startsWith(\"/\")"
+      ],
+      "explanation": "Это то, что RequestSpecBuilder делает с baseUri и get(path).",
+      "files": [
+        {
+          "name": "SpecUrl.java",
+          "content": "public class SpecUrl {\n\n    public static String url(String baseUri, String path) {\n        return \"\";\n    }\n}\n"
+        }
+      ],
+      "visibleTests": [
+        {
+          "name": "SpecUrlVisibleTest.java",
+          "content": "import org.junit.jupiter.api.Test;\nimport static org.junit.jupiter.api.Assertions.*;\n\npublic class SpecUrlVisibleTest {\n\n    @Test\n    void joins() {\n        assertEquals(\"http://qa/api\", SpecUrl.url(\"http://qa/\", \"/api\"));\n    }\n}\n"
+        }
+      ],
+      "tests": [
+        {
+          "filename": "SpecUrlHiddenTest.java",
+          "content": "import org.junit.jupiter.api.Test;\nimport static org.junit.jupiter.api.Assertions.*;\n\npublic class SpecUrlHiddenTest {\n\n    @Test\n    void rules() {\n        assertEquals(\"http://qa/api/v1\", SpecUrl.url(\"http://qa\", \"/api/v1\"));\n        assertEquals(\"\", SpecUrl.url(\"http://qa\", \"api\"));\n        assertEquals(\"\", SpecUrl.url(null, \"/x\"));\n    }\n}\n"
+        }
+      ],
+      "solution": [
+        {
+          "name": "SpecUrl.java",
+          "content": "public class SpecUrl {\n\n    public static String url(String baseUri, String path) {\n        if (baseUri == null || path == null || !path.startsWith(\"/\")) {\n            return \"\";\n        }\n        String base = baseUri;\n        while (base.endsWith(\"/\")) {\n            base = base.substring(0, base.length() - 1);\n        }\n        return base + path;\n    }\n}\n"
+        }
+      ]
+    },
+    {
+      "id": "m12-s2-headers",
+      "kind": "small",
+      "title": "Практика: слияние заголовков",
+      "statement": "Спецификация даёт заголовки \"k=v,k2=v2\", тест может перекрыть тем же ключом. Формат результата k=v через запятую, ключи в порядке: сначала spec, затем новые ключи теста. Перекрытие заменяет значение, позицию ключа из spec сохраняет.",
+      "requirements": [
+        "String merge(String spec, String test)",
+        "null кусок как пустая строка",
+        "Пустые пары пропускайте"
+      ],
+      "hints": [
+        "LinkedHashMap сохранит порядок spec",
+        "Повторный put заменит значение"
+      ],
+      "explanation": "RequestSpecification.addHeader поверх spec — override. Новые заголовки теста добавляются.",
+      "files": [
+        {
+          "name": "SpecMerge.java",
+          "content": "public class SpecMerge {\n\n    public static String merge(String spec, String test) {\n        return \"\";\n    }\n}\n"
+        }
+      ],
+      "visibleTests": [
+        {
+          "name": "SpecMergeVisibleTest.java",
+          "content": "import org.junit.jupiter.api.Test;\nimport static org.junit.jupiter.api.Assertions.*;\n\npublic class SpecMergeVisibleTest {\n\n    @Test\n    void overrides() {\n        assertEquals(\"A=1,B=9\", SpecMerge.merge(\"A=1,B=2\", \"B=9\"));\n    }\n}\n"
+        }
+      ],
+      "tests": [
+        {
+          "filename": "SpecMergeHiddenTest.java",
+          "content": "import org.junit.jupiter.api.Test;\nimport static org.junit.jupiter.api.Assertions.*;\n\npublic class SpecMergeHiddenTest {\n\n    @Test\n    void appends() {\n        assertEquals(\"A=1,B=2,C=3\", SpecMerge.merge(\"A=1,B=2\", \"C=3\"));\n        assertEquals(\"A=1\", SpecMerge.merge(null, \"A=1\"));\n        assertEquals(\"\", SpecMerge.merge(null, null));\n    }\n}\n"
+        }
+      ],
+      "solution": [
+        {
+          "name": "SpecMerge.java",
+          "content": "import java.util.ArrayList;\nimport java.util.LinkedHashMap;\nimport java.util.List;\nimport java.util.Map;\n\npublic class SpecMerge {\n\n    public static String merge(String spec, String test) {\n        Map<String, String> map = new LinkedHashMap<>();\n        putAll(map, spec);\n        putAll(map, test);\n        List<String> parts = new ArrayList<>();\n        for (Map.Entry<String, String> e : map.entrySet()) {\n            parts.add(e.getKey() + \"=\" + e.getValue());\n        }\n        return String.join(\",\", parts);\n    }\n\n    private static void putAll(Map<String, String> map, String raw) {\n        if (raw == null || raw.isBlank()) {\n            return;\n        }\n        for (String part : raw.split(\",\")) {\n            int eq = part.indexOf('=');\n            if (eq <= 0) {\n                continue;\n            }\n            String key = part.substring(0, eq).trim();\n            String value = part.substring(eq + 1).trim();\n            if (!key.isEmpty()) {\n                map.put(key, value);\n            }\n        }\n    }\n}\n"
+        }
+      ]
+    },
+    {
+      "id": "m12-s3-extract-id",
+      "kind": "small",
+      "title": "Практика: извлечь id из тела",
+      "statement": "Тело {\"id\":\"TR-1\",\"status\":\"OK\"} или без кавычек id: не JSON-парсер полный — найдите \"id\":\"...\" и верните значение. Нет id → \"\".",
+      "requirements": [
+        "String extract(String json)"
+      ],
+      "hints": [
+        "Ищите \"id\":\" затем следующую кавычку"
+      ],
+      "explanation": "Учебная модель extract().path(\"id\"). В проекте используйте jsonPath RestAssured.",
+      "files": [
+        {
+          "name": "JsonId.java",
+          "content": "public class JsonId {\n\n    public static String extract(String json) {\n        return \"\";\n    }\n}\n"
+        }
+      ],
+      "visibleTests": [
+        {
+          "name": "JsonIdVisibleTest.java",
+          "content": "import org.junit.jupiter.api.Test;\nimport static org.junit.jupiter.api.Assertions.*;\n\npublic class JsonIdVisibleTest {\n\n    @Test\n    void reads() {\n        assertEquals(\"TR-1\", JsonId.extract(\"{\\\"id\\\":\\\"TR-1\\\",\\\"status\\\":\\\"OK\\\"}\"));\n    }\n}\n"
+        }
+      ],
+      "tests": [
+        {
+          "filename": "JsonIdHiddenTest.java",
+          "content": "import org.junit.jupiter.api.Test;\nimport static org.junit.jupiter.api.Assertions.*;\n\npublic class JsonIdHiddenTest {\n\n    @Test\n    void missing() {\n        assertEquals(\"\", JsonId.extract(\"{}\"));\n        assertEquals(\"\", JsonId.extract(null));\n        assertEquals(\"A\", JsonId.extract(\"{\\\"id\\\":\\\"A\\\"}\"));\n    }\n}\n"
+        }
+      ],
+      "solution": [
+        {
+          "name": "JsonId.java",
+          "content": "public class JsonId {\n\n    public static String extract(String json) {\n        if (json == null) {\n            return \"\";\n        }\n        String needle = \"\\\"id\\\":\\\"\";\n        int start = json.indexOf(needle);\n        if (start < 0) {\n            return \"\";\n        }\n        int from = start + needle.length();\n        int end = json.indexOf('\"', from);\n        return end < 0 ? \"\" : json.substring(from, end);\n    }\n}\n"
+        }
+      ]
+    },
+    {
+      "id": "m12-s4-retry-code",
+      "kind": "small",
+      "title": "Практика: какие коды ретраить",
+      "statement": "Ретрай разрешён для 429, 502, 503, 504. Для POST ретрай только если idempotent=true. GET всегда можно при этих кодах.",
+      "requirements": [
+        "boolean shouldRetry(String method, int status, boolean idempotent)"
+      ],
+      "hints": [
+        "429/502/503/504",
+        "POST только с идемпотентностью"
+      ],
+      "explanation": "Ретрай POST без ключа — двойное списание. GET безопаснее.",
+      "files": [
+        {
+          "name": "RetryPolicy.java",
+          "content": "public class RetryPolicy {\n\n    public static boolean shouldRetry(String method, int status, boolean idempotent) {\n        return false;\n    }\n}\n"
+        }
+      ],
+      "visibleTests": [
+        {
+          "name": "RetryPolicyVisibleTest.java",
+          "content": "import org.junit.jupiter.api.Test;\nimport static org.junit.jupiter.api.Assertions.*;\n\npublic class RetryPolicyVisibleTest {\n\n    @Test\n    void get503() {\n        assertTrue(RetryPolicy.shouldRetry(\"GET\", 503, false));\n    }\n}\n"
+        }
+      ],
+      "tests": [
+        {
+          "filename": "RetryPolicyHiddenTest.java",
+          "content": "import org.junit.jupiter.api.Test;\nimport static org.junit.jupiter.api.Assertions.*;\n\npublic class RetryPolicyHiddenTest {\n\n    @Test\n    void postNeedsKey() {\n        assertFalse(RetryPolicy.shouldRetry(\"POST\", 503, false));\n        assertTrue(RetryPolicy.shouldRetry(\"POST\", 503, true));\n        assertFalse(RetryPolicy.shouldRetry(\"GET\", 400, true));\n        assertTrue(RetryPolicy.shouldRetry(\"put\", 429, false));\n    }\n}\n"
+        }
+      ],
+      "solution": [
+        {
+          "name": "RetryPolicy.java",
+          "content": "public class RetryPolicy {\n\n    public static boolean shouldRetry(String method, int status, boolean idempotent) {\n        if (method == null) {\n            return false;\n        }\n        boolean retryable = status == 429 || status == 502 || status == 503 || status == 504;\n        if (!retryable) {\n            return false;\n        }\n        if (method.equalsIgnoreCase(\"GET\") || method.equalsIgnoreCase(\"HEAD\") || method.equalsIgnoreCase(\"PUT\") || method.equalsIgnoreCase(\"DELETE\")) {\n            return true;\n        }\n        return method.equalsIgnoreCase(\"POST\") && idempotent;\n    }\n}\n"
+        }
+      ]
+    },
+    {
+      "id": "m12-b1-request",
+      "kind": "big",
+      "title": "Большая задача: запрос со спецификацией",
+      "statement": "Класс собирает метод, specBase, specHeaders (k=v,k=v), testPath, testHeaders, body.\nurl() как SpecUrl.\nheader(name) — test перекрывает spec.\nready() — есть метод GET/POST/PUT/PATCH/DELETE, url не пуст, для POST/PUT/PATCH body не null (пустая строка допустима).\nsignature() — METHOD url | body или METHOD url если body null.",
+      "requirements": [
+        "конструктор ApiRequest(method, specBase, specHeaders, path, testHeaders, body)",
+        "url(), header(String), ready(), signature()"
+      ],
+      "hints": [
+        "Соберите URL как в задании SpecUrl",
+        "LinkedHashMap: сначала spec, потом test-заголовки"
+      ],
+      "explanation": "Мини-RestAssured: спецификация, перекрытие заголовков и правило «POST без тела не готов».",
+      "files": [
+        {
+          "name": "ApiRequest.java",
+          "content": "public class ApiRequest {\n\n    public ApiRequest(String method, String specBase, String specHeaders, String path, String testHeaders, String body) {}\n    public String url() { return \"\"; }\n    public String header(String name) { return \"\"; }\n    public boolean ready() { return false; }\n    public String signature() { return \"\"; }\n}\n"
+        }
+      ],
+      "visibleTests": [
+        {
+          "name": "ApiRequestVisibleTest.java",
+          "content": "import org.junit.jupiter.api.Test;\nimport static org.junit.jupiter.api.Assertions.*;\n\npublic class ApiRequestVisibleTest {\n\n    @Test\n    void getReady() {\n        ApiRequest req = new ApiRequest(\"GET\", \"http://qa\", \"A=1\", \"/x\", \"\", null);\n        assertEquals(\"http://qa/x\", req.url());\n        assertTrue(req.ready());\n    }\n}\n"
+        }
+      ],
+      "tests": [
+        {
+          "filename": "ApiRequestHiddenTest.java",
+          "content": "import org.junit.jupiter.api.Test;\nimport static org.junit.jupiter.api.Assertions.*;\n\npublic class ApiRequestHiddenTest {\n\n    @Test\n    void postAndOverride() {\n        ApiRequest req = new ApiRequest(\"post\", \"http://qa/\", \"Auth=old,X=1\", \"/t\", \"Auth=new\", \"{}\");\n        assertEquals(\"http://qa/t\", req.url());\n        assertEquals(\"new\", req.header(\"Auth\"));\n        assertEquals(\"1\", req.header(\"X\"));\n        assertTrue(req.ready());\n        assertEquals(\"POST http://qa/t | {}\", req.signature());\n        assertFalse(new ApiRequest(\"POST\", \"http://qa\", \"\", \"/t\", \"\", null).ready());\n    }\n}\n"
+        }
+      ],
+      "solution": [
+        {
+          "name": "ApiRequest.java",
+          "content": "import java.util.LinkedHashMap;\nimport java.util.Map;\n\npublic class ApiRequest {\n\n    private final String method;\n    private final String body;\n    private final String specBase;\n    private final String path;\n    private final Map<String, String> headers = new LinkedHashMap<>();\n\n    public ApiRequest(String method, String specBase, String specHeaders, String path, String testHeaders, String body) {\n        this.method = method == null ? \"\" : method.toUpperCase();\n        this.specBase = specBase;\n        this.path = path;\n        this.body = body;\n        putHeaders(specHeaders);\n        putHeaders(testHeaders);\n    }\n\n    public String url() {\n        if (specBase == null || path == null || !path.startsWith(\"/\")) {\n            return \"\";\n        }\n        String base = specBase;\n        while (base.endsWith(\"/\")) {\n            base = base.substring(0, base.length() - 1);\n        }\n        return base + path;\n    }\n\n    public String header(String name) {\n        if (name == null) {\n            return \"\";\n        }\n        for (Map.Entry<String, String> e : headers.entrySet()) {\n            if (e.getKey().equalsIgnoreCase(name)) {\n                return e.getValue();\n            }\n        }\n        return \"\";\n    }\n\n    public boolean ready() {\n        boolean verb = method.equals(\"GET\") || method.equals(\"POST\") || method.equals(\"PUT\")\n            || method.equals(\"PATCH\") || method.equals(\"DELETE\");\n        if (!verb || url().isEmpty()) {\n            return false;\n        }\n        if (method.equals(\"POST\") || method.equals(\"PUT\") || method.equals(\"PATCH\")) {\n            return body != null;\n        }\n        return true;\n    }\n\n    public String signature() {\n        if (body == null) {\n            return method + \" \" + url();\n        }\n        return method + \" \" + url() + \" | \" + body;\n    }\n\n    private void putHeaders(String raw) {\n        if (raw == null || raw.isBlank()) {\n            return;\n        }\n        for (String part : raw.split(\",\")) {\n            int eq = part.indexOf('=');\n            if (eq <= 0) {\n                continue;\n            }\n            String key = part.substring(0, eq).trim();\n            if (!key.isEmpty()) {\n                headers.put(key, part.substring(eq + 1).trim());\n            }\n        }\n    }\n}\n"
+        }
+      ]
+    }
+  ]
 }

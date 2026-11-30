@@ -7,5 +7,374 @@
   "gradeTarget": "Junior+",
   "weekLabel": "Неделя 9",
   "hours": 6,
-  "tasks": []
+  "tasks": [
+    {
+      "id": "m09-q1-ser-deser",
+      "kind": "question",
+      "title": "Сериализация",
+      "prompt": "Чем сериализация отличается от десериализации в Jackson?",
+      "options": [
+        {
+          "text": "Сериализация — объект в JSON, десериализация — JSON в объект",
+          "correct": true
+        },
+        {
+          "text": "Это синонимы",
+          "correct": false
+        },
+        {
+          "text": "Десериализация работает только с XML",
+          "correct": false
+        },
+        {
+          "text": "Сериализация — это запись в БД",
+          "correct": false
+        }
+      ],
+      "explanation": "writeValueAsString сериализует, readValue десериализует. В тесте обычно разбираете ответ и собираете тело запроса."
+    },
+    {
+      "id": "m09-q2-type-ref",
+      "kind": "question",
+      "title": "TypeReference",
+      "prompt": "Почему для `List<Account>` нужен `TypeReference`, а не `List.class`?",
+      "options": [
+        {
+          "text": "Из-за стирания дженериков Jackson не знает тип элемента списка из List.class",
+          "correct": true
+        },
+        {
+          "text": "TypeReference быстрее",
+          "correct": false
+        },
+        {
+          "text": "List.class запрещён компилятором",
+          "correct": false
+        },
+        {
+          "text": "Это нужно только для Map",
+          "correct": false
+        }
+      ],
+      "explanation": "List.class — сырой список. TypeReference<List<Account>> сохраняет параметр типа для Jackson."
+    },
+    {
+      "id": "m09-q3-resources",
+      "kind": "question",
+      "title": "Ресурсы",
+      "prompt": "Куда класть JSON-фикстуру теста и как её читать в CI?",
+      "options": [
+        {
+          "text": "src/test/resources и getResourceAsStream — путь одинаковый локально и в CI",
+          "correct": true
+        },
+        {
+          "text": "C:\\fixtures\\payload.json — абсолютный путь с ноутбука",
+          "correct": false
+        },
+        {
+          "text": "Рядом с .java в git не кладут ресурсы",
+          "correct": false
+        },
+        {
+          "text": "Только через интернет",
+          "correct": false
+        }
+      ],
+      "explanation": "Classpath-ресурс попадает в тестовый jar/output. Абсолютный путь коллеги и агента CI не совпадёт."
+    },
+    {
+      "id": "m09-q4-unknown",
+      "kind": "question",
+      "title": "Неизвестные поля",
+      "prompt": "Бэкенд добавил поле, которого нет в модели. Что произойдёт по умолчанию в Jackson?",
+      "options": [
+        {
+          "text": "readValue упадёт, пока не включите ignoreUnknown или не добавите поле",
+          "correct": true
+        },
+        {
+          "text": "Поле тихо проигнорируется всегда",
+          "correct": false
+        },
+        {
+          "text": "Jackson удалит поле на сервере",
+          "correct": false
+        },
+        {
+          "text": "Это невозможно: JSON без схемы",
+          "correct": false
+        }
+      ],
+      "explanation": "FAIL_ON_UNKNOWN_PROPERTIES по умолчанию true. Для контрактных тестов это полезно. Для e2e часто @JsonIgnoreProperties(ignoreUnknown = true)."
+    },
+    {
+      "id": "m09-q5-secrets",
+      "kind": "question",
+      "title": "Секреты в конфиге тестов",
+      "prompt": "Где хранить пароль тестового пользователя?",
+      "options": [
+        {
+          "text": "В переменных CI / секретнице, не в git и не в исходниках",
+          "correct": true
+        },
+        {
+          "text": "В config-prod.properties в репозитории — так удобнее",
+          "correct": false
+        },
+        {
+          "text": "Захардкодить в тестовом классе",
+          "correct": false
+        },
+        {
+          "text": "В Dockerfile как ENV",
+          "correct": false
+        }
+      ],
+      "explanation": "URL и таймаут — в properties. Пароли — в CI Variables. Образ Docker с ENV PASSWORD= тоже утечка: слой остаётся в истории."
+    },
+    {
+      "id": "m09-s1-read-account",
+      "kind": "small",
+      "title": "Практика: JSON → объект",
+      "statement": "Разберите JSON вида {\"id\":\"ACC-1\",\"balance\":150000,\"currency\":\"RUB\"} в AccountDto. Битый JSON → IllegalArgumentException.",
+      "requirements": [
+        "Класс AccountDto с полями id (String), balance (int), currency (String)",
+        "Класс AccountJson, метод parse(String json) возвращает AccountDto",
+        "Используйте Jackson ObjectMapper",
+        "null/blank → IllegalArgumentException"
+      ],
+      "libs": [
+        "jackson"
+      ],
+      "files": [
+        {
+          "name": "AccountDto.java",
+          "content": "public class AccountDto {\n    public String id;\n    public int balance;\n    public String currency;\n}\n"
+        },
+        {
+          "name": "AccountJson.java",
+          "content": "public class AccountJson {\n\n    public static AccountDto parse(String json) {\n        // TODO ObjectMapper.readValue\n        return null;\n    }\n}\n"
+        }
+      ],
+      "visibleTests": [
+        {
+          "name": "AccountJsonVisibleTest.java",
+          "content": "import org.junit.jupiter.api.Test;\nimport static org.junit.jupiter.api.Assertions.*;\n\npublic class AccountJsonVisibleTest {\n\n    @Test\n    void parsesId() {\n        AccountDto dto = AccountJson.parse(\"{\\\"id\\\":\\\"ACC-1\\\",\\\"balance\\\":1,\\\"currency\\\":\\\"RUB\\\"}\");\n        assertEquals(\"ACC-1\", dto.id);\n    }\n}\n"
+        }
+      ],
+      "tests": [
+        {
+          "filename": "AccountJsonHiddenTest.java",
+          "content": "import org.junit.jupiter.api.Test;\nimport static org.junit.jupiter.api.Assertions.*;\n\npublic class AccountJsonHiddenTest {\n\n    @Test\n    void parsesAll() {\n        AccountDto dto = AccountJson.parse(\"{\\\"id\\\":\\\"ACC-2\\\",\\\"balance\\\":42,\\\"currency\\\":\\\"USD\\\"}\");\n        assertEquals(\"ACC-2\", dto.id);\n        assertEquals(42, dto.balance);\n        assertEquals(\"USD\", dto.currency);\n    }\n\n    @Test\n    void badJson() {\n        assertThrows(IllegalArgumentException.class, () -> AccountJson.parse(\"nope\"));\n        assertThrows(IllegalArgumentException.class, () -> AccountJson.parse(null));\n        assertThrows(IllegalArgumentException.class, () -> AccountJson.parse(\"  \"));\n    }\n}\n"
+        }
+      ],
+      "solution": [
+        {
+          "name": "AccountJson.java",
+          "content": "import com.fasterxml.jackson.databind.ObjectMapper;\n\npublic class AccountJson {\n\n    private static final ObjectMapper MAPPER = new ObjectMapper();\n\n    public static AccountDto parse(String json) {\n        if (json == null || json.isBlank()) {\n            throw new IllegalArgumentException(\"empty json\");\n        }\n        try {\n            return MAPPER.readValue(json, AccountDto.class);\n        } catch (Exception error) {\n            throw new IllegalArgumentException(\"bad json\", error);\n        }\n    }\n}\n"
+        }
+      ],
+      "hints": [
+        "new ObjectMapper().readValue(json, AccountDto.class)",
+        "Ловите Exception и заворачивайте в IllegalArgumentException"
+      ],
+      "explanation": "Первый readValue. Поля public — Jackson заполнит их по имени ключа."
+    },
+    {
+      "id": "m09-s2-write-transfer",
+      "kind": "small",
+      "title": "Практика: объект → JSON",
+      "statement": "Соберите JSON перевода из полей from, to, amount. Ключи строго from, to, amount. Без pretty-print (без переносов и лишних пробелов вокруг двоеточий — как пишет Jackson по умолчанию).",
+      "requirements": [
+        "Класс TransferJson",
+        "метод write(String from, String to, int amount) → String JSON",
+        "null from/to → IllegalArgumentException"
+      ],
+      "libs": [
+        "jackson"
+      ],
+      "files": [
+        {
+          "name": "TransferPayload.java",
+          "content": "public class TransferPayload {\n    public String from;\n    public String to;\n    public int amount;\n}\n"
+        },
+        {
+          "name": "TransferJson.java",
+          "content": "public class TransferJson {\n\n    public static String write(String from, String to, int amount) {\n        // TODO\n        return \"{}\";\n    }\n}\n"
+        }
+      ],
+      "visibleTests": [
+        {
+          "name": "TransferJsonVisibleTest.java",
+          "content": "import org.junit.jupiter.api.Test;\nimport static org.junit.jupiter.api.Assertions.*;\n\npublic class TransferJsonVisibleTest {\n\n    @Test\n    void containsKeys() throws Exception {\n        String json = TransferJson.write(\"ACC-1\", \"ACC-2\", 10);\n        assertTrue(json.contains(\"\\\"from\\\"\"));\n        assertTrue(json.contains(\"ACC-1\"));\n    }\n}\n"
+        }
+      ],
+      "tests": [
+        {
+          "filename": "TransferJsonHiddenTest.java",
+          "content": "import com.fasterxml.jackson.databind.JsonNode;\nimport com.fasterxml.jackson.databind.ObjectMapper;\nimport org.junit.jupiter.api.Test;\nimport static org.junit.jupiter.api.Assertions.*;\n\npublic class TransferJsonHiddenTest {\n\n    @Test\n    void roundTrip() throws Exception {\n        String json = TransferJson.write(\"ACC-1\", \"ACC-2\", 1000);\n        JsonNode node = new ObjectMapper().readTree(json);\n        assertEquals(\"ACC-1\", node.get(\"from\").asText());\n        assertEquals(\"ACC-2\", node.get(\"to\").asText());\n        assertEquals(1000, node.get(\"amount\").asInt());\n    }\n\n    @Test\n    void rejectsNull() {\n        assertThrows(IllegalArgumentException.class, () -> TransferJson.write(null, \"A\", 1));\n        assertThrows(IllegalArgumentException.class, () -> TransferJson.write(\"A\", null, 1));\n    }\n}\n"
+        }
+      ],
+      "solution": [
+        {
+          "name": "TransferJson.java",
+          "content": "import com.fasterxml.jackson.databind.ObjectMapper;\n\npublic class TransferJson {\n\n    private static final ObjectMapper MAPPER = new ObjectMapper();\n\n    public static String write(String from, String to, int amount) {\n        if (from == null || to == null) {\n            throw new IllegalArgumentException(\"accounts required\");\n        }\n        TransferPayload payload = new TransferPayload();\n        payload.from = from;\n        payload.to = to;\n        payload.amount = amount;\n        try {\n            return MAPPER.writeValueAsString(payload);\n        } catch (Exception error) {\n            throw new IllegalArgumentException(\"write failed\", error);\n        }\n    }\n}\n"
+        }
+      ],
+      "hints": [
+        "Заполните TransferPayload и writeValueAsString",
+        "Не склеивайте JSON руками — порядок ключей и пробелы легко сломать"
+      ],
+      "explanation": "Тест проверяет дерево Jackson, не строковое равенство — так и надо: сериализация не обязана совпадать символ в символ."
+    },
+    {
+      "id": "m09-s3-properties",
+      "kind": "small",
+      "title": "Практика: профиль из properties",
+      "statement": "Текст properties: строки `key=value`. Нужны ключи baseUri и env. Метод uriFor(envName) возвращает baseUri, если env совпал, иначе пустую строку.\n\nПример: env=qa и baseUri=http://qa — uriFor(\"qa\") → http://qa, uriFor(\"prod\") → \"\".",
+      "requirements": [
+        "Класс EnvConfig",
+        "конструктор EnvConfig(String propertiesText)",
+        "String uriFor(String envName)",
+        "Пустые ключи игнорьте; trim ключа и значения",
+        "null текст → пустой конфиг"
+      ],
+      "files": [
+        {
+          "name": "EnvConfig.java",
+          "content": "public class EnvConfig {\n\n    public EnvConfig(String propertiesText) {\n        // TODO\n    }\n\n    public String uriFor(String envName) {\n        return \"\";\n    }\n}\n"
+        }
+      ],
+      "visibleTests": [
+        {
+          "name": "EnvConfigVisibleTest.java",
+          "content": "import org.junit.jupiter.api.Test;\nimport static org.junit.jupiter.api.Assertions.*;\n\npublic class EnvConfigVisibleTest {\n\n    @Test\n    void matchesQa() {\n        EnvConfig config = new EnvConfig(\"env=qa\\nbaseUri=http://qa\");\n        assertEquals(\"http://qa\", config.uriFor(\"qa\"));\n    }\n}\n"
+        }
+      ],
+      "tests": [
+        {
+          "filename": "EnvConfigHiddenTest.java",
+          "content": "import org.junit.jupiter.api.Test;\nimport static org.junit.jupiter.api.Assertions.*;\n\npublic class EnvConfigHiddenTest {\n\n    @Test\n    void trimsAndRejectsOtherEnv() {\n        EnvConfig config = new EnvConfig(\" env = qa \\n baseUri = http://qa \\n\");\n        assertEquals(\"http://qa\", config.uriFor(\"qa\"));\n        assertEquals(\"\", config.uriFor(\"prod\"));\n        assertEquals(\"\", config.uriFor(null));\n    }\n\n    @Test\n    void empty() {\n        assertEquals(\"\", new EnvConfig(null).uriFor(\"qa\"));\n        assertEquals(\"\", new EnvConfig(\"\").uriFor(\"qa\"));\n    }\n}\n"
+        }
+      ],
+      "solution": [
+        {
+          "name": "EnvConfig.java",
+          "content": "import java.util.HashMap;\nimport java.util.Map;\n\npublic class EnvConfig {\n\n    private final Map<String, String> values = new HashMap<>();\n\n    public EnvConfig(String propertiesText) {\n        if (propertiesText == null || propertiesText.isBlank()) {\n            return;\n        }\n        String[] lines = propertiesText.split(\"\\n\");\n        for (String line : lines) {\n            int eq = line.indexOf('=');\n            if (eq <= 0) {\n                continue;\n            }\n            String key = line.substring(0, eq).trim();\n            String value = line.substring(eq + 1).trim();\n            if (!key.isEmpty()) {\n                values.put(key, value);\n            }\n        }\n    }\n\n    public String uriFor(String envName) {\n        if (envName == null) {\n            return \"\";\n        }\n        String env = values.getOrDefault(\"env\", \"\");\n        if (!env.equals(envName)) {\n            return \"\";\n        }\n        return values.getOrDefault(\"baseUri\", \"\");\n    }\n}\n"
+        }
+      ],
+      "hints": [
+        "Разберите строки по первому '='",
+        "Сравните env с аргументом uriFor"
+      ],
+      "explanation": "Упрощённый .properties. В проекте используйте java.util.Properties.load из classpath — контракт тот же: ключ=значение."
+    },
+    {
+      "id": "m09-s4-json-property",
+      "kind": "small",
+      "title": "Практика: account_id → id",
+      "statement": "JSON приходит с ключом account_id, в Java-поле нужно id. Разберите {\"account_id\":\"A-1\",\"balance\":5} в модель с полями id и balance.",
+      "requirements": [
+        "Класс SnakeAccount с полями id, balance",
+        "Аннотация @JsonProperty(\"account_id\") на id",
+        "Класс SnakeJson.parse(String json)",
+        "Битый JSON → IllegalArgumentException"
+      ],
+      "libs": [
+        "jackson"
+      ],
+      "files": [
+        {
+          "name": "SnakeAccount.java",
+          "content": "public class SnakeAccount {\n    public String id;\n    public int balance;\n}\n"
+        },
+        {
+          "name": "SnakeJson.java",
+          "content": "public class SnakeJson {\n\n    public static SnakeAccount parse(String json) {\n        return null;\n    }\n}\n"
+        }
+      ],
+      "visibleTests": [
+        {
+          "name": "SnakeJsonVisibleTest.java",
+          "content": "import org.junit.jupiter.api.Test;\nimport static org.junit.jupiter.api.Assertions.*;\n\npublic class SnakeJsonVisibleTest {\n\n    @Test\n    void mapsAccountId() {\n        SnakeAccount account = SnakeJson.parse(\"{\\\"account_id\\\":\\\"A-1\\\",\\\"balance\\\":5}\");\n        assertEquals(\"A-1\", account.id);\n    }\n}\n"
+        }
+      ],
+      "tests": [
+        {
+          "filename": "SnakeJsonHiddenTest.java",
+          "content": "import org.junit.jupiter.api.Test;\nimport static org.junit.jupiter.api.Assertions.*;\n\npublic class SnakeJsonHiddenTest {\n\n    @Test\n    void maps() {\n        SnakeAccount account = SnakeJson.parse(\"{\\\"account_id\\\":\\\"X\\\",\\\"balance\\\":9}\");\n        assertEquals(\"X\", account.id);\n        assertEquals(9, account.balance);\n    }\n\n    @Test\n    void bad() {\n        assertThrows(IllegalArgumentException.class, () -> SnakeJson.parse(\"{\"));\n    }\n}\n"
+        }
+      ],
+      "solution": [
+        {
+          "name": "SnakeAccount.java",
+          "content": "import com.fasterxml.jackson.annotation.JsonProperty;\n\npublic class SnakeAccount {\n    @JsonProperty(\"account_id\")\n    public String id;\n    public int balance;\n}\n"
+        },
+        {
+          "name": "SnakeJson.java",
+          "content": "import com.fasterxml.jackson.databind.ObjectMapper;\n\npublic class SnakeJson {\n\n    public static SnakeAccount parse(String json) {\n        try {\n            return new ObjectMapper().readValue(json, SnakeAccount.class);\n        } catch (Exception error) {\n            throw new IllegalArgumentException(\"bad json\", error);\n        }\n    }\n}\n"
+        }
+      ],
+      "hints": [
+        "@JsonProperty вешается на поле, не на класс",
+        "Без аннотации Jackson будет искать ключ id и оставит поле null"
+      ],
+      "explanation": "Имена JSON и Java часто расходятся. Аннотация — контракт, не «потом в тесте переложим руками»."
+    },
+    {
+      "id": "m09-b1-env-account",
+      "kind": "big",
+      "title": "Большая задача: конфиг + модель ответа",
+      "statement": "Соберите клиентский фасад:\n1) Properties-текст с env и baseUri — как в предыдущем задании, плюс timeoutMs (int, по умолчанию 5000).\n2) Разбор JSON счёта с account_id → id, неизвестные поля игнорировать.\n3) Метод url(path) склеивает baseUri без хвостового слеша + path, который начинается со слеша. Если env не тот — пустая строка.\n\nJSON битый → IllegalArgumentException.",
+      "requirements": [
+        "Класс BankFacade(String propertiesText, String expectedEnv)",
+        "int timeoutMs()",
+        "String url(String path)",
+        "AccountView parseAccount(String json) с полями id, balance",
+        "ignore unknown properties"
+      ],
+      "libs": [
+        "jackson"
+      ],
+      "files": [
+        {
+          "name": "AccountView.java",
+          "content": "public class AccountView {\n    public String id;\n    public int balance;\n}\n"
+        },
+        {
+          "name": "BankFacade.java",
+          "content": "public class BankFacade {\n\n    public BankFacade(String propertiesText, String expectedEnv) {\n        // TODO\n    }\n\n    public int timeoutMs() {\n        return 0;\n    }\n\n    public String url(String path) {\n        return \"\";\n    }\n\n    public AccountView parseAccount(String json) {\n        return null;\n    }\n}\n"
+        }
+      ],
+      "visibleTests": [
+        {
+          "name": "BankFacadeVisibleTest.java",
+          "content": "import org.junit.jupiter.api.Test;\nimport static org.junit.jupiter.api.Assertions.*;\n\npublic class BankFacadeVisibleTest {\n\n    @Test\n    void buildsUrl() {\n        BankFacade facade = new BankFacade(\"env=qa\\nbaseUri=http://qa\\n\", \"qa\");\n        assertEquals(\"http://qa/api\", facade.url(\"/api\"));\n    }\n}\n"
+        }
+      ],
+      "tests": [
+        {
+          "filename": "BankFacadeHiddenTest.java",
+          "content": "import org.junit.jupiter.api.Test;\nimport static org.junit.jupiter.api.Assertions.*;\n\npublic class BankFacadeHiddenTest {\n\n    @Test\n    void configAndJson() {\n        BankFacade facade = new BankFacade(\n            \"env=qa\\nbaseUri=http://qa/\\ntimeoutMs=3000\\n\", \"qa\");\n        assertEquals(3000, facade.timeoutMs());\n        assertEquals(\"http://qa/api/accounts\", facade.url(\"/api/accounts\"));\n        AccountView view = facade.parseAccount(\"{\\\"account_id\\\":\\\"ACC-1\\\",\\\"balance\\\":7,\\\"extra\\\":true}\");\n        assertEquals(\"ACC-1\", view.id);\n        assertEquals(7, view.balance);\n        assertEquals(\"\", facade.url(null));\n    }\n\n    @Test\n    void wrongEnvAndDefaults() {\n        BankFacade facade = new BankFacade(\"env=qa\\nbaseUri=http://qa\", \"prod\");\n        assertEquals(\"\", facade.url(\"/x\"));\n        assertEquals(5000, facade.timeoutMs());\n    }\n\n    @Test\n    void badJson() {\n        BankFacade facade = new BankFacade(\"env=qa\\nbaseUri=http://qa\", \"qa\");\n        assertThrows(IllegalArgumentException.class, () -> facade.parseAccount(\"{\"));\n    }\n}\n"
+        }
+      ],
+      "solution": [
+        {
+          "name": "AccountView.java",
+          "content": "import com.fasterxml.jackson.annotation.JsonIgnoreProperties;\nimport com.fasterxml.jackson.annotation.JsonProperty;\n\n@JsonIgnoreProperties(ignoreUnknown = true)\npublic class AccountView {\n    @JsonProperty(\"account_id\")\n    public String id;\n    public int balance;\n}\n"
+        },
+        {
+          "name": "BankFacade.java",
+          "content": "import com.fasterxml.jackson.databind.ObjectMapper;\nimport java.util.HashMap;\nimport java.util.Map;\n\npublic class BankFacade {\n\n    private final Map<String, String> values = new HashMap<>();\n    private final String expectedEnv;\n    private final ObjectMapper mapper = new ObjectMapper();\n\n    public BankFacade(String propertiesText, String expectedEnv) {\n        this.expectedEnv = expectedEnv == null ? \"\" : expectedEnv;\n        if (propertiesText == null) {\n            return;\n        }\n        for (String line : propertiesText.split(\"\\n\")) {\n            int eq = line.indexOf('=');\n            if (eq <= 0) {\n                continue;\n            }\n            values.put(line.substring(0, eq).trim(), line.substring(eq + 1).trim());\n        }\n    }\n\n    public int timeoutMs() {\n        String raw = values.get(\"timeoutMs\");\n        if (raw == null || raw.isEmpty()) {\n            return 5000;\n        }\n        try {\n            return Integer.parseInt(raw);\n        } catch (NumberFormatException error) {\n            return 5000;\n        }\n    }\n\n    public String url(String path) {\n        if (path == null || !expectedEnv.equals(values.getOrDefault(\"env\", \"\"))) {\n            return \"\";\n        }\n        String base = values.getOrDefault(\"baseUri\", \"\");\n        while (base.endsWith(\"/\")) {\n            base = base.substring(0, base.length() - 1);\n        }\n        return base + path;\n    }\n\n    public AccountView parseAccount(String json) {\n        try {\n            return mapper.readValue(json, AccountView.class);\n        } catch (Exception error) {\n            throw new IllegalArgumentException(\"bad json\", error);\n        }\n    }\n}\n"
+        }
+      ],
+      "hints": [
+        "Срежьте хвостовые '/' у baseUri циклом while",
+        "@JsonIgnoreProperties(ignoreUnknown = true) на классе модели",
+        "timeout по умолчанию 5000, если ключа нет или он не число"
+      ],
+      "explanation": "Это каркас тестового клиента: окружение, базовый URI, таймаут, DTO с чужими именами полей. Дальше на него наденется RestAssured."
+    }
+  ]
 }

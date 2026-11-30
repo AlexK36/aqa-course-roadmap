@@ -12,7 +12,7 @@ import fsp from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import { spawn } from 'node:child_process';
-import { config, jdkHome, junitJar } from '../app/config.js';
+import { config, jdkHome, junitJar, resolveLibs } from '../app/config.js';
 import { loadContent } from '../app/content.js';
 
 function run(command, args) {
@@ -84,13 +84,21 @@ async function main() {
       for (const task of module.tasks) {
         if (task.kind === 'question') continue;
 
+        const extraJars = resolveLibs(task.libs ?? []).jars;
+        const cp = [jar, ...extraJars].join(path.delimiter);
+
         const starters = (task.files ?? []).map((file) => ({ name: file.name, content: file.content }));
-        await compileSet(`${task.id}/starter`, starters, `${task.id} · starter files`);
+        await compileSet(`${task.id}/starter`, starters, `${task.id} · starter files`, { classpath: cp });
 
         const solutionFiles = new Map(starters.map((file) => [file.name, file]));
         for (const file of task.solution ?? []) solutionFiles.set(file.name, { name: file.name, content: file.content });
         const solution = [...solutionFiles.values()];
-        const solutionOut = await compileSet(`${task.id}/solution`, solution, `${task.id} · reference solution`);
+        const solutionOut = await compileSet(
+          `${task.id}/solution`,
+          solution,
+          `${task.id} · reference solution`,
+          { classpath: cp },
+        );
 
         const hidden = (task.tests ?? []).map((test, index) => ({
           name: test.filename ?? `Hidden${index}Test.java`,
@@ -101,7 +109,7 @@ async function main() {
             `${task.id}/hidden`,
             hidden,
             `${task.id} · hidden tests`,
-            { classpath: [solutionOut, jar].join(path.delimiter) },
+            { classpath: [solutionOut, cp].join(path.delimiter) },
           );
         }
       }

@@ -7,5 +7,320 @@
   "gradeTarget": "Middle",
   "weekLabel": "Неделя 22",
   "hours": 8,
-  "tasks": []
+  "tasks": [
+    {
+      "id": "m22-q1-async",
+      "kind": "question",
+      "title": "Зачем брокер",
+      "prompt": "Почему 201 ещё не конец перевода?",
+      "options": [
+        {
+          "text": "Дальше консьюмер обработает событие: проводка, пуш, АБС",
+          "correct": true
+        },
+        {
+          "text": "201 гарантирует все соседи",
+          "correct": false
+        },
+        {
+          "text": "Брокеры только для логов",
+          "correct": false
+        },
+        {
+          "text": "После 201 ничего нет",
+          "correct": false
+        }
+      ],
+      "explanation": "Тест ждёт обработку, не только публикацию."
+    },
+    {
+      "id": "m22-q2-group",
+      "kind": "question",
+      "title": "Consumer group",
+      "prompt": "Почему нельзя читать прод-группу тестами?",
+      "options": [
+        {
+          "text": "Сдвинете offset боевому консьюмеру и «украдёте» сообщения",
+          "correct": true
+        },
+        {
+          "text": "Так быстрее",
+          "correct": false
+        },
+        {
+          "text": "Группы нельзя создавать",
+          "correct": false
+        },
+        {
+          "text": "Offset не существует в Kafka",
+          "correct": false
+        }
+      ],
+      "explanation": "Отдельная группа qa-tests."
+    },
+    {
+      "id": "m22-q3-order",
+      "kind": "question",
+      "title": "Порядок",
+      "prompt": "Где Kafka гарантирует порядок?",
+      "options": [
+        {
+          "text": "Внутри партиции, не глобально по топику",
+          "correct": true
+        },
+        {
+          "text": "Всегда глобально",
+          "correct": false
+        },
+        {
+          "text": "Никогда",
+          "correct": false
+        },
+        {
+          "text": "Только в Rabbit",
+          "correct": false
+        }
+      ],
+      "explanation": "Ключ сообщения = партиция = порядок по счёту."
+    },
+    {
+      "id": "m22-q4-rabbit",
+      "kind": "question",
+      "title": "Rabbit",
+      "prompt": "Зачем routing key?",
+      "options": [
+        {
+          "text": "Exchange решает, в какие очереди положить сообщение",
+          "correct": true
+        },
+        {
+          "text": "Это offset Kafka",
+          "correct": false
+        },
+        {
+          "text": "Ключ удаляет очередь",
+          "correct": false
+        },
+        {
+          "text": "Только для HTTP",
+          "correct": false
+        }
+      ],
+      "explanation": "direct/topic/fanout — разные маршруты."
+    },
+    {
+      "id": "m22-q5-dup",
+      "kind": "question",
+      "title": "Дубли",
+      "prompt": "Как тестировать at-least-once?",
+      "options": [
+        {
+          "text": "Публикуете событие дважды, проверяете одну проводку",
+          "correct": true
+        },
+        {
+          "text": "Дубли невозможны",
+          "correct": false
+        },
+        {
+          "text": "Sleep между дублями 1 час",
+          "correct": false
+        },
+        {
+          "text": "Игнорировать",
+          "correct": false
+        }
+      ],
+      "explanation": "Идемпотентный консьюмер по eventId."
+    },
+    {
+      "id": "m22-s1-processed",
+      "kind": "small",
+      "title": "Практика: событие обработано",
+      "statement": "done(api201, dbOk, timeout) true если api201 и dbOk и !timeout.",
+      "requirements": [
+        "boolean done(boolean api201, boolean dbOk, boolean timeout)"
+      ],
+      "hints": [
+        "Таймаут поллинга — провал сценария"
+      ],
+      "explanation": "201 без БД — не обработано.",
+      "files": [
+        {
+          "name": "Processed.java",
+          "content": "public class Processed {\n\n    public static boolean done(boolean api201, boolean dbOk, boolean timeout) {\n        return false;\n    }\n}\n"
+        }
+      ],
+      "visibleTests": [
+        {
+          "name": "ProcessedVisibleTest.java",
+          "content": "import org.junit.jupiter.api.Test;\nimport static org.junit.jupiter.api.Assertions.*;\n\npublic class ProcessedVisibleTest {\n\n    @Test\n    void ok() {\n        assertTrue(Processed.done(true, true, false));\n    }\n}\n"
+        }
+      ],
+      "tests": [
+        {
+          "filename": "ProcessedHiddenTest.java",
+          "content": "import org.junit.jupiter.api.Test;\nimport static org.junit.jupiter.api.Assertions.*;\n\npublic class ProcessedHiddenTest {\n\n    @Test\n    void timeout() {\n        assertFalse(Processed.done(true, true, true));\n        assertFalse(Processed.done(true, false, false));\n    }\n\n    @Test\n    void happy() {\n        assertTrue(Processed.done(true, true, false));\n    }\n}\n"
+        }
+      ],
+      "solution": [
+        {
+          "name": "Processed.java",
+          "content": "public class Processed {\n\n    public static boolean done(boolean api201, boolean dbOk, boolean timeout) {\n        return api201 && dbOk && !timeout;\n    }\n}\n"
+        }
+      ]
+    },
+    {
+      "id": "m22-s2-dup",
+      "kind": "small",
+      "title": "Практика: идемпотентный консьюмер",
+      "statement": "handle(eventId) первый раз true (применили), повтор false. null id каждый раз true (не ключ).",
+      "requirements": [
+        "boolean handle(String eventId)"
+      ],
+      "hints": [
+        "Set.add возвращает false если уже был"
+      ],
+      "explanation": "Дубль события не создаёт вторую проводку.",
+      "files": [
+        {
+          "name": "EventOnce.java",
+          "content": "public class EventOnce {\n\n    public boolean handle(String eventId) { return true; }\n}\n"
+        }
+      ],
+      "visibleTests": [
+        {
+          "name": "EventOnceVisibleTest.java",
+          "content": "import org.junit.jupiter.api.Test;\nimport static org.junit.jupiter.api.Assertions.*;\n\npublic class EventOnceVisibleTest {\n\n    @Test\n    void first() {\n        assertTrue(new EventOnce().handle(\"e1\"));\n    }\n}\n"
+        }
+      ],
+      "tests": [
+        {
+          "filename": "EventOnceHiddenTest.java",
+          "content": "import org.junit.jupiter.api.Test;\nimport static org.junit.jupiter.api.Assertions.*;\n\npublic class EventOnceHiddenTest {\n\n    @Test\n    void second() {\n        EventOnce c = new EventOnce();\n        assertTrue(c.handle(\"e1\"));\n        assertFalse(c.handle(\"e1\"));\n        assertTrue(c.handle(\"e2\"));\n        assertTrue(c.handle(null));\n        assertTrue(c.handle(null));\n    }\n}\n"
+        }
+      ],
+      "solution": [
+        {
+          "name": "EventOnce.java",
+          "content": "import java.util.HashSet;\nimport java.util.Set;\n\npublic class EventOnce {\n\n    private final Set<String> seen = new HashSet<>();\n\n    public boolean handle(String eventId) {\n        if (eventId == null) return true;\n        return seen.add(eventId);\n    }\n}\n"
+        }
+      ]
+    },
+    {
+      "id": "m22-s3-route",
+      "kind": "small",
+      "title": "Практика: routing key",
+      "statement": "match(pattern, key): pattern \"transfer.*\" совпадает с transfer.completed (префикс до звезды). Точное равенство если нет *.",
+      "requirements": [
+        "boolean match(String pattern, String key)"
+      ],
+      "hints": [
+        "* только как суффикс-префикс"
+      ],
+      "explanation": "Упрощённый topic exchange.",
+      "files": [
+        {
+          "name": "Route.java",
+          "content": "public class Route {\n\n    public static boolean match(String pattern, String key) {\n        return false;\n    }\n}\n"
+        }
+      ],
+      "visibleTests": [
+        {
+          "name": "RouteVisibleTest.java",
+          "content": "import org.junit.jupiter.api.Test;\nimport static org.junit.jupiter.api.Assertions.*;\n\npublic class RouteVisibleTest {\n\n    @Test\n    void topic() {\n        assertTrue(Route.match(\"transfer.*\", \"transfer.completed\"));\n    }\n}\n"
+        }
+      ],
+      "tests": [
+        {
+          "filename": "RouteHiddenTest.java",
+          "content": "import org.junit.jupiter.api.Test;\nimport static org.junit.jupiter.api.Assertions.*;\n\npublic class RouteHiddenTest {\n\n    @Test\n    void exact() {\n        assertTrue(Route.match(\"pay\", \"pay\"));\n        assertFalse(Route.match(\"pay\", \"paid\"));\n        assertFalse(Route.match(\"t.*\", \"x.completed\"));\n    }\n}\n"
+        }
+      ],
+      "solution": [
+        {
+          "name": "Route.java",
+          "content": "public class Route {\n\n    public static boolean match(String pattern, String key) {\n        if (pattern == null || key == null) return false;\n        int star = pattern.indexOf('*');\n        if (star < 0) {\n            return pattern.equals(key);\n        }\n        String prefix = pattern.substring(0, star);\n        return key.startsWith(prefix);\n    }\n}\n"
+        }
+      ]
+    },
+    {
+      "id": "m22-s4-ack",
+      "kind": "small",
+      "title": "Практика: ack",
+      "statement": "Сообщение в полёте пока не ack/nack. stolen если тест прочитал и не ack — pending остаётся true. ack() снимает. nack() тоже снимает (вернётся брокеру — для модели считаем «не у нас»).",
+      "requirements": [
+        "void take()",
+        "void ack()",
+        "void nack()",
+        "boolean pending()"
+      ],
+      "hints": [
+        "take без ack — воровство сообщения"
+      ],
+      "explanation": "Тестовый консьюмер обязан ack/nack, иначе прод-очередь голодает.",
+      "files": [
+        {
+          "name": "Ack.java",
+          "content": "public class Ack {\n\n    public void take() {}\n    public void ack() {}\n    public void nack() {}\n    public boolean pending() { return false; }\n}\n"
+        }
+      ],
+      "visibleTests": [
+        {
+          "name": "AckVisibleTest.java",
+          "content": "import org.junit.jupiter.api.Test;\nimport static org.junit.jupiter.api.Assertions.*;\n\npublic class AckVisibleTest {\n\n    @Test\n    void inFlight() {\n        Ack a = new Ack();\n        a.take();\n        assertTrue(a.pending());\n    }\n}\n"
+        }
+      ],
+      "tests": [
+        {
+          "filename": "AckHiddenTest.java",
+          "content": "import org.junit.jupiter.api.Test;\nimport static org.junit.jupiter.api.Assertions.*;\n\npublic class AckHiddenTest {\n\n    @Test\n    void ackClears() {\n        Ack a = new Ack();\n        a.take();\n        a.ack();\n        assertFalse(a.pending());\n        a.take();\n        a.nack();\n        assertFalse(a.pending());\n    }\n\n    @Test\n    void takeLeavesPending() {\n        Ack a = new Ack();\n        a.take();\n        assertTrue(a.pending());\n    }\n}\n"
+        }
+      ],
+      "solution": [
+        {
+          "name": "Ack.java",
+          "content": "public class Ack {\n\n    private boolean pending;\n\n    public void take() { pending = true; }\n    public void ack() { pending = false; }\n    public void nack() { pending = false; }\n    public boolean pending() { return pending; }\n}\n"
+        }
+      ]
+    },
+    {
+      "id": "m22-b1-async-transfer",
+      "kind": "big",
+      "title": "Большая задача: 201 → событие → БД",
+      "statement": "result(api, eventSeen, dbOk, duplicateEvent, timeout):\n- !api → API\n- timeout → TIMEOUT\n- duplicateEvent → OK только если dbOk (идемпотентность), иначе DUP\n- !eventSeen → EVENT\n- !dbOk → DB\n- иначе OK",
+      "requirements": [
+        "String result(boolean api, boolean eventSeen, boolean dbOk, boolean duplicateEvent, boolean timeout)"
+      ],
+      "hints": [
+        "timeout раньше события",
+        "дубль при живой БД — OK"
+      ],
+      "explanation": "Асинхронный перевод: HTTP, таймаут, дубль, событие, БД.",
+      "files": [
+        {
+          "name": "AsyncTransfer.java",
+          "content": "public class AsyncTransfer {\n\n    public static String result(boolean api, boolean eventSeen, boolean dbOk, boolean duplicateEvent, boolean timeout) {\n        return \"\";\n    }\n}\n"
+        }
+      ],
+      "visibleTests": [
+        {
+          "name": "AsyncTransferVisibleTest.java",
+          "content": "import org.junit.jupiter.api.Test;\nimport static org.junit.jupiter.api.Assertions.*;\n\npublic class AsyncTransferVisibleTest {\n\n    @Test\n    void happy() {\n        assertEquals(\"OK\", AsyncTransfer.result(true, true, true, false, false));\n    }\n}\n"
+        }
+      ],
+      "tests": [
+        {
+          "filename": "AsyncTransferHiddenTest.java",
+          "content": "import org.junit.jupiter.api.Test;\nimport static org.junit.jupiter.api.Assertions.*;\n\npublic class AsyncTransferHiddenTest {\n\n    @Test\n    void branches() {\n        assertEquals(\"API\", AsyncTransfer.result(false, true, true, false, false));\n        assertEquals(\"TIMEOUT\", AsyncTransfer.result(true, false, false, false, true));\n        assertEquals(\"OK\", AsyncTransfer.result(true, true, true, true, false));\n        assertEquals(\"DUP\", AsyncTransfer.result(true, true, false, true, false));\n        assertEquals(\"EVENT\", AsyncTransfer.result(true, false, true, false, false));\n    }\n}\n"
+        }
+      ],
+      "solution": [
+        {
+          "name": "AsyncTransfer.java",
+          "content": "public class AsyncTransfer {\n\n    public static String result(boolean api, boolean eventSeen, boolean dbOk, boolean duplicateEvent, boolean timeout) {\n        if (!api) return \"API\";\n        if (timeout) return \"TIMEOUT\";\n        if (duplicateEvent) return dbOk ? \"OK\" : \"DUP\";\n        if (!eventSeen) return \"EVENT\";\n        if (!dbOk) return \"DB\";\n        return \"OK\";\n    }\n}\n"
+        }
+      ]
+    }
+  ]
 }

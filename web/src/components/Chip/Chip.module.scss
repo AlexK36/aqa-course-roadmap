@@ -1,0 +1,20 @@
+.chip {
+  font-size: 12px;
+  padding: 3px 9px;
+  border-radius: 99px;
+  background: var(--panel-2);
+  border: 1px solid var(--border);
+  color: var(--muted);
+}
+
+.ok {
+  color: var(--ok);
+  border-color: #24402f;
+  background: #12241a;
+}
+
+.warn {
+  color: var(--warn);
+  border-color: #40331a;
+  background: #241d10;
+}

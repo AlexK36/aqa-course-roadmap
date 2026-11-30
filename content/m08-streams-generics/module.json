@@ -7,5 +7,335 @@
   "gradeTarget": "Junior+",
   "weekLabel": "Неделя 8",
   "hours": 7,
-  "tasks": []
+  "tasks": [
+    {
+      "id": "m08-q1-stream-once",
+      "kind": "question",
+      "title": "Одноразовый Stream",
+      "prompt": "Почему нельзя дважды вызвать терминальную операцию на одном Stream?",
+      "options": [
+        {
+          "text": "Поток одноразовый: после collect/count он исчерпан и повтор бросит исключение",
+          "correct": true
+        },
+        {
+          "text": "Можно, Stream — это List",
+          "correct": false
+        },
+        {
+          "text": "Второй вызов просто вернёт пустой результат",
+          "correct": false
+        },
+        {
+          "text": "Терминальные операции ленивые и ничего не делают",
+          "correct": false
+        }
+      ],
+      "explanation": "Промежуточные операции ленивые, терминальные запускают конвейер и закрывают поток. Нужен новый stream() от коллекции."
+    },
+    {
+      "id": "m08-q2-map-flatmap",
+      "kind": "question",
+      "title": "map и flatMap",
+      "prompt": "Чем `flatMap` отличается от `map`?",
+      "options": [
+        {
+          "text": "flatMap разглаживает Stream<Stream<T>> / коллекции в один поток элементов",
+          "correct": true
+        },
+        {
+          "text": "map всегда удаляет null",
+          "correct": false
+        },
+        {
+          "text": "Это синонимы",
+          "correct": false
+        },
+        {
+          "text": "flatMap работает только со строками",
+          "correct": false
+        }
+      ],
+      "explanation": "map превращает элемент в элемент. flatMap — элемент в поток, затем склеивает. Типичный случай: у перевода список тегов, нужен плоский список всех тегов."
+    },
+    {
+      "id": "m08-q3-optional",
+      "kind": "question",
+      "title": "Optional",
+      "prompt": "Как правильно достать значение из Optional, если его может не быть?",
+      "options": [
+        {
+          "text": "orElse / orElseGet / orElseThrow — без голого get()",
+          "correct": true
+        },
+        {
+          "text": "optional.get() всегда безопасен",
+          "correct": false
+        },
+        {
+          "text": "Сравнить optional == null",
+          "correct": false
+        },
+        {
+          "text": "Вернуть Optional из поля класса",
+          "correct": false
+        }
+      ],
+      "explanation": "get() бросает NoSuchElementException. Optional == null — антипаттерн. Поля и параметры Optional не делают."
+    },
+    {
+      "id": "m08-q4-pecs",
+      "kind": "question",
+      "title": "Wildcard",
+      "prompt": "Нужно читать счета из списка неизвестного конкретного подтипа Account. Какой wildcard?",
+      "options": [
+        {
+          "text": "List<? extends Account> — producer extends",
+          "correct": true
+        },
+        {
+          "text": "List<? super Account> — всегда",
+          "correct": false
+        },
+        {
+          "text": "List<Object>",
+          "correct": false
+        },
+        {
+          "text": "Сырой List без дженерика",
+          "correct": false
+        }
+      ],
+      "explanation": "PECS: Producer Extends. Читаем как Account — extends. Super нужен, когда кладём элементы в коллекцию."
+    },
+    {
+      "id": "m08-q5-record",
+      "kind": "question",
+      "title": "record",
+      "prompt": "Зачем record для DTO ответа API?",
+      "options": [
+        {
+          "text": "Неизменяемая модель с конструктором, equals и toString без шаблонного кода",
+          "correct": true
+        },
+        {
+          "text": "Record можно наследовать как обычный класс",
+          "correct": false
+        },
+        {
+          "text": "Поля record по умолчанию mutable",
+          "correct": false
+        },
+        {
+          "text": "Это аннотация JUnit",
+          "correct": false
+        }
+      ],
+      "explanation": "record — финальный класс с компонентами. Для JSON-моделей и тестовых данных это короче и безопаснее ручных POJO."
+    },
+    {
+      "id": "m08-s1-filter-map",
+      "kind": "small",
+      "title": "Практика: filter и map",
+      "statement": "Из массива статусов оставьте только COMPLETED и верните их количество символов в каждом (длины) списком.\n\nИспользуйте Stream API. null и пустой массив → пустой список, не null.",
+      "requirements": [
+        "Класс StatusLengths, метод lengths(String[] statuses) → List<Integer>",
+        "Сравнение статуса как есть, без trim",
+        "null-элементы массива пропускайте",
+        "Stream API, не ручной ArrayList-цикл как единственное решение — стрим обязателен"
+      ],
+      "files": [
+        {
+          "name": "StatusLengths.java",
+          "content": "import java.util.List;\n\npublic class StatusLengths {\n\n    public static List<Integer> lengths(String[] statuses) {\n        // TODO: stream filter map toList\n        return List.of();\n    }\n}\n"
+        }
+      ],
+      "visibleTests": [
+        {
+          "name": "StatusLengthsVisibleTest.java",
+          "content": "import org.junit.jupiter.api.Test;\nimport java.util.List;\nimport static org.junit.jupiter.api.Assertions.*;\n\npublic class StatusLengthsVisibleTest {\n\n    @Test\n    void keepsCompleted() {\n        assertEquals(List.of(9), StatusLengths.lengths(new String[] { \"PENDING\", \"COMPLETED\" }));\n    }\n}\n"
+        }
+      ],
+      "tests": [
+        {
+          "filename": "StatusLengthsHiddenTest.java",
+          "content": "import org.junit.jupiter.api.Test;\nimport java.util.List;\nimport static org.junit.jupiter.api.Assertions.*;\n\npublic class StatusLengthsHiddenTest {\n\n    @Test\n    void filtersAndMaps() {\n        assertEquals(List.of(9, 9), StatusLengths.lengths(new String[] { \"COMPLETED\", \"FAILED\", \"COMPLETED\" }));\n    }\n\n    @Test\n    void emptyAndNull() {\n        assertTrue(StatusLengths.lengths(null).isEmpty());\n        assertTrue(StatusLengths.lengths(new String[] {}).isEmpty());\n        assertNotNull(StatusLengths.lengths(null));\n    }\n\n    @Test\n    void skipsNullElements() {\n        assertEquals(List.of(9), StatusLengths.lengths(new String[] { null, \"COMPLETED\", null }));\n    }\n}\n"
+        }
+      ],
+      "solution": [
+        {
+          "name": "StatusLengths.java",
+          "content": "import java.util.Arrays;\nimport java.util.List;\n\npublic class StatusLengths {\n\n    public static List<Integer> lengths(String[] statuses) {\n        if (statuses == null) {\n            return List.of();\n        }\n        return Arrays.stream(statuses)\n            .filter(status -> status != null && status.equals(\"COMPLETED\"))\n            .map(String::length)\n            .toList();\n    }\n}\n"
+        }
+      ],
+      "hints": [
+        "Arrays.stream(array)",
+        "filter по equals(\"COMPLETED\"), map(String::length), toList()"
+      ],
+      "explanation": "Базовый конвейер, который в API-тестах превращает список ответов в список id или длин."
+    },
+    {
+      "id": "m08-s2-grouping",
+      "kind": "small",
+      "title": "Практика: groupingBy",
+      "statement": "Посчитайте, сколько раз каждый статус встречается. Верните Map<String, Long> через Collectors.groupingBy + counting. null-массив → пустая map. null-элементы пропускайте.",
+      "requirements": [
+        "Класс StatusStats, метод counts(String[] statuses)",
+        "Collectors.groupingBy и Collectors.counting",
+        "Пустой результат — не null"
+      ],
+      "files": [
+        {
+          "name": "StatusStats.java",
+          "content": "import java.util.Map;\n\npublic class StatusStats {\n\n    public static Map<String, Long> counts(String[] statuses) {\n        // TODO\n        return Map.of();\n    }\n}\n"
+        }
+      ],
+      "visibleTests": [
+        {
+          "name": "StatusStatsVisibleTest.java",
+          "content": "import org.junit.jupiter.api.Test;\nimport static org.junit.jupiter.api.Assertions.*;\n\npublic class StatusStatsVisibleTest {\n\n    @Test\n    void countsTwo() {\n        assertEquals(2L, StatusStats.counts(new String[] { \"OK\", \"OK\" }).get(\"OK\"));\n    }\n}\n"
+        }
+      ],
+      "tests": [
+        {
+          "filename": "StatusStatsHiddenTest.java",
+          "content": "import org.junit.jupiter.api.Test;\nimport java.util.Map;\nimport static org.junit.jupiter.api.Assertions.*;\n\npublic class StatusStatsHiddenTest {\n\n    @Test\n    void groups() {\n        Map<String, Long> result = StatusStats.counts(new String[] { \"A\", \"B\", \"A\", \"A\" });\n        assertEquals(3L, result.get(\"A\"));\n        assertEquals(1L, result.get(\"B\"));\n        assertEquals(2, result.size());\n    }\n\n    @Test\n    void empty() {\n        assertTrue(StatusStats.counts(null).isEmpty());\n        assertTrue(StatusStats.counts(new String[] { null, null }).isEmpty());\n    }\n}\n"
+        }
+      ],
+      "solution": [
+        {
+          "name": "StatusStats.java",
+          "content": "import java.util.Arrays;\nimport java.util.Map;\nimport java.util.stream.Collectors;\n\npublic class StatusStats {\n\n    public static Map<String, Long> counts(String[] statuses) {\n        if (statuses == null) {\n            return Map.of();\n        }\n        return Arrays.stream(statuses)\n            .filter(status -> status != null)\n            .collect(Collectors.groupingBy(status -> status, Collectors.counting()));\n    }\n}\n"
+        }
+      ],
+      "hints": [
+        "groupingBy(k -> k, Collectors.counting())",
+        "Map.of() для пустого неизменяемого результата допустим"
+      ],
+      "explanation": "groupingBy — отчёт «сколько COMPLETED/FAILED» без ручного Map.merge."
+    },
+    {
+      "id": "m08-s3-optional-find",
+      "kind": "small",
+      "title": "Практика: Optional вместо null",
+      "statement": "Найдите первый счёт с балансом >= min. Верните Optional с id. Если нет — Optional.empty(), не null.",
+      "requirements": [
+        "Класс AccountFinder",
+        "findId(String[] ids, int[] balances, int min) → Optional<String>",
+        "Массивы разной длины или null → empty",
+        "Первое совпадение слева направо"
+      ],
+      "files": [
+        {
+          "name": "AccountFinder.java",
+          "content": "import java.util.Optional;\n\npublic class AccountFinder {\n\n    public static Optional<String> findId(String[] ids, int[] balances, int min) {\n        // TODO\n        return Optional.empty();\n    }\n}\n"
+        }
+      ],
+      "visibleTests": [
+        {
+          "name": "AccountFinderVisibleTest.java",
+          "content": "import org.junit.jupiter.api.Test;\nimport static org.junit.jupiter.api.Assertions.*;\n\npublic class AccountFinderVisibleTest {\n\n    @Test\n    void findsFirst() {\n        assertEquals(\"B\", AccountFinder.findId(new String[] { \"A\", \"B\" }, new int[] { 10, 50 }, 40).orElse(\"\"));\n    }\n}\n"
+        }
+      ],
+      "tests": [
+        {
+          "filename": "AccountFinderHiddenTest.java",
+          "content": "import org.junit.jupiter.api.Test;\nimport java.util.Optional;\nimport static org.junit.jupiter.api.Assertions.*;\n\npublic class AccountFinderHiddenTest {\n\n    @Test\n    void firstMatch() {\n        Optional<String> found = AccountFinder.findId(\n            new String[] { \"A\", \"B\", \"C\" }, new int[] { 5, 20, 20 }, 20);\n        assertEquals(\"B\", found.orElseThrow());\n    }\n\n    @Test\n    void emptyCases() {\n        assertTrue(AccountFinder.findId(null, new int[] { 1 }, 0).isEmpty());\n        assertTrue(AccountFinder.findId(new String[] { \"A\" }, null, 0).isEmpty());\n        assertTrue(AccountFinder.findId(new String[] { \"A\" }, new int[] { 1, 2 }, 0).isEmpty());\n        assertTrue(AccountFinder.findId(new String[] { \"A\" }, new int[] { 1 }, 5).isEmpty());\n    }\n}\n"
+        }
+      ],
+      "solution": [
+        {
+          "name": "AccountFinder.java",
+          "content": "import java.util.Optional;\nimport java.util.stream.IntStream;\n\npublic class AccountFinder {\n\n    public static Optional<String> findId(String[] ids, int[] balances, int min) {\n        if (ids == null || balances == null || ids.length != balances.length) {\n            return Optional.empty();\n        }\n        return IntStream.range(0, ids.length)\n            .filter(i -> balances[i] >= min)\n            .mapToObj(i -> ids[i])\n            .findFirst();\n    }\n}\n"
+        }
+      ],
+      "hints": [
+        "IntStream.range + findFirst даёт Optional",
+        "Не возвращайте null"
+      ],
+      "explanation": "findFirst уже Optional. orElseThrow в тесте — нормально; в проде для «счёт обязан быть» тоже."
+    },
+    {
+      "id": "m08-s4-generic-last",
+      "kind": "small",
+      "title": "Практика: обобщённый метод",
+      "statement": "Напишите generic-метод last, который возвращает Optional последнего элемента списка. Пустой или null список — empty.",
+      "requirements": [
+        "Класс LastItem",
+        "static <T> Optional<T> last(java.util.List<T> items)"
+      ],
+      "files": [
+        {
+          "name": "LastItem.java",
+          "content": "import java.util.List;\nimport java.util.Optional;\n\npublic class LastItem {\n\n    public static <T> Optional<T> last(List<T> items) {\n        // TODO\n        return Optional.empty();\n    }\n}\n"
+        }
+      ],
+      "visibleTests": [
+        {
+          "name": "LastItemVisibleTest.java",
+          "content": "import org.junit.jupiter.api.Test;\nimport java.util.List;\nimport static org.junit.jupiter.api.Assertions.*;\n\npublic class LastItemVisibleTest {\n\n    @Test\n    void lastString() {\n        assertEquals(\"c\", LastItem.last(List.of(\"a\", \"b\", \"c\")).orElse(\"\"));\n    }\n}\n"
+        }
+      ],
+      "tests": [
+        {
+          "filename": "LastItemHiddenTest.java",
+          "content": "import org.junit.jupiter.api.Test;\nimport java.util.List;\nimport static org.junit.jupiter.api.Assertions.*;\n\npublic class LastItemHiddenTest {\n\n    @Test\n    void worksForInts() {\n        assertEquals(3, LastItem.last(List.of(1, 2, 3)).orElse(-1));\n    }\n\n    @Test\n    void empty() {\n        assertTrue(LastItem.last(null).isEmpty());\n        assertTrue(LastItem.last(List.of()).isEmpty());\n    }\n}\n"
+        }
+      ],
+      "solution": [
+        {
+          "name": "LastItem.java",
+          "content": "import java.util.List;\nimport java.util.Optional;\n\npublic class LastItem {\n\n    public static <T> Optional<T> last(List<T> items) {\n        if (items == null || items.isEmpty()) {\n            return Optional.empty();\n        }\n        return Optional.of(items.get(items.size() - 1));\n    }\n}\n"
+        }
+      ],
+      "hints": [
+        "<T> пишется перед типом возврата",
+        "Optional.of для существующего элемента, ofNullable если элемент может быть null — здесь of достаточно"
+      ],
+      "explanation": "Один метод для List<String> и List<Integer>. Это и есть смысл дженериков в тестовых утилитах."
+    },
+    {
+      "id": "m08-b1-transfer-pipeline",
+      "kind": "big",
+      "title": "Большая задача: конвейер переводов",
+      "statement": "Строки вида `id:status:amount` (TR-1:COMPLETED:1000). Постройте отчёт через Stream:\n\n- completedSum — сумма amount со статусом COMPLETED (без учёта регистра статуса)\n- completedIds — id таких переводов через запятую в исходном порядке\n- statusCount(status) — сколько строк с этим статусом (без учёта регистра)\n\nБитые строки пропускайте. null-массив — нули и пустая строка ids.",
+      "requirements": [
+        "Класс TransferPipeline с конструктором TransferPipeline(String[] rows)",
+        "int completedSum()",
+        "String completedIds()",
+        "long statusCount(String status) — null status → 0",
+        "Stream API для подсчётов"
+      ],
+      "files": [
+        {
+          "name": "TransferPipeline.java",
+          "content": "public class TransferPipeline {\n\n    public TransferPipeline(String[] rows) {\n        // TODO\n    }\n\n    public int completedSum() {\n        return 0;\n    }\n\n    public String completedIds() {\n        return \"\";\n    }\n\n    public long statusCount(String status) {\n        return 0;\n    }\n}\n"
+        }
+      ],
+      "visibleTests": [
+        {
+          "name": "TransferPipelineVisibleTest.java",
+          "content": "import org.junit.jupiter.api.Test;\nimport static org.junit.jupiter.api.Assertions.*;\n\npublic class TransferPipelineVisibleTest {\n\n    @Test\n    void sumsCompleted() {\n        TransferPipeline pipeline = new TransferPipeline(new String[] { \"TR-1:COMPLETED:100\", \"TR-2:FAILED:50\" });\n        assertEquals(100, pipeline.completedSum());\n    }\n}\n"
+        }
+      ],
+      "tests": [
+        {
+          "filename": "TransferPipelineHiddenTest.java",
+          "content": "import org.junit.jupiter.api.Test;\nimport static org.junit.jupiter.api.Assertions.*;\n\npublic class TransferPipelineHiddenTest {\n\n    @Test\n    void fullReport() {\n        TransferPipeline pipeline = new TransferPipeline(new String[] {\n            \"TR-1:completed:100\",\n            \"bad\",\n            \"TR-2:FAILED:40\",\n            \"TR-3:COMPLETED:250\",\n            null\n        });\n        assertEquals(350, pipeline.completedSum());\n        assertEquals(\"TR-1,TR-3\", pipeline.completedIds());\n        assertEquals(2L, pipeline.statusCount(\"COMPLETED\"));\n        assertEquals(1L, pipeline.statusCount(\"failed\"));\n        assertEquals(0L, pipeline.statusCount(null));\n    }\n\n    @Test\n    void empty() {\n        TransferPipeline pipeline = new TransferPipeline(null);\n        assertEquals(0, pipeline.completedSum());\n        assertEquals(\"\", pipeline.completedIds());\n        assertEquals(0L, pipeline.statusCount(\"COMPLETED\"));\n    }\n}\n"
+        }
+      ],
+      "solution": [
+        {
+          "name": "TransferPipeline.java",
+          "content": "import java.util.Arrays;\nimport java.util.List;\nimport java.util.stream.Collectors;\n\npublic class TransferPipeline {\n\n    private final List<Row> rows;\n\n    public TransferPipeline(String[] raw) {\n        if (raw == null) {\n            this.rows = List.of();\n            return;\n        }\n        this.rows = Arrays.stream(raw)\n            .filter(line -> line != null)\n            .map(Row::parse)\n            .filter(row -> row != null)\n            .toList();\n    }\n\n    public int completedSum() {\n        return rows.stream()\n            .filter(row -> row.status.equals(\"COMPLETED\"))\n            .mapToInt(row -> row.amount)\n            .sum();\n    }\n\n    public String completedIds() {\n        return rows.stream()\n            .filter(row -> row.status.equals(\"COMPLETED\"))\n            .map(row -> row.id)\n            .collect(Collectors.joining(\",\"));\n    }\n\n    public long statusCount(String status) {\n        if (status == null) {\n            return 0;\n        }\n        String needle = status.toUpperCase();\n        return rows.stream().filter(row -> row.status.equals(needle)).count();\n    }\n\n    private static final class Row {\n        final String id;\n        final String status;\n        final int amount;\n\n        Row(String id, String status, int amount) {\n            this.id = id;\n            this.status = status;\n            this.amount = amount;\n        }\n\n        static Row parse(String line) {\n            String[] parts = line.split(\":\", -1);\n            if (parts.length != 3) {\n                return null;\n            }\n            String id = parts[0].trim();\n            String status = parts[1].trim().toUpperCase();\n            if (id.isEmpty() || status.isEmpty()) {\n                return null;\n            }\n            try {\n                return new Row(id, status, Integer.parseInt(parts[2].trim()));\n            } catch (NumberFormatException error) {\n                return null;\n            }\n        }\n    }\n}\n"
+        }
+      ],
+      "hints": [
+        "Распарсьте во внутреннюю структуру один раз в конструкторе",
+        "Collectors.joining(\",\") для списка id",
+        "Статус нормализуйте toUpperCase при разборе"
+      ],
+      "explanation": "Типичный разбор лога/отчёта API: сырые строки → объекты → sum/filter/join. Без for-i."
+    }
+  ]
 }
