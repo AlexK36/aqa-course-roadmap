@@ -1,0 +1,11 @@
+{
+  "id": "m07-gradle-junit",
+  "order": 7,
+  "block": "Java",
+  "title": "Gradle, структура проекта, JUnit 5",
+  "goal": "Собрать проект автоматизации с нуля: Gradle wrapper, зависимости, структура тестов, жизненный цикл JUnit 5, parameterized tests.",
+  "gradeTarget": "Junior+",
+  "weekLabel": "Неделя 7",
+  "hours": 8,
+  "tasks": []
+}

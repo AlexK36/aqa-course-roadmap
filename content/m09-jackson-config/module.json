@@ -1,0 +1,11 @@
+{
+  "id": "m09-jackson-config",
+  "order": 9,
+  "block": "Java",
+  "title": "Jackson, конфиги, работа с файлами",
+  "goal": "Превращать JSON в объекты и обратно, управлять конфигурацией окружений, читать ресурсы и файлы.",
+  "gradeTarget": "Junior+",
+  "weekLabel": "Неделя 9",
+  "hours": 6,
+  "tasks": []
+}

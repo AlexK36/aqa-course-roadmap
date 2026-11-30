@@ -1,0 +1,11 @@
+{
+  "id": "m08-streams-generics",
+  "order": 8,
+  "block": "Java",
+  "title": "Generics, Stream API, Optional, лямбды",
+  "goal": "Писать современный Java-код: обобщения, функциональные интерфейсы, Stream API, Optional.",
+  "gradeTarget": "Junior+",
+  "weekLabel": "Неделя 8",
+  "hours": 7,
+  "tasks": []
+}

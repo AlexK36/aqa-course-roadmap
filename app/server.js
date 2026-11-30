@@ -1,0 +1,99 @@
+import path from 'node:path';
+import fs from 'node:fs';
+import { pathToFileURL } from 'node:url';
+import Fastify from 'fastify';
+import { config, jdkHome, junitJar } from './config.js';
+import { getDb } from './db.js';
+import { loadContent } from './content.js';
+import { userFromToken } from './auth.js';
+import registerAuthRoutes from './routes/auth.js';
+import registerLearnRoutes from './routes/learn.js';
+import registerAdminRoutes from './routes/admin.js';
+import { registerStatic } from './static.js';
+
+export async function buildServer({ logger = false } = {}) {
+  getDb();
+  const content = loadContent();
+
+  const app = Fastify({
+    logger,
+    bodyLimit: 512 * 1024,
+    trustProxy: true,
+  });
+
+  // Cookie parsing must be registered before the auth hook, because hook order
+  // follows registration order: request.cookies is only filled by the plugin.
+  await app.register(import('@fastify/cookie'));
+
+  // The session cookie is httpOnly and SameSite=Lax: enough for a single-origin app
+  // with no third-party embedding, and it survives a page refresh.
+  app.decorateRequest('user', null);
+  app.addHook('onRequest', async (request) => {
+    const token = request.cookies?.aqa_session ?? readBearer(request);
+    request.user = userFromToken(token) ?? null;
+    request.sessionToken = token ?? null;
+  });
+
+  for (const warning of content.warnings) app.log.warn(`content: ${warning}`);
+
+  registerStatic(app, config.webDir);
+
+  registerAuthRoutes(app);
+  registerLearnRoutes(app);
+  registerAdminRoutes(app);
+
+  app.get('/api/health', async () => ({
+    ok: true,
+    executor: config.executorEnabled,
+    jdk: Boolean(jdkHome()),
+    junit: Boolean(junitJar()),
+    modules: content.modules.length,
+    ready: content.modules.filter((module) => module.contentReady === 1).length,
+    warnings: content.warnings,
+  }));
+
+  // SPA fallback: every non-API path renders the shell, so deep links work.
+  app.setNotFoundHandler((request, reply) => {
+    if (request.url.startsWith('/api/')) {
+      return reply.code(404).send({ error: 'Not found' });
+    }
+    return reply.type('text/html').send(fs.createReadStream(path.join(config.webDir, 'index.html')));
+  });
+
+  app.setErrorHandler((error, request, reply) => {
+    const status = error.statusCode && error.statusCode >= 400 ? error.statusCode : 500;
+    if (status >= 500) app.log.error(error);
+    return reply.code(status).send({ error: status >= 500 ? 'Internal error' : error.message });
+  });
+
+  return app;
+}
+
+function readBearer(request) {
+  const header = request.headers.authorization ?? '';
+  if (!header.toLowerCase().startsWith('bearer ')) return null;
+  return header.slice(7).trim();
+}
+
+// A path with spaces must be URL-encoded before comparing against import.meta.url,
+// otherwise `node app/server.js` silently skips listen() and exits 0.
+const isMain = process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href;
+if (isMain) {
+  const app = await buildServer({ logger: { level: 'info' } });
+  await app.listen({ port: config.port, host: config.host });
+
+  // Report readiness from the same objects the routes use. Do not call app.inject()
+  // here: Fastify's light-my-request dependency fails to load under ESM on Node 22.
+  const readiness = loadContent();
+  app.log.info(
+    `aqa-course ready on http://127.0.0.1:${config.port} | modules=${readiness.modules.length} `
+      + `ready=${readiness.modules.filter((m) => m.contentReady === 1).length} `
+      + `jdk=${Boolean(jdkHome())} junit=${Boolean(junitJar())} executor=${config.executorEnabled}`,
+  );
+  if (!jdkHome() || !junitJar()) {
+    app.log.warn('Toolchain incomplete: run `npm run bootstrap` to enable code execution.');
+  }
+  if (config.host === '0.0.0.0') {
+    app.log.warn('Listening on 0.0.0.0: reachable from your local network. Use `npm run share` for a public URL.');
+  }
+}

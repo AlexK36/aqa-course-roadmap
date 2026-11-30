@@ -1,0 +1,11 @@
+{
+  "id": "m12-restassured-basics",
+  "order": 12,
+  "block": "API",
+  "title": "RestAssured: база и спецификации",
+  "goal": "Писать читаемые API-тесты с вынесенными спецификациями запроса и ответа.",
+  "gradeTarget": "Junior+",
+  "weekLabel": "Неделя 12",
+  "hours": 7,
+  "tasks": []
+}

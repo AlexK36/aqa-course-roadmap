@@ -1,0 +1,11 @@
+{
+  "id": "m18-selenide-pageobject",
+  "order": 18,
+  "block": "UI",
+  "title": "Selenide, PageObject, Allure",
+  "goal": "Структурировать UI-проект: PageObject, компоненты, шаги, отчётность Allure со скриншотами.",
+  "gradeTarget": "Middle",
+  "weekLabel": "Неделя 18",
+  "hours": 8,
+  "tasks": []
+}

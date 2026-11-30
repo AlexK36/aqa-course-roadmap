@@ -1,0 +1,11 @@
+{
+  "id": "m21-docker",
+  "order": 21,
+  "block": "Infra",
+  "title": "Docker: Dockerfile, compose, тесты в контейнере",
+  "goal": "Воспроизводимое окружение тестов: образы, слои, multi-stage build, compose для стенда.",
+  "gradeTarget": "Middle",
+  "weekLabel": "Неделя 21",
+  "hours": 7,
+  "tasks": []
+}

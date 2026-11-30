@@ -1,0 +1,11 @@
+{
+  "id": "m23-microservices-k8s",
+  "order": 23,
+  "block": "Advanced",
+  "title": "Микросервисы, Kubernetes/OpenShift, кэш",
+  "goal": "Понимать, где живёт сервис и почему тест упал именно там: Spring Cloud, Kubernetes, OpenShift, кэш.",
+  "gradeTarget": "Middle+",
+  "weekLabel": "Неделя 23",
+  "hours": 7,
+  "tasks": []
+}

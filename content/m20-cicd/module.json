@@ -1,0 +1,11 @@
+{
+  "id": "m20-cicd",
+  "order": 20,
+  "block": "Infra",
+  "title": "CI/CD для автотестов: GitLab CI и Jenkins",
+  "goal": "Запускать тесты по расписанию и на каждый PR: пайплайны, артефакты, отчёты, секреты.",
+  "gradeTarget": "Middle",
+  "weekLabel": "Неделя 20",
+  "hours": 7,
+  "tasks": []
+}

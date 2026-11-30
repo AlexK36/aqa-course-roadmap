@@ -1,0 +1,358 @@
+{
+  "id": "m02-docs-defects",
+  "order": 2,
+  "block": "Foundations",
+  "title": "Тест-документация, дефекты и процессы",
+  "goal": "Вести тестовую документацию и дефекты так, как это делается в команде: чек-листы, тест-кейсы, тест-модель, баг-репорты, Jira и TMS.",
+  "gradeTarget": "Junior",
+  "weekLabel": "Неделя 2",
+  "hours": 6,
+  "tasks": [
+    {
+      "id": "m02-q1-bug-report-fields",
+      "kind": "question",
+      "title": "Обязательные поля баг-репорта",
+      "prompt": "Какие поля обязательны в баг-репорте, чтобы разработчик воспроизвёл дефект с первого раза?",
+      "options": [
+        {
+          "text": "Шаги воспроизведения, фактический и ожидаемый результат",
+          "correct": true
+        },
+        {
+          "text": "Окружение: версия, стенд, браузер, тестовые данные",
+          "correct": true
+        },
+        {
+          "text": "Предполагаемая причина дефекта в коде",
+          "correct": false
+        },
+        {
+          "text": "Оценка трудозатрат на исправление",
+          "correct": false
+        }
+      ],
+      "explanation": "Баг-репорт отвечает на вопросы «что сделать», «что получилось», «что должно было получиться» и «где». Предполагаемая причина и оценка — зона разработчика, их отсутствие не мешает воспроизвести."
+    },
+    {
+      "id": "m02-q2-severity-vs-priority",
+      "kind": "question",
+      "title": "Критичность и приоритет",
+      "prompt": "Чем severity (критичность) отличается от priority (приоритет)?",
+      "options": [
+        {
+          "text": "Severity — влияние дефекта на систему, priority — порядок исправления с точки зрения бизнеса",
+          "correct": true
+        },
+        {
+          "text": "Опечатка в названии банка на главной странице может иметь высокий приоритет при низкой критичности",
+          "correct": true
+        },
+        {
+          "text": "Это синонимы, разница только в терминологии разных трекеров",
+          "correct": false
+        },
+        {
+          "text": "Priority всегда вычисляется из severity по формуле",
+          "correct": false
+        }
+      ],
+      "explanation": "Критичность описывает техническое влияние, приоритет — срочность исправления. Опечатка в бренде технически безобидна (низкая критичность), но исправляется немедленно (высокий приоритет)."
+    },
+    {
+      "id": "m02-q3-defect-lifecycle",
+      "kind": "question",
+      "title": "Жизненный цикл дефекта",
+      "prompt": "Что происходит с дефектом в статусе Reopened?",
+      "options": [
+        {
+          "text": "Он возвращается в работу: исправление не подтвердилось при проверке",
+          "correct": true
+        },
+        {
+          "text": "Он считается закрытым окончательно",
+          "correct": false
+        },
+        {
+          "text": "Он переходит к тестировщику для повторной проверки после исправления",
+          "correct": true
+        },
+        {
+          "text": "Он удаляется из трекера как дубликат",
+          "correct": false
+        }
+      ],
+      "explanation": "Reopened — это дефект, который разработчик закрыл, но тестировщик воспроизвёл снова. Он снова идёт в работу, и цикл повторяется до подтверждённого исправления."
+    },
+    {
+      "id": "m02-q4-test-model-vs-checklist",
+      "kind": "question",
+      "title": "Тест-модель и чек-лист",
+      "prompt": "Чем тест-модель отличается от чек-листа?",
+      "options": [
+        {
+          "text": "Тест-модель описывает структуру проверок и связи между ними, чек-лист — плоский список проверок",
+          "correct": true
+        },
+        {
+          "text": "Чек-лист содержит только названия проверок без шагов",
+          "correct": true
+        },
+        {
+          "text": "Это одно и то же, просто разные названия в разных компаниях",
+          "correct": false
+        },
+        {
+          "text": "Чек-лист всегда подробнее тест-модели",
+          "correct": false
+        }
+      ],
+      "explanation": "Тест-модель — это модель предметной области, из которой выводятся проверки; она показывает, что и почему проверяется. Чек-лист — компактный список пунктов «проверить то-то» без детализации шагов."
+    },
+    {
+      "id": "m02-q5-requirements-analysis",
+      "kind": "question",
+      "title": "Анализ требований",
+      "prompt": "Требование: «Пользователь может перевести деньги на другой счёт». Что в нём отсутствует и требует уточнения до тестирования?",
+      "options": [
+        {
+          "text": "Ограничения по сумме и валюте перевода",
+          "correct": true
+        },
+        {
+          "text": "Поведение при недостатке средств и при заблокированном счёте",
+          "correct": true
+        },
+        {
+          "text": "Требования к лимитам, комиссиям и срокам зачисления",
+          "correct": true
+        },
+        {
+          "text": "Имя разработчика, который будет это делать",
+          "correct": false
+        }
+      ],
+      "explanation": "Требование описывает только счастливый путь. Валидация требований на полноту — обязанность QA до начала разработки, иначе дефекты проектирования попадут в код."
+    },
+    {
+      "id": "m02-s1-bug-report",
+      "kind": "small",
+      "title": "Практика: разбор баг-репорта",
+      "statement": "Дан баг-репорт: «Кнопка перевода не работает. Срочно почините.» Напишите класс BugReport, который валидирует полноту баг-репорта по обязательным полям, и метод, возвращающий список недостающих полей.",
+      "requirements": [
+        "Класс BugReport с конструктором (String steps, String actual, String expected, String environment)",
+        "Метод public List<String> missingFields() возвращает названия пустых или null полей в порядке: steps, actual, expected, environment",
+        "Метод public boolean isReproducible() возвращает true, только если все четыре поля заполнены непустыми строками",
+        "Используйте List и ArrayList, пустые строки считаются отсутствующими"
+      ],
+      "files": [
+        {
+          "name": "BugReport.java",
+          "content": "import java.util.ArrayList;\nimport java.util.List;\n\npublic class BugReport {\n\n    private final String steps;\n    private final String actual;\n    private final String expected;\n    private final String environment;\n\n    public BugReport(String steps, String actual, String expected, String environment) {\n        this.steps = steps;\n        this.actual = actual;\n        this.expected = expected;\n        this.environment = environment;\n    }\n\n    public List<String> missingFields() {\n        // TODO: верните список отсутствующих полей\n        return new ArrayList<>();\n    }\n\n    public boolean isReproducible() {\n        return missingFields().isEmpty();\n    }\n}\n"
+        }
+      ],
+      "visibleTests": [
+        {
+          "name": "BugReportVisibleTest.java",
+          "content": "import org.junit.jupiter.api.Test;\nimport static org.junit.jupiter.api.Assertions.*;\n\npublic class BugReportVisibleTest {\n\n    @Test\n    void completeReportIsReproducible() {\n        BugReport report = new BugReport(\"1. open\", \"error\", \"ok\", \"chrome\");\n        assertTrue(report.isReproducible());\n        assertTrue(report.missingFields().isEmpty());\n    }\n}\n"
+        }
+      ],
+      "tests": [
+        {
+          "filename": "BugReportHiddenTest.java",
+          "content": "import org.junit.jupiter.api.Test;\nimport java.util.List;\nimport static org.junit.jupiter.api.Assertions.*;\n\npublic class BugReportHiddenTest {\n\n    @Test\n    void emptyReportListsAllFields() {\n        BugReport report = new BugReport(null, \"\", null, \" \");\n        List<String> missing = report.missingFields();\n        assertEquals(4, missing.size());\n        assertEquals(\"steps\", missing.get(0));\n        assertEquals(\"actual\", missing.get(1));\n        assertEquals(\"expected\", missing.get(2));\n        assertEquals(\"environment\", missing.get(3));\n    }\n\n    @Test\n    void singleMissingField() {\n        BugReport report = new BugReport(\"1. open\", \"error\", \"ok\", null);\n        List<String> missing = report.missingFields();\n        assertEquals(1, missing.size());\n        assertEquals(\"environment\", missing.get(0));\n        assertFalse(report.isReproducible());\n    }\n\n    @Test\n    void orderIsStable() {\n        BugReport report = new BugReport(null, null, \"ok\", \"chrome\");\n        List<String> missing = report.missingFields();\n        assertEquals(\"steps\", missing.get(0));\n        assertEquals(\"actual\", missing.get(1));\n    }\n}\n"
+        }
+      ],
+      "solution": [
+        {
+          "name": "BugReport.java",
+          "content": "import java.util.ArrayList;\nimport java.util.List;\n\npublic class BugReport {\n\n    private final String steps;\n    private final String actual;\n    private final String expected;\n    private final String environment;\n\n    public BugReport(String steps, String actual, String expected, String environment) {\n        this.steps = steps;\n        this.actual = actual;\n        this.expected = expected;\n        this.environment = environment;\n    }\n\n    public List<String> missingFields() {\n        List<String> missing = new ArrayList<>();\n        addIfBlank(missing, \"steps\", steps);\n        addIfBlank(missing, \"actual\", actual);\n        addIfBlank(missing, \"expected\", expected);\n        addIfBlank(missing, \"environment\", environment);\n        return missing;\n    }\n\n    public boolean isReproducible() {\n        return missingFields().isEmpty();\n    }\n\n    private void addIfBlank(List<String> target, String name, String value) {\n        if (value == null || value.trim().isEmpty()) {\n            target.add(name);\n        }\n    }\n}\n"
+        }
+      ],
+      "hints": [
+        "Порядок полей фиксирован hidden-тестом: steps, actual, expected, environment",
+        "Строка из одних пробелов считается пустой — используйте trim()"
+      ],
+      "explanation": "Валидация полноты отчёта — та же техника классов эквивалентности: пустое, пробельное и заполненное значение. Порядок полей делает результат предсказуемым для UI."
+    },
+    {
+      "id": "m02-s2-severity-matrix",
+      "kind": "small",
+      "title": "Практика: расчёт приоритета дефекта",
+      "statement": "Реализуйте правило приоритизации дефекта по критичности и влиянию на бизнес. Входные данные: severity (1 — блокер, 2 — критичный, 3 — minor) и affectedUsers (число затронутых пользователей). Правила: severity 1 всегда приоритет P1. Severity 2 при affectedUsers >= 1000 — P2, иначе P3. Severity 3 — P3 при affectedUsers >= 100, иначе P4.",
+      "requirements": [
+        "Класс DefectPriority, метод public static String priority(int severity, long affectedUsers)",
+        "Возвращайте строки \"P1\", \"P2\", \"P3\", \"P4\"",
+        "Границы включительно: 1000 относится к «>= 1000», 100 к «>= 100»",
+        "Невалидный severity (меньше 1 или больше 3) — вернуть \"P4\""
+      ],
+      "files": [
+        {
+          "name": "DefectPriority.java",
+          "content": "public class DefectPriority {\n\n    public static String priority(int severity, long affectedUsers) {\n        // TODO: реализуйте правило приоритизации\n        return \"P4\";\n    }\n}\n"
+        }
+      ],
+      "visibleTests": [
+        {
+          "name": "DefectPriorityVisibleTest.java",
+          "content": "import org.junit.jupiter.api.Test;\nimport static org.junit.jupiter.api.Assertions.*;\n\npublic class DefectPriorityVisibleTest {\n\n    @Test\n    void blockerIsAlwaysP1() {\n        assertEquals(\"P1\", DefectPriority.priority(1, 0));\n    }\n}\n"
+        }
+      ],
+      "tests": [
+        {
+          "filename": "DefectPriorityHiddenTest.java",
+          "content": "import org.junit.jupiter.api.Test;\nimport static org.junit.jupiter.api.Assertions.*;\n\npublic class DefectPriorityHiddenTest {\n\n    @Test\n    void blockerAlwaysP1() {\n        assertEquals(\"P1\", DefectPriority.priority(1, 0));\n        assertEquals(\"P1\", DefectPriority.priority(1, 999_999));\n    }\n\n    @Test\n    void criticalBoundary() {\n        assertEquals(\"P2\", DefectPriority.priority(2, 1000));\n        assertEquals(\"P3\", DefectPriority.priority(2, 999));\n    }\n\n    @Test\n    void minorBoundary() {\n        assertEquals(\"P3\", DefectPriority.priority(3, 100));\n        assertEquals(\"P4\", DefectPriority.priority(3, 99));\n    }\n\n    @Test\n    void invalidSeverityFallsBackToP4() {\n        assertEquals(\"P4\", DefectPriority.priority(0, 5000));\n        assertEquals(\"P4\", DefectPriority.priority(9, 5000));\n    }\n}\n"
+        }
+      ],
+      "solution": [
+        {
+          "name": "DefectPriority.java",
+          "content": "public class DefectPriority {\n\n    private static final long CRITICAL_USERS = 1000L;\n    private static final long MINOR_USERS = 100L;\n\n    public static String priority(int severity, long affectedUsers) {\n        if (severity == 1) {\n            return \"P1\";\n        }\n        if (severity == 2) {\n            return affectedUsers >= CRITICAL_USERS ? \"P2\" : \"P3\";\n        }\n        if (severity == 3) {\n            return affectedUsers >= MINOR_USERS ? \"P3\" : \"P4\";\n        }\n        return \"P4\";\n    }\n}\n"
+        }
+      ],
+      "hints": [
+        "Вынесите пороги в константы: они же понадобятся в тестах",
+        "Невалидный severity — отдельная ветка, не «по умолчанию внутри валидного»"
+      ],
+      "explanation": "Приоритизация — это таблица принятия решений, где одно из условий (severity 1) перекрывает все остальные. Порядок проверок — часть контракта."
+    },
+    {
+      "id": "m02-s3-checklist-progress",
+      "kind": "small",
+      "title": "Практика: прогресс по чек-листу",
+      "statement": "Чек-лист состоит из пунктов со статусом. Реализуйте расчёт прогресса прохождения чек-листа в процентах с учётом того, что заблокированные пункты не входят в знаменатель.",
+      "requirements": [
+        "Класс ChecklistItem с полями title (String) и status (String: \"PASSED\", \"FAILED\", \"SKIPPED\", \"BLOCKED\")",
+        "Класс Checklist, принимающий List<ChecklistItem>",
+        "Метод passRate() возвращает процент пройденных (PASSED) от общего числа пунктов, КРОМЕ BLOCKED, округлённый вниз до целого; если пунктов к выполнению нет — вернуть 0",
+        "Метод failedTitles() возвращает список title со статусом FAILED"
+      ],
+      "files": [
+        {
+          "name": "ChecklistItem.java",
+          "content": "public class ChecklistItem {\n\n    private final String title;\n    private final String status;\n\n    public ChecklistItem(String title, String status) {\n        this.title = title;\n        this.status = status;\n    }\n\n    public String getTitle() {\n        return title;\n    }\n\n    public String getStatus() {\n        return status;\n    }\n}\n"
+        },
+        {
+          "name": "Checklist.java",
+          "content": "import java.util.ArrayList;\nimport java.util.List;\n\npublic class Checklist {\n\n    private final List<ChecklistItem> items;\n\n    public Checklist(List<ChecklistItem> items) {\n        this.items = items;\n    }\n\n    public int passRate() {\n        // TODO: посчитайте процент PASSED среди не-BLOCKED\n        return 0;\n    }\n\n    public List<String> failedTitles() {\n        // TODO: верните названия упавших пунктов\n        return new ArrayList<>();\n    }\n}\n"
+        }
+      ],
+      "visibleTests": [
+        {
+          "name": "ChecklistVisibleTest.java",
+          "content": "import org.junit.jupiter.api.Test;\nimport java.util.List;\nimport static org.junit.jupiter.api.Assertions.*;\n\npublic class ChecklistVisibleTest {\n\n    @Test\n    void allPassedIsHundred() {\n        Checklist list = new Checklist(List.of(\n            new ChecklistItem(\"a\", \"PASSED\"),\n            new ChecklistItem(\"b\", \"PASSED\")));\n        assertEquals(100, list.passRate());\n    }\n}\n"
+        }
+      ],
+      "tests": [
+        {
+          "filename": "ChecklistHiddenTest.java",
+          "content": "import org.junit.jupiter.api.Test;\nimport java.util.List;\nimport static org.junit.jupiter.api.Assertions.*;\n\npublic class ChecklistHiddenTest {\n\n    @Test\n    void blockedIsExcludedFromDenominator() {\n        Checklist list = new Checklist(List.of(\n            new ChecklistItem(\"a\", \"PASSED\"),\n            new ChecklistItem(\"b\", \"FAILED\"),\n            new ChecklistItem(\"c\", \"BLOCKED\")));\n        assertEquals(50, list.passRate());\n    }\n\n    @Test\n    void allBlockedIsZero() {\n        Checklist list = new Checklist(List.of(new ChecklistItem(\"a\", \"BLOCKED\")));\n        assertEquals(0, list.passRate());\n    }\n\n    @Test\n    void emptyListIsZero() {\n        assertEquals(0, new Checklist(List.of()).passRate());\n    }\n\n    @Test\n    void failedTitlesReported() {\n        Checklist list = new Checklist(List.of(\n            new ChecklistItem(\"login\", \"FAILED\"),\n            new ChecklistItem(\"logout\", \"PASSED\"),\n            new ChecklistItem(\"transfer\", \"FAILED\")));\n        assertEquals(List.of(\"login\", \"transfer\"), list.failedTitles());\n    }\n}\n"
+        }
+      ],
+      "solution": [
+        {
+          "name": "Checklist.java",
+          "content": "import java.util.ArrayList;\nimport java.util.List;\n\npublic class Checklist {\n\n    private final List<ChecklistItem> items;\n\n    public Checklist(List<ChecklistItem> items) {\n        this.items = items;\n    }\n\n    public int passRate() {\n        int considered = 0;\n        int passed = 0;\n        for (ChecklistItem item : items) {\n            if (\"BLOCKED\".equals(item.getStatus())) {\n                continue;\n            }\n            considered++;\n            if (\"PASSED\".equals(item.getStatus())) {\n                passed++;\n            }\n        }\n        if (considered == 0) {\n            return 0;\n        }\n        return (int) ((long) passed * 100 / considered);\n    }\n\n    public List<String> failedTitles() {\n        List<String> titles = new ArrayList<>();\n        for (ChecklistItem item : items) {\n            if (\"FAILED\".equals(item.getStatus())) {\n                titles.add(item.getTitle());\n            }\n        }\n        return titles;\n    }\n}\n"
+        }
+      ],
+      "hints": [
+        "BLOCKED исключается и из числителя, и из знаменателя",
+        "Деление на ноль — отдельный случай: пустой список и список из одних BLOCKED"
+      ],
+      "explanation": "Процент прохождения — это метрика, и метрика не должна врать. Исключение заблокированных пунктов — именно то, что отличает честный прогресс от «покрасим всё зелёным»."
+    },
+    {
+      "id": "m02-s4-test-case-model",
+      "kind": "small",
+      "title": "Практика: модель тест-кейса",
+      "statement": "Реализуйте модель тест-кейса с валидацией: тест-кейс обязан иметь непустые название, шаги и ожидаемый результат, а также уникальный идентификатор в рамках набора. Напишите метод, который находит дубликаты идентификаторов.",
+      "requirements": [
+        "Класс TestCase с полями id, title, steps, expected",
+        "Класс TestCaseSet, принимающий List<TestCase>",
+        "Метод invalidCases() возвращает список id тест-кейсов с пустым title, steps или expected",
+        "Метод duplicateIds() возвращает отсортированный список id, встречающихся более одного раза"
+      ],
+      "files": [
+        {
+          "name": "TestCase.java",
+          "content": "public class TestCase {\n\n    private final String id;\n    private final String title;\n    private final String steps;\n    private final String expected;\n\n    public TestCase(String id, String title, String steps, String expected) {\n        this.id = id;\n        this.title = title;\n        this.steps = steps;\n        this.expected = expected;\n    }\n\n    public String getId() {\n        return id;\n    }\n\n    public String getTitle() {\n        return title;\n    }\n\n    public String getSteps() {\n        return steps;\n    }\n\n    public String getExpected() {\n        return expected;\n    }\n}\n"
+        },
+        {
+          "name": "TestCaseSet.java",
+          "content": "import java.util.ArrayList;\nimport java.util.List;\n\npublic class TestCaseSet {\n\n    private final List<TestCase> cases;\n\n    public TestCaseSet(List<TestCase> cases) {\n        this.cases = cases;\n    }\n\n    public List<String> invalidCases() {\n        // TODO\n        return new ArrayList<>();\n    }\n\n    public List<String> duplicateIds() {\n        // TODO\n        return new ArrayList<>();\n    }\n}\n"
+        }
+      ],
+      "visibleTests": [
+        {
+          "name": "TestCaseSetVisibleTest.java",
+          "content": "import org.junit.jupiter.api.Test;\nimport java.util.List;\nimport static org.junit.jupiter.api.Assertions.*;\n\npublic class TestCaseSetVisibleTest {\n\n    @Test\n    void completeCaseIsValid() {\n        TestCaseSet set = new TestCaseSet(List.of(\n            new TestCase(\"TC-1\", \"login\", \"1. open\", \"logged in\")));\n        assertTrue(set.invalidCases().isEmpty());\n    }\n}\n"
+        }
+      ],
+      "tests": [
+        {
+          "filename": "TestCaseSetHiddenTest.java",
+          "content": "import org.junit.jupiter.api.Test;\nimport java.util.List;\nimport static org.junit.jupiter.api.Assertions.*;\n\npublic class TestCaseSetHiddenTest {\n\n    @Test\n    void blankFieldsAreInvalid() {\n        TestCaseSet set = new TestCaseSet(List.of(\n            new TestCase(\"TC-1\", \"\", \"1. open\", \"ok\"),\n            new TestCase(\"TC-2\", \"title\", \"   \", \"ok\"),\n            new TestCase(\"TC-3\", \"title\", \"1. open\", null)));\n        assertEquals(List.of(\"TC-1\", \"TC-2\", \"TC-3\"), set.invalidCases());\n    }\n\n    @Test\n    void duplicatesAreSorted() {\n        TestCaseSet set = new TestCaseSet(List.of(\n            new TestCase(\"TC-9\", \"a\", \"s\", \"e\"),\n            new TestCase(\"TC-2\", \"b\", \"s\", \"e\"),\n            new TestCase(\"TC-9\", \"c\", \"s\", \"e\"),\n            new TestCase(\"TC-2\", \"d\", \"s\", \"e\")));\n        assertEquals(List.of(\"TC-2\", \"TC-9\"), set.duplicateIds());\n    }\n\n    @Test\n    void noDuplicatesIsEmpty() {\n        TestCaseSet set = new TestCaseSet(List.of(\n            new TestCase(\"TC-1\", \"a\", \"s\", \"e\"),\n            new TestCase(\"TC-2\", \"b\", \"s\", \"e\")));\n        assertTrue(set.duplicateIds().isEmpty());\n    }\n}\n"
+        }
+      ],
+      "solution": [
+        {
+          "name": "TestCaseSet.java",
+          "content": "import java.util.ArrayList;\nimport java.util.Collections;\nimport java.util.HashMap;\nimport java.util.List;\nimport java.util.Map;\n\npublic class TestCaseSet {\n\n    private final List<TestCase> cases;\n\n    public TestCaseSet(List<TestCase> cases) {\n        this.cases = cases;\n    }\n\n    public List<String> invalidCases() {\n        List<String> invalid = new ArrayList<>();\n        for (TestCase testCase : cases) {\n            if (isBlank(testCase.getTitle()) || isBlank(testCase.getSteps()) || isBlank(testCase.getExpected())) {\n                invalid.add(testCase.getId());\n            }\n        }\n        return invalid;\n    }\n\n    public List<String> duplicateIds() {\n        Map<String, Integer> counts = new HashMap<>();\n        for (TestCase testCase : cases) {\n            counts.merge(testCase.getId(), 1, Integer::sum);\n        }\n        List<String> duplicates = new ArrayList<>();\n        for (Map.Entry<String, Integer> entry : counts.entrySet()) {\n            if (entry.getValue() > 1) {\n                duplicates.add(entry.getKey());\n            }\n        }\n        Collections.sort(duplicates);\n        return duplicates;\n    }\n\n    private boolean isBlank(String value) {\n        return value == null || value.trim().isEmpty();\n    }\n}\n"
+        }
+      ],
+      "hints": [
+        "Для подсчёта дубликатов удобен Map.merge с Integer::sum",
+        "Сортировка результата — часть контракта, иначе hidden-тест упадёт на порядке"
+      ],
+      "explanation": "Модель тест-кейсов — это первый шаг от ручного чек-листа к управляемой тестовой модели. Валидация и поиск дубликатов — те проверки, которые в реальных TMS делают за вас."
+    },
+    {
+      "id": "m02-b1-defect-triage",
+      "kind": "big",
+      "title": "Большая задача: триаж дефектов",
+      "statement": "Реализуйте систему триажа дефектов: из списка дефектов нужно уметь отбирать те, что идут в текущий релиз, считать нагрузку по компонентам и выдавать отчёт.\n\nПравила:\n- Дефект блокирующий (severity 1) всегда идёт в релиз.\n- Дефект с severity 2 идёт в релиз, если затронуто не меньше 500 пользователей.\n- Дефект с severity 3 идёт в релиз только если он регрессионный (regression = true).\n- Дефект со статусом \"DUPLICATE\" или \"WONTFIX\" не идёт в релиз никогда, даже если блокирующий.\n\nДополнительно нужен отчёт: сколько дефектов в релизе по каждому компоненту, и список id дефектов, идущих в релиз, в порядке убывания severity, затем по возрастанию id.",
+      "requirements": [
+        "Класс Defect с полями id (String), component (String), severity (int), affectedUsers (long), regression (boolean), status (String)",
+        "Класс DefectTriage с методом releaseDefects(List<Defect>) -> List<Defect>",
+        "Порядок результата: по возрастанию severity, при равенстве — по возрастанию id (лексикографически)",
+        "Метод componentLoad(List<Defect>) -> Map<String, Integer> с числом дефектов в релизе по компонентам",
+        "Метод releaseCount(List<Defect>) -> int",
+        "Статусы DUPLICATE и WONTFIX исключаются первыми, до остальных правил",
+        "Запрещены System.out, Thread.sleep, wildcard-импорты"
+      ],
+      "files": [
+        {
+          "name": "Defect.java",
+          "content": "public class Defect {\n\n    private final String id;\n    private final String component;\n    private final int severity;\n    private final long affectedUsers;\n    private final boolean regression;\n    private final String status;\n\n    public Defect(String id, String component, int severity, long affectedUsers, boolean regression, String status) {\n        this.id = id;\n        this.component = component;\n        this.severity = severity;\n        this.affectedUsers = affectedUsers;\n        this.regression = regression;\n        this.status = status;\n    }\n\n    public String getId() {\n        return id;\n    }\n\n    public String getComponent() {\n        return component;\n    }\n\n    public int getSeverity() {\n        return severity;\n    }\n\n    public long getAffectedUsers() {\n        return affectedUsers;\n    }\n\n    public boolean isRegression() {\n        return regression;\n    }\n\n    public String getStatus() {\n        return status;\n    }\n}\n"
+        },
+        {
+          "name": "DefectTriage.java",
+          "content": "import java.util.ArrayList;\nimport java.util.HashMap;\nimport java.util.List;\nimport java.util.Map;\n\npublic class DefectTriage {\n\n    public List<Defect> releaseDefects(List<Defect> defects) {\n        // TODO: отберите дефекты в релиз и отсортируйте\n        return new ArrayList<>();\n    }\n\n    public Map<String, Integer> componentLoad(List<Defect> defects) {\n        // TODO: посчитайте нагрузку по компонентам\n        return new HashMap<>();\n    }\n\n    public int releaseCount(List<Defect> defects) {\n        return releaseDefects(defects).size();\n    }\n}\n"
+        }
+      ],
+      "visibleTests": [
+        {
+          "name": "DefectTriageVisibleTest.java",
+          "content": "import org.junit.jupiter.api.Test;\nimport java.util.List;\nimport static org.junit.jupiter.api.Assertions.*;\n\npublic class DefectTriageVisibleTest {\n\n    @Test\n    void blockerGoesToRelease() {\n        DefectTriage triage = new DefectTriage();\n        List<Defect> defects = List.of(new Defect(\"D-1\", \"payments\", 1, 0, false, \"OPEN\"));\n        assertEquals(1, triage.releaseDefects(defects).size());\n    }\n}\n"
+        }
+      ],
+      "tests": [
+        {
+          "filename": "DefectTriageHiddenTest.java",
+          "content": "import org.junit.jupiter.api.Test;\nimport java.util.List;\nimport java.util.Map;\nimport static org.junit.jupiter.api.Assertions.*;\n\npublic class DefectTriageHiddenTest {\n\n    private DefectTriage triage = new DefectTriage();\n\n    @Test\n    void severityTwoNeedsEnoughUsers() {\n        List<Defect> defects = List.of(\n            new Defect(\"D-1\", \"payments\", 2, 499, false, \"OPEN\"),\n            new Defect(\"D-2\", \"payments\", 2, 500, false, \"OPEN\"));\n        List<Defect> release = triage.releaseDefects(defects);\n        assertEquals(1, release.size());\n        assertEquals(\"D-2\", release.get(0).getId());\n    }\n\n    @Test\n    void severityThreeNeedsRegression() {\n        List<Defect> defects = List.of(\n            new Defect(\"D-1\", \"cards\", 3, 100_000, false, \"OPEN\"),\n            new Defect(\"D-2\", \"cards\", 3, 0, true, \"OPEN\"));\n        List<Defect> release = triage.releaseDefects(defects);\n        assertEquals(1, release.size());\n        assertEquals(\"D-2\", release.get(0).getId());\n    }\n\n    @Test\n    void duplicateAndWontfixNeverRelease() {\n        List<Defect> defects = List.of(\n            new Defect(\"D-1\", \"core\", 1, 0, false, \"DUPLICATE\"),\n            new Defect(\"D-2\", \"core\", 1, 0, false, \"WONTFIX\"),\n            new Defect(\"D-3\", \"core\", 1, 0, false, \"OPEN\"));\n        List<Defect> release = triage.releaseDefects(defects);\n        assertEquals(1, release.size());\n        assertEquals(\"D-3\", release.get(0).getId());\n    }\n\n    @Test\n    void sortedBySeverityThenId() {\n        List<Defect> defects = List.of(\n            new Defect(\"D-9\", \"a\", 3, 0, true, \"OPEN\"),\n            new Defect(\"D-2\", \"a\", 1, 0, false, \"OPEN\"),\n            new Defect(\"D-5\", \"a\", 1, 0, false, \"OPEN\"));\n        List<Defect> release = triage.releaseDefects(defects);\n        assertEquals(\"D-2\", release.get(0).getId());\n        assertEquals(\"D-5\", release.get(1).getId());\n        assertEquals(\"D-9\", release.get(2).getId());\n    }\n\n    @Test\n    void componentLoadCountsReleaseOnly() {\n        List<Defect> defects = List.of(\n            new Defect(\"D-1\", \"payments\", 1, 0, false, \"OPEN\"),\n            new Defect(\"D-2\", \"payments\", 3, 0, false, \"OPEN\"),\n            new Defect(\"D-3\", \"cards\", 2, 5000, false, \"OPEN\"));\n        Map<String, Integer> load = triage.componentLoad(defects);\n        assertEquals(1, load.get(\"payments\"));\n        assertEquals(1, load.get(\"cards\"));\n    }\n\n    @Test\n    void emptyInputIsEmpty() {\n        assertTrue(triage.releaseDefects(List.of()).isEmpty());\n        assertTrue(triage.componentLoad(List.of()).isEmpty());\n        assertEquals(0, triage.releaseCount(List.of()));\n    }\n}\n"
+        }
+      ],
+      "solution": [
+        {
+          "name": "DefectTriage.java",
+          "content": "import java.util.ArrayList;\nimport java.util.Comparator;\nimport java.util.HashMap;\nimport java.util.List;\nimport java.util.Map;\n\npublic class DefectTriage {\n\n    private static final long SEVERITY_TWO_USERS = 500L;\n\n    public List<Defect> releaseDefects(List<Defect> defects) {\n        List<Defect> release = new ArrayList<>();\n        for (Defect defect : defects) {\n            if (goesToRelease(defect)) {\n                release.add(defect);\n            }\n        }\n        release.sort(Comparator.comparingInt(Defect::getSeverity).thenComparing(Defect::getId));\n        return release;\n    }\n\n    public Map<String, Integer> componentLoad(List<Defect> defects) {\n        Map<String, Integer> load = new HashMap<>();\n        for (Defect defect : releaseDefects(defects)) {\n            load.merge(defect.getComponent(), 1, Integer::sum);\n        }\n        return load;\n    }\n\n    public int releaseCount(List<Defect> defects) {\n        return releaseDefects(defects).size();\n    }\n\n    private boolean goesToRelease(Defect defect) {\n        if (\"DUPLICATE\".equals(defect.getStatus()) || \"WONTFIX\".equals(defect.getStatus())) {\n            return false;\n        }\n        if (defect.getSeverity() == 1) {\n            return true;\n        }\n        if (defect.getSeverity() == 2) {\n            return defect.getAffectedUsers() >= SEVERITY_TWO_USERS;\n        }\n        if (defect.getSeverity() == 3) {\n            return defect.isRegression();\n        }\n        return false;\n    }\n}\n"
+        }
+      ],
+      "hints": [
+        "Исключение DUPLICATE/WONTFIX применяется первым — иначе блокирующий дубликат попадёт в релиз",
+        "Comparator.comparingInt(...).thenComparing(...) даёт ровно нужный порядок",
+        "componentLoad должен считать только дефекты релиза, а не все подряд"
+      ],
+      "explanation": "Триаж — это композиция: фильтрация по нескольким правилам, приоритет правил, сортировка и агрегация. Ровно так выглядит реальный код в тестовых утилитах, и ровно это спрашивают на техническом собеседовании в части «алгоритмы в тестовом проекте»."
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "id": "m14-soap-java",
+  "order": 14,
+  "block": "API",
+  "title": "SOAP-тестирование на Java",
+  "goal": "Не пасовать перед legacy-сервисами: WSDL, SOAP-конверт, неймспейсы, вызов из Java.",
+  "gradeTarget": "Middle",
+  "weekLabel": "Неделя 14",
+  "hours": 6,
+  "tasks": []
+}

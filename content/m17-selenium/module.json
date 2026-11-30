@@ -1,0 +1,11 @@
+{
+  "id": "m17-selenium",
+  "order": 17,
+  "block": "UI",
+  "title": "Selenium WebDriver: локаторы и ожидания",
+  "goal": "Писать стабильные UI-тесты: CSS и XPath, явные ожидания, формы, iframe, вкладки.",
+  "gradeTarget": "Junior+",
+  "weekLabel": "Неделя 17",
+  "hours": 8,
+  "tasks": []
+}

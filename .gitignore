@@ -1,0 +1,28 @@
+# Local toolchain (downloaded by npm run bootstrap, never committed)
+.tools/
+.npm-cache/
+node_modules/
+
+# Runtime state
+data/
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+tmp/
+runs/
+
+# Static export output
+dist-site/
+
+# Secrets and local overrides
+.env
+.env.local
+*.local.json
+
+# OS / editor noise
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp

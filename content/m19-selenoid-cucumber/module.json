@@ -1,0 +1,11 @@
+{
+  "id": "m19-selenoid-cucumber",
+  "order": 19,
+  "block": "UI",
+  "title": "Кросс-браузерность, Selenoid, Cucumber",
+  "goal": "Запускать UI-тесты параллельно в нескольких браузерах и описывать сценарии в BDD-стиле.",
+  "gradeTarget": "Middle",
+  "weekLabel": "Неделя 19",
+  "hours": 7,
+  "tasks": []
+}

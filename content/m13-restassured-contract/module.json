@@ -1,0 +1,11 @@
+{
+  "id": "m13-restassured-contract",
+  "order": 13,
+  "block": "API",
+  "title": "RestAssured: матчеры, JSON Schema, авторизация",
+  "goal": "Проверять контракт API, а не только код ответа: матчеры, схемы, извлечение значений, токены.",
+  "gradeTarget": "Middle",
+  "weekLabel": "Неделя 13",
+  "hours": 7,
+  "tasks": []
+}

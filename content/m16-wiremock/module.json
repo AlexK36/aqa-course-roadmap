@@ -1,0 +1,11 @@
+{
+  "id": "m16-wiremock",
+  "order": 16,
+  "block": "API",
+  "title": "Wiremock: стабы, моки, прокси",
+  "goal": "Тестировать без зависимости от чужих сервисов: стабы, response templating, проверка вызовов.",
+  "gradeTarget": "Middle",
+  "weekLabel": "Неделя 16",
+  "hours": 6,
+  "tasks": []
+}

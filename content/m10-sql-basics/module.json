@@ -1,0 +1,11 @@
+{
+  "id": "m10-sql-basics",
+  "order": 10,
+  "block": "Data",
+  "title": "SQL: SELECT, JOIN, агрегаты, подзапросы",
+  "goal": "Писать запросы, которыми проверяют данные после вызова API.",
+  "gradeTarget": "Junior+",
+  "weekLabel": "Неделя 10",
+  "hours": 7,
+  "tasks": []
+}

@@ -1,0 +1,11 @@
+{
+  "id": "m22-kafka-rabbit",
+  "order": 22,
+  "block": "Infra",
+  "title": "Kafka и RabbitMQ: асинхронные сценарии",
+  "goal": "Проверять то, что происходит после ответа 200: топики, очереди, ожидание обработки, идемпотентность.",
+  "gradeTarget": "Middle",
+  "weekLabel": "Неделя 22",
+  "hours": 8,
+  "tasks": []
+}

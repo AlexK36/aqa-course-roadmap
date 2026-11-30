@@ -1,0 +1,354 @@
+{
+  "id": "m04-git-branches",
+  "order": 4,
+  "block": "Foundations",
+  "title": "Git, ветки, PR, Bitbucket",
+  "goal": "Работать в команде через git: ветвление, merge и rebase, разрешение конфликтов, пул-реквесты и ревью.",
+  "gradeTarget": "Junior",
+  "weekLabel": "Неделя 4",
+  "hours": 6,
+  "tasks": [
+    {
+      "id": "m04-q1-merge-vs-rebase",
+      "kind": "question",
+      "title": "merge и rebase",
+      "prompt": "В чём ключевое различие merge и rebase?",
+      "options": [
+        {
+          "text": "merge сохраняет историю ветвления, rebase переносит коммиты и делает историю линейной",
+          "correct": true
+        },
+        {
+          "text": "rebase нельзя применять к ветке, которую уже забрали другие разработчики",
+          "correct": true
+        },
+        {
+          "text": "rebase сохраняет исходные хеши коммитов",
+          "correct": false
+        },
+        {
+          "text": "merge всегда безопаснее для общей ветки, чем rebase",
+          "correct": true
+        }
+      ],
+      "explanation": "rebase переписывает коммиты: их хеши меняются. Если ветку уже забрали коллеги, переписывание сломает им историю. Для общей ветки безопасен merge, а для отмены опубликованного — revert."
+    },
+    {
+      "id": "m04-q2-reset-vs-revert",
+      "kind": "question",
+      "title": "reset и revert",
+      "prompt": "Коммит с дефектом уже в main, его забрали пять разработчиков. Как корректно отменить его?",
+      "options": [
+        {
+          "text": "git revert <sha> — создаст обратный коммит, история останется общей",
+          "correct": true
+        },
+        {
+          "text": "git reset --hard HEAD~1 и force-push в main",
+          "correct": false
+        },
+        {
+          "text": "git rebase -i и удалить коммит из истории",
+          "correct": false
+        },
+        {
+          "text": "Удалить ветку main и создать заново",
+          "correct": false
+        }
+      ],
+      "explanation": "Любой вариант, переписывающий общую историю, сломает локальные копии у всех, кто уже сделал pull. revert добавляет новый коммит, отменяющий изменения, и безопасен для общей ветки."
+    },
+    {
+      "id": "m04-q3-fetch-vs-pull",
+      "kind": "question",
+      "title": "fetch и pull",
+      "prompt": "Чем git fetch отличается от git pull?",
+      "options": [
+        {
+          "text": "fetch обновляет удалённые ссылки, не меняя рабочую ветку",
+          "correct": true
+        },
+        {
+          "text": "pull — это fetch плюс merge или rebase",
+          "correct": true
+        },
+        {
+          "text": "fetch автоматически сливает изменения в текущую ветку",
+          "correct": false
+        },
+        {
+          "text": "pull работает только с main",
+          "correct": false
+        }
+      ],
+      "explanation": "fetch безопасен: он только скачивает объекты и обновляет origin/*. pull сразу применяет изменения к вашей ветке через merge или rebase, поэтому может привести к конфликтам."
+    },
+    {
+      "id": "m04-q4-conflict-resolution",
+      "kind": "question",
+      "title": "Разрешение конфликта",
+      "prompt": "При rebase конфликт возник на втором из пяти коммитов. Что нужно сделать после ручного исправления файла?",
+      "options": [
+        {
+          "text": "git add <файл> и git rebase --continue",
+          "correct": true
+        },
+        {
+          "text": "git commit -m \"fix conflict\"",
+          "correct": false
+        },
+        {
+          "text": "git rebase --abort и начать заново",
+          "correct": false
+        },
+        {
+          "text": "git push --force",
+          "correct": false
+        }
+      ],
+      "explanation": "Во время rebase вы не создаёте новый коммит вручную: после git add нужно продолжить процесс через git rebase --continue, и git применит исправление к переносимому коммиту."
+    },
+    {
+      "id": "m04-q5-what-is-branch",
+      "kind": "question",
+      "title": "Что такое ветка",
+      "prompt": "Что физически представляет собой ветка в git?",
+      "options": [
+        {
+          "text": "Указатель на коммит, который перемещается при новом коммите",
+          "correct": true
+        },
+        {
+          "text": "Копию всех файлов проекта на момент создания",
+          "correct": false
+        },
+        {
+          "text": "Отдельную директорию в репозитории",
+          "correct": false
+        },
+        {
+          "text": "Список изменённых файлов",
+          "correct": false
+        }
+      ],
+      "explanation": "Ветка — это ссылка (ref) на коммит. Именно поэтому создание ветки мгновенно и не зависит от размера проекта, а «потерянный» коммит можно найти через reflog, пока на него есть ссылка."
+    },
+    {
+      "id": "m04-s1-porcelain-parser",
+      "kind": "small",
+      "title": "Практика: парсер git status",
+      "statement": "Реализуйте разбор вывода `git status --porcelain`. Каждая строка имеет вид `XY path`, где X — состояние индекса, Y — состояние рабочей директории, а между статусом и путём ровно один пробел.",
+      "requirements": [
+        "Класс GitStatusParser",
+        "Метод public static List<String> modifiedPaths(String porcelainOutput) — пути, где X или Y равен 'M'",
+        "Метод public static List<String> untrackedPaths(String porcelainOutput) — пути со статусом '??'",
+        "Метод public static List<String> stagedPaths(String porcelainOutput) — пути, где X не равен ' ' и не равен '?'",
+        "Порядок путей — как в исходном выводе, дубликаты не повторяются"
+      ],
+      "files": [
+        {
+          "name": "GitStatusParser.java",
+          "content": "import java.util.ArrayList;\nimport java.util.List;\n\npublic class GitStatusParser {\n\n    public static List<String> modifiedPaths(String porcelainOutput) {\n        // TODO\n        return new ArrayList<>();\n    }\n\n    public static List<String> untrackedPaths(String porcelainOutput) {\n        // TODO\n        return new ArrayList<>();\n    }\n\n    public static List<String> stagedPaths(String porcelainOutput) {\n        // TODO\n        return new ArrayList<>();\n    }\n}\n"
+        }
+      ],
+      "visibleTests": [
+        {
+          "name": "GitStatusParserVisibleTest.java",
+          "content": "import org.junit.jupiter.api.Test;\nimport static org.junit.jupiter.api.Assertions.*;\n\npublic class GitStatusParserVisibleTest {\n\n    @Test\n    void findsUntracked() {\n        assertEquals(java.util.List.of(\"new.java\"), GitStatusParser.untrackedPaths(\"?? new.java\\n\"));\n    }\n}\n"
+        }
+      ],
+      "tests": [
+        {
+          "filename": "GitStatusParserHiddenTest.java",
+          "content": "import org.junit.jupiter.api.Test;\nimport java.util.List;\nimport static org.junit.jupiter.api.Assertions.*;\n\npublic class GitStatusParserHiddenTest {\n\n    private static final String OUTPUT = \" M src/A.java\\nMM src/B.java\\nM  src/C.java\\n?? src/D.java\\nA  src/E.java\\n\";\n\n    @Test\n    void modifiedIncludesBothColumns() {\n        assertEquals(List.of(\"src/A.java\", \"src/B.java\", \"src/C.java\"), GitStatusParser.modifiedPaths(OUTPUT));\n    }\n\n    @Test\n    void untrackedOnly() {\n        assertEquals(List.of(\"src/D.java\"), GitStatusParser.untrackedPaths(OUTPUT));\n    }\n\n    @Test\n    void stagedExcludesUntrackedAndUnstaged() {\n        assertEquals(List.of(\"src/B.java\", \"src/C.java\", \"src/E.java\"), GitStatusParser.stagedPaths(OUTPUT));\n    }\n\n    @Test\n    void emptyOutputGivesEmptyLists() {\n        assertTrue(GitStatusParser.modifiedPaths(\"\").isEmpty());\n        assertTrue(GitStatusParser.untrackedPaths(\"\").isEmpty());\n        assertTrue(GitStatusParser.stagedPaths(\"\").isEmpty());\n    }\n}\n"
+        }
+      ],
+      "solution": [
+        {
+          "name": "GitStatusParser.java",
+          "content": "import java.util.ArrayList;\nimport java.util.LinkedHashSet;\nimport java.util.List;\nimport java.util.Set;\n\npublic class GitStatusParser {\n\n    public static List<String> modifiedPaths(String porcelainOutput) {\n        Set<String> paths = new LinkedHashSet<>();\n        for (String[] entry : entries(porcelainOutput)) {\n            String status = entry[0];\n            if (status.charAt(0) == 'M' || (status.length() > 1 && status.charAt(1) == 'M')) {\n                paths.add(entry[1]);\n            }\n        }\n        return new ArrayList<>(paths);\n    }\n\n    public static List<String> untrackedPaths(String porcelainOutput) {\n        Set<String> paths = new LinkedHashSet<>();\n        for (String[] entry : entries(porcelainOutput)) {\n            if (entry[0].startsWith(\"??\")) {\n                paths.add(entry[1]);\n            }\n        }\n        return new ArrayList<>(paths);\n    }\n\n    public static List<String> stagedPaths(String porcelainOutput) {\n        Set<String> paths = new LinkedHashSet<>();\n        for (String[] entry : entries(porcelainOutput)) {\n            char index = entry[0].charAt(0);\n            if (index != ' ' && index != '?') {\n                paths.add(entry[1]);\n            }\n        }\n        return new ArrayList<>(paths);\n    }\n\n    private static List<String[]> entries(String output) {\n        List<String[]> result = new ArrayList<>();\n        if (output == null || output.isBlank()) {\n            return result;\n        }\n        for (String line : output.split(\"\\\\n\")) {\n            if (line.length() < 4) {\n                continue;\n            }\n            result.add(new String[] { line.substring(0, 2), line.substring(3).trim() });\n        }\n        return result;\n    }\n}\n"
+        }
+      ],
+      "hints": [
+        "Статус занимает ровно две позиции, затем пробел и путь: используйте substring",
+        "LinkedHashSet сохраняет порядок первого появления и убирает дубликаты",
+        "В 'MM' изменены обе стороны: файл и в индексе, и в рабочей директории"
+      ],
+      "explanation": "Парсер porcelain-вывода — реальная задача: такие утилиты пишут, чтобы автоматически собирать список изменённых тестов для точечного прогона в CI."
+    },
+    {
+      "id": "m04-s2-branch-merge-planner",
+      "kind": "small",
+      "title": "Практика: планировщик слияния веток",
+      "statement": "Даны ветки с наборами изменённых файлов и базовая ветка. Определите, какие ветки можно смержить в базу без конфликта, а какие конфликтуют между собой (изменяют общий файл).",
+      "requirements": [
+        "Класс BranchMergePlanner с конструктором, принимающим Map<String, List<String>> (имя ветки -> изменённые файлы)",
+        "Метод public List<String> mergeableInto(String base) — имена веток, не пересекающихся по файлам с базой, в алфавитном порядке",
+        "Метод public List<String> conflictingPairs() — строки вида \"a+b\" для пар веток (a < b лексикографически), у которых есть общий файл, отсортированные",
+        "Сама базовая ветка из результатов исключается"
+      ],
+      "files": [
+        {
+          "name": "BranchMergePlanner.java",
+          "content": "import java.util.ArrayList;\nimport java.util.List;\nimport java.util.Map;\n\npublic class BranchMergePlanner {\n\n    private final Map<String, List<String>> branches;\n\n    public BranchMergePlanner(Map<String, List<String>> branches) {\n        this.branches = branches;\n    }\n\n    public List<String> mergeableInto(String base) {\n        // TODO\n        return new ArrayList<>();\n    }\n\n    public List<String> conflictingPairs() {\n        // TODO\n        return new ArrayList<>();\n    }\n}\n"
+        }
+      ],
+      "visibleTests": [
+        {
+          "name": "BranchMergePlannerVisibleTest.java",
+          "content": "import org.junit.jupiter.api.Test;\nimport java.util.List;\nimport java.util.Map;\nimport static org.junit.jupiter.api.Assertions.*;\n\npublic class BranchMergePlannerVisibleTest {\n\n    @Test\n    void disjointBranchIsMergeable() {\n        BranchMergePlanner planner = new BranchMergePlanner(Map.of(\n            \"main\", List.of(\"a.java\"),\n            \"feature/x\", List.of(\"b.java\")));\n        assertEquals(List.of(\"feature/x\"), planner.mergeableInto(\"main\"));\n    }\n}\n"
+        }
+      ],
+      "tests": [
+        {
+          "filename": "BranchMergePlannerHiddenTest.java",
+          "content": "import org.junit.jupiter.api.Test;\nimport java.util.List;\nimport java.util.Map;\nimport static org.junit.jupiter.api.Assertions.*;\n\npublic class BranchMergePlannerHiddenTest {\n\n    private BranchMergePlanner planner = new BranchMergePlanner(Map.of(\n        \"main\", List.of(\"a.java\", \"b.java\"),\n        \"feature/x\", List.of(\"c.java\"),\n        \"feature/y\", List.of(\"a.java\", \"c.java\"),\n        \"feature/z\", List.of(\"d.java\")));\n\n    @Test\n    void mergeableExcludesOverlappingAndBase() {\n        assertEquals(List.of(\"feature/x\", \"feature/z\"), planner.mergeableInto(\"main\"));\n    }\n\n    @Test\n    void conflictingPairsSorted() {\n        List<String> pairs = planner.conflictingPairs();\n        assertTrue(pairs.contains(\"feature/x+feature/y\"), pairs.toString());\n        assertTrue(pairs.contains(\"feature/y+main\"), pairs.toString());\n        assertEquals(pairs.stream().sorted().toList(), pairs);\n    }\n\n    @Test\n    void noConflictWhenFilesDiffer() {\n        BranchMergePlanner simple = new BranchMergePlanner(Map.of(\n            \"a\", List.of(\"1.java\"),\n            \"b\", List.of(\"2.java\")));\n        assertTrue(simple.conflictingPairs().isEmpty());\n    }\n}\n"
+        }
+      ],
+      "solution": [
+        {
+          "name": "BranchMergePlanner.java",
+          "content": "import java.util.ArrayList;\nimport java.util.Collections;\nimport java.util.HashSet;\nimport java.util.List;\nimport java.util.Map;\nimport java.util.Set;\nimport java.util.TreeMap;\n\npublic class BranchMergePlanner {\n\n    private final Map<String, List<String>> branches;\n\n    public BranchMergePlanner(Map<String, List<String>> branches) {\n        this.branches = new TreeMap<>(branches);\n    }\n\n    public List<String> mergeableInto(String base) {\n        Set<String> baseFiles = new HashSet<>(branches.getOrDefault(base, List.of()));\n        List<String> result = new ArrayList<>();\n        for (Map.Entry<String, List<String>> entry : branches.entrySet()) {\n            if (entry.getKey().equals(base)) {\n                continue;\n            }\n            boolean overlaps = false;\n            for (String file : entry.getValue()) {\n                if (baseFiles.contains(file)) {\n                    overlaps = true;\n                    break;\n                }\n            }\n            if (!overlaps) {\n                result.add(entry.getKey());\n            }\n        }\n        Collections.sort(result);\n        return result;\n    }\n\n    public List<String> conflictingPairs() {\n        List<String> names = new ArrayList<>(branches.keySet());\n        Collections.sort(names);\n        List<String> pairs = new ArrayList<>();\n        for (int i = 0; i < names.size(); i++) {\n            for (int j = i + 1; j < names.size(); j++) {\n                Set<String> left = new HashSet<>(branches.get(names.get(i)));\n                for (String file : branches.get(names.get(j))) {\n                    if (left.contains(file)) {\n                        pairs.add(names.get(i) + \"+\" + names.get(j));\n                        break;\n                    }\n                }\n            }\n        }\n        return pairs;\n    }\n}\n"
+        }
+      ],
+      "hints": [
+        "TreeMap или явная сортировка ключей даёт стабильный порядок пар",
+        "В conflictingPairs порядок внутри пары — лексикографический: меньший первым",
+        "Пересечение проверяйте через Set: contains быстрее, чем вложенный цикл по спискам"
+      ],
+      "explanation": "Планировщик отвечает на практический вопрос: какие ветки команды можно смержить сегодня, а какие столкнутся. Такие проверки встраивают в CI, чтобы ловить конфликты до мержа."
+    },
+    {
+      "id": "m04-s3-commit-message-lint",
+      "kind": "small",
+      "title": "Практика: линтер сообщений коммитов",
+      "statement": "Реализуйте проверку сообщений коммитов по конвенции: тип из фиксированного набора, двоеточие, пробел, описание. Заголовок не длиннее 72 символов.",
+      "requirements": [
+        "Класс CommitMessageLinter",
+        "Метод public static List<String> violations(String message)",
+        "Допустимые типы: feat, fix, test, docs, refactor, chore",
+        "Правила: пустое сообщение -> \"EMPTY\"; нет двоеточия -> \"NO_TYPE_SEPARATOR\"; неизвестный тип -> \"UNKNOWN_TYPE\"; заголовок длиннее 72 -> \"TOO_LONG\"; после двоеточия пусто -> \"EMPTY_SUBJECT\"",
+        "Проверяется только первая строка; порядок нарушений — как перечислено выше"
+      ],
+      "files": [
+        {
+          "name": "CommitMessageLinter.java",
+          "content": "import java.util.ArrayList;\nimport java.util.List;\n\npublic class CommitMessageLinter {\n\n    public static List<String> violations(String message) {\n        // TODO\n        return new ArrayList<>();\n    }\n}\n"
+        }
+      ],
+      "visibleTests": [
+        {
+          "name": "CommitMessageLinterVisibleTest.java",
+          "content": "import org.junit.jupiter.api.Test;\nimport static org.junit.jupiter.api.Assertions.*;\n\npublic class CommitMessageLinterVisibleTest {\n\n    @Test\n    void validMessageHasNoViolations() {\n        assertTrue(CommitMessageLinter.violations(\"test: add login tests\").isEmpty());\n    }\n}\n"
+        }
+      ],
+      "tests": [
+        {
+          "filename": "CommitMessageLinterHiddenTest.java",
+          "content": "import org.junit.jupiter.api.Test;\nimport static org.junit.jupiter.api.Assertions.*;\n\npublic class CommitMessageLinterHiddenTest {\n\n    @Test\n    void emptyMessage() {\n        assertEquals(java.util.List.of(\"EMPTY\"), CommitMessageLinter.violations(\"\"));\n        assertEquals(java.util.List.of(\"EMPTY\"), CommitMessageLinter.violations(null));\n    }\n\n    @Test\n    void missingSeparator() {\n        assertEquals(java.util.List.of(\"NO_TYPE_SEPARATOR\"), CommitMessageLinter.violations(\"add login tests\"));\n    }\n\n    @Test\n    void unknownType() {\n        assertEquals(java.util.List.of(\"UNKNOWN_TYPE\"), CommitMessageLinter.violations(\"wip: something\"));\n    }\n\n    @Test\n    void tooLong() {\n        String subject = \"a\".repeat(80);\n        assertEquals(java.util.List.of(\"TOO_LONG\"), CommitMessageLinter.violations(\"test: \" + subject));\n    }\n\n    @Test\n    void emptySubject() {\n        assertEquals(java.util.List.of(\"EMPTY_SUBJECT\"), CommitMessageLinter.violations(\"test:   \"));\n    }\n\n    @Test\n    void onlyFirstLineChecked() {\n        assertTrue(CommitMessageLinter.violations(\"test: short\\n\\nbody that is long but not checked\").isEmpty());\n    }\n}\n"
+        }
+      ],
+      "solution": [
+        {
+          "name": "CommitMessageLinter.java",
+          "content": "import java.util.ArrayList;\nimport java.util.List;\nimport java.util.Set;\n\npublic class CommitMessageLinter {\n\n    private static final Set<String> TYPES = Set.of(\"feat\", \"fix\", \"test\", \"docs\", \"refactor\", \"chore\");\n    private static final int MAX_LENGTH = 72;\n\n    public static List<String> violations(String message) {\n        List<String> problems = new ArrayList<>();\n        if (message == null || message.isBlank()) {\n            problems.add(\"EMPTY\");\n            return problems;\n        }\n        String header = message.split(\"\\\\n\", 2)[0].trim();\n        int colon = header.indexOf(':');\n        if (colon < 0) {\n            problems.add(\"NO_TYPE_SEPARATOR\");\n            return problems;\n        }\n        String type = header.substring(0, colon).trim();\n        String subject = header.substring(colon + 1).trim();\n        if (!TYPES.contains(type)) {\n            problems.add(\"UNKNOWN_TYPE\");\n        }\n        if (header.length() > MAX_LENGTH) {\n            problems.add(\"TOO_LONG\");\n        }\n        if (subject.isEmpty()) {\n            problems.add(\"EMPTY_SUBJECT\");\n        }\n        return problems;\n    }\n}\n"
+        }
+      ],
+      "hints": [
+        "split(\"\\\\n\", 2) отрезает только первую строку, тело игнорируется",
+        "Порядок проверок в коде должен совпадать с порядком в списке нарушений"
+      ],
+      "explanation": "Конвенция коммитов проверяется автоматически в CI. Такие линтеры пишут на bash или Java, и логика у них именно такая: набор правил фиксированного порядка."
+    },
+    {
+      "id": "m04-s4-reflog-search",
+      "kind": "small",
+      "title": "Практика: поиск по истории",
+      "statement": "Реализуйте поиск коммита в выводе `git log --oneline` по подстроке сообщения и по автору.",
+      "requirements": [
+        "Класс GitLogSearch",
+        "Метод public static List<String> findByMessage(String log, String needle) — возвращает хеши (первые 7+ символов до первого пробела) коммитов, чьё сообщение содержит needle без учёта регистра, в порядке вывода",
+        "Метод public static List<String> findByAuthor(String log, String author) — аналогично, но ищет по автору (последний сегмент строки формата \"hash message (Author)\")",
+        "Пустой needle возвращает пустой список"
+      ],
+      "files": [
+        {
+          "name": "GitLogSearch.java",
+          "content": "import java.util.ArrayList;\nimport java.util.List;\n\npublic class GitLogSearch {\n\n    public static List<String> findByMessage(String log, String needle) {\n        // TODO\n        return new ArrayList<>();\n    }\n\n    public static List<String> findByAuthor(String log, String author) {\n        // TODO\n        return new ArrayList<>();\n    }\n}\n"
+        }
+      ],
+      "visibleTests": [
+        {
+          "name": "GitLogSearchVisibleTest.java",
+          "content": "import org.junit.jupiter.api.Test;\nimport static org.junit.jupiter.api.Assertions.*;\n\npublic class GitLogSearchVisibleTest {\n\n    @Test\n    void findsByMessage() {\n        String log = \"abc1234 fix login bug (Ivanov)\\n\";\n        assertEquals(java.util.List.of(\"abc1234\"), GitLogSearch.findByMessage(log, \"login\"));\n    }\n}\n"
+        }
+      ],
+      "tests": [
+        {
+          "filename": "GitLogSearchHiddenTest.java",
+          "content": "import org.junit.jupiter.api.Test;\nimport java.util.List;\nimport static org.junit.jupiter.api.Assertions.*;\n\npublic class GitLogSearchHiddenTest {\n\n    private static final String LOG = String.join(\"\\n\",\n        \"abc1234 fix login bug (Ivanov)\",\n        \"def5678 test: add transfer tests (Petrova)\",\n        \"0199abc refactor login flow (Petrova)\");\n\n    @Test\n    void messageSearchIsCaseInsensitive() {\n        assertEquals(List.of(\"abc1234\", \"0199abc\"), GitLogSearch.findByMessage(LOG, \"LOGIN\"));\n    }\n\n    @Test\n    void authorSearch() {\n        assertEquals(List.of(\"def5678\", \"0199abc\"), GitLogSearch.findByAuthor(LOG, \"petrova\"));\n    }\n\n    @Test\n    void emptyNeedleGivesEmpty() {\n        assertTrue(GitLogSearch.findByMessage(LOG, \"\").isEmpty());\n    }\n\n    @Test\n    void noMatchGivesEmpty() {\n        assertTrue(GitLogSearch.findByAuthor(LOG, \"Sidorov\").isEmpty());\n    }\n}\n"
+        }
+      ],
+      "solution": [
+        {
+          "name": "GitLogSearch.java",
+          "content": "import java.util.ArrayList;\nimport java.util.List;\n\npublic class GitLogSearch {\n\n    public static List<String> findByMessage(String log, String needle) {\n        return search(log, needle, false);\n    }\n\n    public static List<String> findByAuthor(String log, String author) {\n        return search(log, author, true);\n    }\n\n    private static List<String> search(String log, String needle, boolean byAuthor) {\n        List<String> hashes = new ArrayList<>();\n        if (log == null || needle == null || needle.isEmpty()) {\n            return hashes;\n        }\n        String lowerNeedle = needle.toLowerCase();\n        for (String line : log.split(\"\\\\n\")) {\n            String trimmed = line.trim();\n            if (trimmed.isEmpty()) {\n                continue;\n            }\n            int space = trimmed.indexOf(' ');\n            if (space < 0) {\n                continue;\n            }\n            String hash = trimmed.substring(0, space);\n            String rest = trimmed.substring(space + 1);\n            String haystack;\n            if (byAuthor) {\n                int open = rest.lastIndexOf('(');\n                int close = rest.lastIndexOf(')');\n                if (open < 0 || close <= open) {\n                    continue;\n                }\n                haystack = rest.substring(open + 1, close);\n            } else {\n                haystack = rest;\n            }\n            if (haystack.toLowerCase().contains(lowerNeedle)) {\n                hashes.add(hash);\n            }\n        }\n        return hashes;\n    }\n}\n"
+        }
+      ],
+      "hints": [
+        "Используйте toLowerCase у обеих сторон для регистронезависимого поиска",
+        "Автор — содержимое последних скобок в строке"
+      ],
+      "explanation": "Поиск по истории — то, чем вы будете заниматься, когда нужно понять, какой коммит сломал тест. В реальной работе вместо этого используют git log -S или git bisect, но понимание формата вывода полезно."
+    },
+    {
+      "id": "m04-b1-three-way-merge",
+      "kind": "big",
+      "title": "Большая задача: трёхстороннее слияние",
+      "statement": "Реализуйте ядро трёхстороннего слияния (three-way merge) — алгоритм, который использует git.\n\nДано: базовая версия файла (ancestor), версия из текущей ветки (ours) и версия из сливаемой ветки (theirs). Каждая версия — список строк. Нужно построить результат слияния и список конфликтов.\n\nПравила:\n- Если строка изменена только в ours — берём ours.\n- Если только в theirs — берём theirs.\n- Если изменена в обоих одинаково — берём эту версию без конфликта.\n- Если изменена в обоих по-разному — конфликт: в результат попадает блок с маркерами в формате git.\n- Если строка удалена в одной ветке и не изменена в другой — удаляется.",
+      "requirements": [
+        "Класс ThreeWayMerge",
+        "Метод public MergeResult merge(List<String> ancestor, List<String> ours, List<String> theirs)",
+        "Класс MergeResult с методами: List<String> lines(), boolean hasConflicts(), int conflictCount()",
+        "При конфликте в результат добавляются строки: \"<<<<<<< ours\", строки ours, \"=======\", строки theirs, \">>>>>>> theirs\"",
+        "Все три списка имеют одинаковую длину (построчное слияние, без выравнивания)",
+        "Если длина списков различается — бросить IllegalArgumentException",
+        "Запрещены System.out, wildcard-импорты"
+      ],
+      "files": [
+        {
+          "name": "MergeResult.java",
+          "content": "import java.util.List;\n\npublic class MergeResult {\n\n    private final List<String> lines;\n    private final int conflicts;\n\n    public MergeResult(List<String> lines, int conflicts) {\n        this.lines = lines;\n        this.conflicts = conflicts;\n    }\n\n    public List<String> lines() {\n        return lines;\n    }\n\n    public boolean hasConflicts() {\n        return conflicts > 0;\n    }\n\n    public int conflictCount() {\n        return conflicts;\n    }\n}\n"
+        },
+        {
+          "name": "ThreeWayMerge.java",
+          "content": "import java.util.ArrayList;\nimport java.util.List;\nimport java.util.Objects;\n\npublic class ThreeWayMerge {\n\n    public MergeResult merge(List<String> ancestor, List<String> ours, List<String> theirs) {\n        // TODO: реализуйте построчное трёхстороннее слияние\n        return new MergeResult(new ArrayList<>(), 0);\n    }\n}\n"
+        }
+      ],
+      "visibleTests": [
+        {
+          "name": "ThreeWayMergeVisibleTest.java",
+          "content": "import org.junit.jupiter.api.Test;\nimport java.util.List;\nimport static org.junit.jupiter.api.Assertions.*;\n\npublic class ThreeWayMergeVisibleTest {\n\n    @Test\n    void unchangedLinesPassThrough() {\n        MergeResult result = new ThreeWayMerge().merge(\n            List.of(\"a\"), List.of(\"a\"), List.of(\"a\"));\n        assertEquals(List.of(\"a\"), result.lines());\n        assertFalse(result.hasConflicts());\n    }\n}\n"
+        }
+      ],
+      "tests": [
+        {
+          "filename": "ThreeWayMergeHiddenTest.java",
+          "content": "import org.junit.jupiter.api.Test;\nimport java.util.Arrays;\nimport java.util.List;\nimport static org.junit.jupiter.api.Assertions.*;\n\npublic class ThreeWayMergeHiddenTest {\n\n    private ThreeWayMerge merge = new ThreeWayMerge();\n\n    @Test\n    void onlyOursChanged() {\n        MergeResult result = merge.merge(List.of(\"a\"), List.of(\"A\"), List.of(\"a\"));\n        assertEquals(List.of(\"A\"), result.lines());\n        assertFalse(result.hasConflicts());\n    }\n\n    @Test\n    void onlyTheirsChanged() {\n        MergeResult result = merge.merge(List.of(\"a\"), List.of(\"a\"), List.of(\"B\"));\n        assertEquals(List.of(\"B\"), result.lines());\n        assertFalse(result.hasConflicts());\n    }\n\n    @Test\n    void bothChangedSameWay() {\n        MergeResult result = merge.merge(List.of(\"a\"), List.of(\"X\"), List.of(\"X\"));\n        assertEquals(List.of(\"X\"), result.lines());\n        assertFalse(result.hasConflicts());\n    }\n\n    @Test\n    void bothChangedDifferentlyConflicts() {\n        MergeResult result = merge.merge(List.of(\"a\"), List.of(\"X\"), List.of(\"Y\"));\n        assertEquals(1, result.conflictCount());\n        assertTrue(result.hasConflicts());\n        assertEquals(List.of(\"<<<<<<< ours\", \"X\", \"=======\", \"Y\", \">>>>>>> theirs\"), result.lines());\n    }\n\n    @Test\n    void deletedLineIsDropped() {\n        MergeResult result = merge.merge(\n            List.of(\"a\", \"b\"),\n            Arrays.asList(null, \"b\"),\n            List.of(\"a\", \"b\"));\n        assertEquals(List.of(\"b\"), result.lines());\n        assertFalse(result.hasConflicts());\n    }\n\n    @Test\n    void mixedLinesCountConflicts() {\n        MergeResult result = merge.merge(\n            List.of(\"a\", \"b\", \"c\", \"d\"),\n            List.of(\"a\", \"X\", \"c\", \"Y\"),\n            List.of(\"a\", \"P\", \"c\", \"Q\"));\n        assertEquals(2, result.conflictCount());\n        assertEquals(2, result.lines().stream().filter(\"<<<<<<< ours\"::equals).count());\n        assertTrue(result.lines().contains(\"a\"));\n        assertTrue(result.lines().contains(\"c\"));\n    }\n\n    @Test\n    void lengthMismatchRejected() {\n        assertThrows(IllegalArgumentException.class,\n            () -> merge.merge(List.of(\"a\"), List.of(\"a\", \"b\"), List.of(\"a\")));\n    }\n}\n"
+        }
+      ],
+      "solution": [
+        {
+          "name": "ThreeWayMerge.java",
+          "content": "import java.util.ArrayList;\nimport java.util.List;\nimport java.util.Objects;\n\npublic class ThreeWayMerge {\n\n    public MergeResult merge(List<String> ancestor, List<String> ours, List<String> theirs) {\n        if (ancestor.size() != ours.size() || ancestor.size() != theirs.size()) {\n            throw new IllegalArgumentException(\"All three versions must have the same number of lines\");\n        }\n\n        List<String> result = new ArrayList<>();\n        int conflicts = 0;\n\n        for (int i = 0; i < ancestor.size(); i++) {\n            String base = ancestor.get(i);\n            String left = ours.get(i);\n            String right = theirs.get(i);\n\n            boolean leftChanged = !Objects.equals(base, left);\n            boolean rightChanged = !Objects.equals(base, right);\n\n            if (!leftChanged && !rightChanged) {\n                addIfPresent(result, base);\n            } else if (!leftChanged) {\n                addIfPresent(result, right);\n            } else if (!rightChanged) {\n                addIfPresent(result, left);\n            } else if (Objects.equals(left, right)) {\n                addIfPresent(result, left);\n            } else {\n                result.add(\"<<<<<<< ours\");\n                addIfPresent(result, left);\n                result.add(\"=======\");\n                addIfPresent(result, right);\n                result.add(\">>>>>>> theirs\");\n                conflicts++;\n            }\n        }\n        return new MergeResult(result, conflicts);\n    }\n\n    private void addIfPresent(List<String> target, String line) {\n        if (line != null) {\n            target.add(line);\n        }\n    }\n}\n"
+        }
+      ],
+      "hints": [
+        "Удаление представьте как null в соответствующей позиции",
+        "Сначала проверьте, изменилась ли строка вообще — иначе получите ложные конфликты на неизменённых строках",
+        "Если обе стороны изменили одинаково — это не конфликт, а совпадающее изменение"
+      ],
+      "explanation": "Это упрощённая модель настоящего three-way merge: git делает то же самое, но с выравниванием последовательностей (diff) перед сравнением. Понимание логики объясняет, почему конфликт возникает не «из-за ветки», а из-за пересечения изменений."
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "id": "m11-sql-advanced-nosql",
+  "order": 11,
+  "block": "Data",
+  "title": "SQL продвинутый и NoSQL: VIEW, индексы, Redis",
+  "goal": "Читать схему банковской БД, работать с VIEW, индексами, транзакциями и кэшем.",
+  "gradeTarget": "Middle",
+  "weekLabel": "Неделя 11",
+  "hours": 7,
+  "tasks": []
+}

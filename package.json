@@ -1,0 +1,35 @@
+{
+  "name": "aqa-course",
+  "version": "0.1.0",
+  "private": true,
+  "description": "AQA learning platform: 24-module roadmap with executable Java practice, progress tracking and admin answer reveal.",
+  "type": "module",
+  "engines": {
+    "node": ">=22.8.0"
+  },
+  "scripts": {
+    "start": "node --experimental-sqlite --no-warnings app/server.js",
+    "dev": "node --experimental-sqlite --no-warnings --watch app/server.js",
+    "seed": "node --experimental-sqlite --no-warnings tools/seed.js",
+    "bootstrap": "node tools/bootstrap.js",
+    "share": "node tools/share.js",
+    "verify": "node --experimental-sqlite --no-warnings tools/verify.js",
+    "lint:leaks": "node tools/lint-leaks.js",
+    "lint:jdk": "node tools/lint-jdk.js",
+    "export-static": "node --experimental-sqlite --no-warnings tools/export-static.js"
+  },
+  "keywords": [
+    "qa",
+    "aqa",
+    "automation",
+    "roadmap",
+    "java",
+    "junit"
+  ],
+  "author": "skorotaev99@mail.ru",
+  "license": "MIT",
+  "dependencies": {
+    "@fastify/cookie": "^11.1.5",
+    "fastify": "^5.12.8"
+  }
+}
